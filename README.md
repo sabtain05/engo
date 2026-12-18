@@ -62,12 +62,12 @@ engo run --allow-dir ./data --max-file-size 1048576 script.eng
 ## Documentation & Editor Support
 
 - **Language Specification**: [`docs/LANGUAGE.md`](docs/LANGUAGE.md)
-- **Docs Site**: [`docs/index.html`](docs/index.html)
+- **Docs Site**: [`www.sabtainali.me/engo`](www.sabtainali.me/engo)
 - **VS Code Extension**: Search for **Engo Programming Language Support** (`sa-developers.engo-language`) on the Visual Studio Marketplace.
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT
 
 ---
 
