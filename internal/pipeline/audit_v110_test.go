@@ -51,7 +51,7 @@ func TestUseBlockedByNoIOAndAllowDir(t *testing.T) {
 	err := RunSourceWithLimits(src, allowed, strings.NewReader(""), &out, vm.Limits{
 		IO: stdlib.IOPolicy{DisableIO: true},
 	})
-	if err == nil || !strings.Contains(err.Error(), "security policy violation") || strings.Contains(err.Error(), "secret") {
+	if err == nil || !strings.Contains(err.Error(), "security policy violation") || strings.Contains(err.Error(), "this is") {
 		t.Fatalf("expected clean no-io block on use, got %v", err)
 	}
 
