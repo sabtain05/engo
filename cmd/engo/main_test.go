@@ -71,8 +71,8 @@ func TestCLIMaxTextAndSysArgsExit(t *testing.T) {
 	if code != 4 {
 		t.Fatalf("expected exit code 4, got %d (stderr=%q)", code, errBuf.String())
 	}
-	if strings.TrimSpace(out.String()) != "[alpha, beta]" {
-		t.Fatalf("expected '[alpha, beta]', got %q", out.String())
+	if strings.TrimSpace(out.String()) != `["alpha", "beta"]` {
+		t.Fatalf(`expected '["alpha", "beta"]', got %q`, out.String())
 	}
 }
 
