@@ -121,7 +121,7 @@ call sys.exit with 7.`
 	if !errors.As(err, &exitErr) || exitErr.Code != 7 {
 		t.Fatalf("expected ExitError(7), got %v", err)
 	}
-	want := "[one, two]\nverified\nhello-stdin\n"
+	want := "[\"one\", \"two\"]\nverified\nhello-stdin\n"
 	if out.String() != want {
 		t.Fatalf("expected %q, got %q", want, out.String())
 	}
