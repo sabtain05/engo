@@ -14,8 +14,8 @@ func TestCLIVersion(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("expected exit 0, got %d (%s)", code, errBuf.String())
 	}
-	if strings.TrimSpace(out.String()) != "engo 1.0.0" {
-		t.Fatalf("expected 'engo 1.0.0', got %q", out.String())
+	if strings.TrimSpace(out.String()) != "engo 1.1.0" {
+		t.Fatalf("expected 'engo 1.1.0', got %q", out.String())
 	}
 }
 
@@ -46,6 +46,49 @@ func TestCLIRunWithNoIOAndAllowDir(t *testing.T) {
 	}
 	if strings.TrimSpace(out.String()) != "hi" {
 		t.Fatalf("expected 'hi', got %q", out.String())
+	}
+}
+
+func TestCLIMaxTextAndSysArgsExit(t *testing.T) {
+	dir := t.TempDir()
+	textScript := filepath.Join(dir, "grow.eng")
+	if err := os.WriteFile(textScript, []byte("create variable named s set to \"abcdef\".\ns is now s plus s.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out, errBuf bytes.Buffer
+	if code := run([]string{"run", "--max-text", "8", textScript}, strings.NewReader(""), &out, &errBuf); code == 0 {
+		t.Fatal("expected --max-text to stop string growth")
+	}
+
+	cliScript := filepath.Join(dir, "cli.eng")
+	src := "use \"sys\".\nshow call sys.args.\ncall sys.exit with 4.\n"
+	if err := os.WriteFile(cliScript, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	errBuf.Reset()
+	code := run([]string{"run", cliScript, "alpha", "beta"}, strings.NewReader(""), &out, &errBuf)
+	if code != 4 {
+		t.Fatalf("expected exit code 4, got %d (stderr=%q)", code, errBuf.String())
+	}
+	if strings.TrimSpace(out.String()) != "[alpha, beta]" {
+		t.Fatalf("expected '[alpha, beta]', got %q", out.String())
+	}
+}
+
+func TestCLIBuildCmd(t *testing.T) {
+	dir := t.TempDir()
+	script := filepath.Join(dir, "hello.eng")
+	outBin := filepath.Join(dir, "hello_bin")
+	if err := os.WriteFile(script, []byte("show \"hi\".\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out, errBuf bytes.Buffer
+	if code := run([]string{"build", script, "-o", outBin}, strings.NewReader(""), &out, &errBuf); code != 0 {
+		t.Fatalf("build failed: code=%d stderr=%q", code, errBuf.String())
+	}
+	if _, err := os.Stat(outBin); err != nil {
+		t.Fatalf("expected built binary at %s: %v", outBin, err)
 	}
 }
 

@@ -13,6 +13,8 @@ import (
 
 const DefaultMaxFileSize int64 = 10 * 1024 * 1024
 
+const maxSymlinkHops = 40
+
 var ErrSecurityPolicy = errors.New("security policy violation")
 
 type IOPolicy struct {
@@ -28,6 +30,33 @@ func (p IOPolicy) maxBytes() int64 {
 	return p.MaxFileSize
 }
 
+func isReservedWindowsName(name string) bool {
+	base := strings.ToUpper(name)
+	if dot := strings.IndexByte(base, '.'); dot >= 0 {
+		base = base[:dot]
+	}
+	switch base {
+	case "CON", "PRN", "AUX", "NUL",
+		"COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+		"LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9":
+		return true
+	}
+	return false
+}
+
+func hasUnsafeWindowsPath(rawPath string) bool {
+	if strings.HasPrefix(rawPath, `\\`) || strings.HasPrefix(rawPath, "//") {
+		return true
+	}
+	cleaned := strings.ReplaceAll(rawPath, `\`, "/")
+	for _, part := range strings.Split(cleaned, "/") {
+		if part != "" && isReservedWindowsName(part) {
+			return true
+		}
+	}
+	return false
+}
+
 func (p IOPolicy) ResolvePath(rawPath string) (string, error) {
 	if p.DisableIO {
 		return "", fmt.Errorf("%w: file I/O is disabled", ErrSecurityPolicy)
@@ -37,6 +66,9 @@ func (p IOPolicy) ResolvePath(rawPath string) (string, error) {
 	}
 	if p.AllowDir == "" {
 		return rawPath, nil
+	}
+	if hasUnsafeWindowsPath(rawPath) {
+		return "", fmt.Errorf("%w: path %q is not allowed", ErrSecurityPolicy, rawPath)
 	}
 
 	rootAbs, err := filepath.Abs(p.AllowDir)
@@ -52,9 +84,9 @@ func (p IOPolicy) ResolvePath(rawPath string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("invalid file path %q: %s", rawPath, err)
 	}
-	targetReal, err := resolveWithSymlinks(targetAbs)
+	targetReal, err := resolveWithSymlinks(targetAbs, 0)
 	if err != nil {
-		return "", fmt.Errorf("could not resolve file path %q: %s", rawPath, err)
+		return "", fmt.Errorf("%w: could not resolve file path %q", ErrSecurityPolicy, rawPath)
 	}
 
 	rel, err := filepath.Rel(rootReal, targetReal)
@@ -64,7 +96,10 @@ func (p IOPolicy) ResolvePath(rawPath string) (string, error) {
 	return targetReal, nil
 }
 
-func resolveWithSymlinks(absPath string) (string, error) {
+func resolveWithSymlinks(absPath string, hops int) (string, error) {
+	if hops > maxSymlinkHops {
+		return "", fmt.Errorf("too many symbolic links")
+	}
 	cur := filepath.Clean(absPath)
 	var missing []string
 
@@ -78,6 +113,19 @@ func resolveWithSymlinks(absPath string) (string, error) {
 		}
 		if !os.IsNotExist(err) {
 			return "", err
+		}
+		if fi, lerr := os.Lstat(cur); lerr == nil && fi.Mode()&os.ModeSymlink != 0 {
+			linkTarget, rerr := os.Readlink(cur)
+			if rerr != nil {
+				return "", rerr
+			}
+			if !filepath.IsAbs(linkTarget) {
+				linkTarget = filepath.Join(filepath.Dir(cur), linkTarget)
+			}
+			for i := len(missing) - 1; i >= 0; i-- {
+				linkTarget = filepath.Join(linkTarget, missing[i])
+			}
+			return resolveWithSymlinks(linkTarget, hops+1)
 		}
 		parent := filepath.Dir(cur)
 		if parent == cur {

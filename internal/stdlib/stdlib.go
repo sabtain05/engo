@@ -3,6 +3,7 @@ package stdlib
 import (
 	"fmt"
 	"math"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -66,6 +67,11 @@ var All = []*Builtin{
 	{Name: "time.now_ms", Params: nil, Fn: fnTimeNowMs},
 	{Name: "time.format", Params: []string{"timestamp", "layout"}, Fn: fnTimeFormat},
 	{Name: "time.sleep", Params: []string{"ms"}, Fn: fnTimeSleep},
+
+	{Name: "sys.args", Params: nil, Fn: fnSysArgs},
+	{Name: "sys.env", Params: []string{"key"}, Fn: fnSysEnv},
+	{Name: "sys.read_line", Params: nil, Fn: fnSysReadLine},
+	{Name: "sys.exit", Params: []string{"code"}, Fn: fnSysExit},
 }
 
 var byName = func() map[string]int {
@@ -93,7 +99,7 @@ func ByIndex(idx int) (*Builtin, bool) {
 
 func IsStdlibModule(name string) bool {
 	switch name {
-	case "math", "text", "time":
+	case "math", "text", "time", "sys":
 		return true
 	}
 	return false
@@ -710,5 +716,38 @@ func fnTimeSleep(args ...object.Object) (object.Object, error) {
 		return nil, fmt.Errorf("'time.sleep' expects 0 to 60000 milliseconds, got %d", ms)
 	}
 	time.Sleep(time.Duration(ms) * time.Millisecond)
+	return object.Nothing, nil
+}
+
+func fnSysArgs(args ...object.Object) (object.Object, error) {
+	out := make([]object.Object, 0)
+	if len(os.Args) > 1 {
+		for _, a := range os.Args[1:] {
+			out = append(out, &object.String{Value: a})
+		}
+	}
+	return &object.List{Elements: out}, nil
+}
+
+func fnSysEnv(args ...object.Object) (object.Object, error) {
+	key, err := expectString("sys.env", args[0])
+	if err != nil {
+		return nil, err
+	}
+	return &object.String{Value: os.Getenv(key)}, nil
+}
+
+func fnSysReadLine(args ...object.Object) (object.Object, error) {
+	return &object.String{Value: ""}, nil
+}
+
+func fnSysExit(args ...object.Object) (object.Object, error) {
+	code, err := expectInt("sys.exit", args[0])
+	if err != nil {
+		return nil, err
+	}
+	if code < 0 || code > 255 {
+		return nil, fmt.Errorf("'sys.exit' expects an exit code between 0 and 255, got %d", code)
+	}
 	return object.Nothing, nil
 }

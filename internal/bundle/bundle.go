@@ -66,6 +66,9 @@ func Decode(data []byte) (*code.Bytecode, error) {
 	if err != nil {
 		return nil, err
 	}
+	if uint64(numConsts) > uint64(r.Len()) {
+		return nil, fmt.Errorf("corrupt bundle: constant count %d exceeds remaining %d bytes", numConsts, r.Len())
+	}
 	consts := make([]object.Object, numConsts)
 	for i := range consts {
 		obj, err := readObject(r)
@@ -78,6 +81,9 @@ func Decode(data []byte) (*code.Bytecode, error) {
 	numFns, err := readUint32(r)
 	if err != nil {
 		return nil, err
+	}
+	if uint64(numFns)*24 > uint64(r.Len()) {
+		return nil, fmt.Errorf("corrupt bundle: function count %d exceeds remaining %d bytes", numFns, r.Len())
 	}
 	fns := make([]*code.Function, numFns)
 	for i := range fns {
@@ -219,6 +225,9 @@ func readBytes(r *bytes.Reader) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	if uint64(n) > uint64(r.Len()) {
+		return nil, fmt.Errorf("corrupt bundle: byte length %d exceeds remaining %d bytes", n, r.Len())
+	}
 	b := make([]byte, n)
 	if _, err := io.ReadFull(r, b); err != nil {
 		return nil, err
@@ -250,6 +259,9 @@ func readStrings(r *bytes.Reader) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	if uint64(n)*4 > uint64(r.Len()) {
+		return nil, fmt.Errorf("corrupt bundle: string count %d exceeds remaining %d bytes", n, r.Len())
+	}
 	ss := make([]string, n)
 	for i := range ss {
 		s, err := readString(r)
@@ -273,6 +285,9 @@ func readLineTable(r *bytes.Reader) (code.LineTable, error) {
 	n, err := readUint32(r)
 	if err != nil {
 		return nil, err
+	}
+	if uint64(n)*8 > uint64(r.Len()) {
+		return nil, fmt.Errorf("corrupt bundle: line table count %d exceeds remaining %d bytes", n, r.Len())
 	}
 	lt := make(code.LineTable, n)
 	for i := range lt {

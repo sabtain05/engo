@@ -1,4 +1,4 @@
-# The Engo Language Specification (1.0)
+# The Engo Language Specification (1.1)
 
 Engo is a dynamically typed programming language whose programs read like English sentences. Every statement ends with a period (followed by whitespace or end-of-file) or a line break. Keywords are case-insensitive; identifiers are case-sensitive.
 
@@ -23,7 +23,7 @@ end try.
 |---|---|---|
 | number (whole) | `42`, `-7` | 64-bit signed integer; overflow raises a runtime error |
 | number (decimal) | `3.14`, `0.5` | IEEE 754 float64; displayed with a decimal point (`10.0`) |
-| text | `"hello"` | Escapes: `\n`, `\t`, `\r`, `\"`, `\\`; 0-indexed by Unicode character |
+| text | `"hello"` | Escapes: `\n`, `\t`, `\r`, `\"`, `\\`; 0-indexed by Unicode character; capped by `--max-text` (default 10 MiB) |
 | boolean | `true`, `false` | |
 | list | `[1, 2, 3]`, `[]` | Mutable, 0-indexed; `plus` / `+` concatenates two lists |
 | map | `{"a": 1, "b": 2}`, `{}` | Mutable; keys may be text, whole numbers, or booleans; displayed in sorted key order |
@@ -62,7 +62,7 @@ Division or modulo by zero raises a runtime error.
 | Raise error | `raise <expr>.` |
 | Function def | `define name.` / `define name with a and b.` ... `end define.` |
 | Return | `give back <value>.` / `give back.` (valid only inside functions) |
-| Function call | `call name.` / `call name with 1 and 2.` / `call module.name with ...` / `name(1, 2)` |
+| Function call | `call name.` / `call name with 1 and 2.` / `call module.name with ...` |
 | Import | `use "math".` / `use "helpers.eng".` / `use "helpers.eng" as h.` |
 
 `stop here.` closes any open block except the `try` half before `on error`. A `check if / otherwise check if / otherwise` chain shares one `end check.`.
@@ -71,11 +71,12 @@ Division or modulo by zero raises a runtime error.
 
 - Runtime errors include source line information and a call stack trace when raised inside functions.
 - `try. ... on error [as err]. ... end try.` catches ordinary runtime errors (including `raise`, division by zero, index bounds, and missing files).
-- **Uncatchable limits**: VM resource caps (`--max-steps`, `--timeout`, `--max-collection`, stack/frame overflow) and file I/O security policy violations (`--no-io`, `--allow-dir` escapes) cannot be caught by `try ... on error`.
-- **File I/O policy**:
+- **Uncatchable limits**: VM resource caps (`--max-steps`, `--timeout`, `--max-collection`, `--max-text`, stack/frame overflow) and security policy violations (`--no-io`, `--allow-dir` escapes) cannot be caught by `try ... on error`.
+- `--timeout` interrupts both busy loops and `time.sleep`.
+- **File I/O & Import policy**:
   - Default maximum file size is 10 MiB (`--max-file-size` overrides).
-  - `--no-io` disables `read_file`, `write_file`, `append_file`, and `file_exists`.
-  - `--allow-dir DIR` resolves symlinks (including parent directories of new files) and rejects any path outside `DIR`.
+  - `--no-io` disables `read_file`, `write_file`, `append_file`, `file_exists`, `sys.env`, and local `use` file imports (stdlib modules remain available).
+  - `--allow-dir DIR` resolves symlinks (including dangling symlinks and parent paths for new files), blocks Windows UNC paths and reserved device names, and rejects any file I/O or `use` import outside `DIR`.
   - Empty paths, null bytes, and reading directories are rejected.
 
 ## 6. Standard Library
@@ -93,25 +94,29 @@ Division or modulo by zero raises a runtime error.
 
 ### `time`
 `time.now()`, `time.now_ms()`, `time.format(unixSeconds, layout)`, `time.sleep(ms)`
-(`layout` accepts `"date"`, `"datetime"`, `"rfc3339"`, or a Go time layout string in UTC; `time.sleep` accepts `0` to `60000` ms.)
+(`layout` accepts `"date"`, `"datetime"`, `"rfc3339"`, or a Go time layout string in UTC; `time.sleep` accepts `0` to `60000` ms and respects `--timeout`.)
+
+### `sys`
+`sys.args()`, `sys.env(key)`, `sys.read_line()`, `sys.exit(code)`
+(`sys.env` is disabled under `--no-io`; `sys.exit` accepts `0` to `255` and terminates immediately with that exit code.)
 
 ## 7. Modules
 
-- `use "math".`, `use "text".`, and `use "time".` declare standard library modules.
-- `use "helpers.eng".` loads a local file relative to the importing file into the current namespace.
+- `use "math".`, `use "text".`, `use "time".`, and `use "sys".` declare standard library modules.
+- `use "helpers.eng".` loads a local file relative to the importing file into the current namespace (enforcing `--no-io` and `--allow-dir`).
 - `use "helpers.eng" as h.` prefixes imported functions as `h.<name>`.
 - Circular imports are rejected; duplicate imports of the same file are loaded once.
 
 ## 8. CLI Reference
 
 - `engo repl` — interactive shell
-- `engo run [--max-steps N] [--timeout D] [--max-collection N] [--no-io] [--allow-dir DIR] [--max-file-size B] [file.eng]`
+- `engo run [--max-steps N] [--timeout D] [--max-collection N] [--max-text N] [--no-io] [--allow-dir DIR] [--max-file-size B] [file.eng] [args...]`
 - `engo fmt [-w|-c] <file.eng>...` — format source files
 - `engo check [file.eng]` — validate syntax, imports, and bytecode compilation
 - `engo test [path]` — discover `*_test.eng` files and execute zero-argument `test_*` functions
 - `engo build [file.eng] [-o out]` — bundle compiled bytecode with the VM into one standalone executable
 - `engo version` — print version
 
-## 9. 1.0 Stability Guarantee
+## 9. Stability Guarantee
 
 Starting with **1.0.0**, Engo follows semantic versioning. No breaking changes to documented syntax, runtime semantics, standard library signatures, or CLI flags will be introduced without a major version bump (`2.0.0`).

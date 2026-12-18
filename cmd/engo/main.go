@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -18,7 +19,7 @@ import (
 	"engo/internal/vm"
 )
 
-const version = "1.0.0"
+const version = "1.1.0"
 
 func main() {
 	if bc, ok, err := bundle.ReadSelf(); ok {
@@ -29,7 +30,12 @@ func main() {
 		m := vm.New(bc)
 		m.In = os.Stdin
 		m.Out = os.Stdout
+		m.Args = os.Args[1:]
 		if err := m.Run(); err != nil {
+			var exitErr *vm.ExitError
+			if errors.As(err, &exitErr) {
+				os.Exit(exitErr.Code)
+			}
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
@@ -66,19 +72,20 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 
 	fmt.Fprintln(stdout, "Usage:")
-	fmt.Fprintln(stdout, "  engo repl                   - Start the interactive shell")
-	fmt.Fprintln(stdout, "  engo run [flags] [file.eng] - Run a program (default: main.eng)")
-	fmt.Fprintln(stdout, "    --max-steps N               Stop after N VM steps")
-	fmt.Fprintln(stdout, "    --timeout DURATION          Stop after duration (e.g. 500ms, 2s)")
-	fmt.Fprintln(stdout, "    --max-collection N          Cap list and map size to N items")
-	fmt.Fprintln(stdout, "    --no-io                     Disable all file I/O")
-	fmt.Fprintln(stdout, "    --allow-dir DIR             Restrict file I/O to DIR")
-	fmt.Fprintln(stdout, "    --max-file-size BYTES       Cap file read/write size in bytes")
-	fmt.Fprintln(stdout, "  engo fmt [-w|-c] <file.eng> - Format Engo source code")
-	fmt.Fprintln(stdout, "  engo check [file.eng]       - Check syntax and imports without running")
-	fmt.Fprintln(stdout, "  engo test [path]            - Run *_test.eng test suites")
-	fmt.Fprintln(stdout, "  engo build [file] [-o out]  - Bundle into a standalone executable")
-	fmt.Fprintln(stdout, "  engo version                - Print the version")
+	fmt.Fprintln(stdout, "  engo repl                           - Start the interactive shell")
+	fmt.Fprintln(stdout, "  engo run [flags] [file.eng] [args]  - Run a program (default: main.eng)")
+	fmt.Fprintln(stdout, "    --max-steps N                       Stop after N VM steps")
+	fmt.Fprintln(stdout, "    --timeout DURATION                  Stop after duration (e.g. 500ms, 2s)")
+	fmt.Fprintln(stdout, "    --max-collection N                  Cap list and map size to N items")
+	fmt.Fprintln(stdout, "    --max-text N                        Cap text length to N bytes")
+	fmt.Fprintln(stdout, "    --no-io                             Disable file I/O and env access")
+	fmt.Fprintln(stdout, "    --allow-dir DIR                     Restrict file I/O and imports to DIR")
+	fmt.Fprintln(stdout, "    --max-file-size BYTES               Cap file read/write size in bytes")
+	fmt.Fprintln(stdout, "  engo fmt [-w|-c] <file.eng>         - Format Engo source code")
+	fmt.Fprintln(stdout, "  engo check [file.eng]               - Check syntax and imports without running")
+	fmt.Fprintln(stdout, "  engo test [path]                    - Run *_test.eng test suites")
+	fmt.Fprintln(stdout, "  engo build [file] [-o out]          - Bundle into a standalone executable")
+	fmt.Fprintln(stdout, "  engo version                        - Print the version")
 	return 2
 }
 
@@ -89,7 +96,18 @@ func parseRunArgs(args []string) (string, vm.Limits, error) {
 
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
+		if pathSet {
+			limits.Args = append(limits.Args, arg)
+			continue
+		}
 		switch {
+		case arg == "--":
+			if i+1 < len(args) {
+				path = args[i+1]
+				pathSet = true
+				limits.Args = append(limits.Args, args[i+2:]...)
+			}
+			return path, limits, nil
 		case arg == "--no-io":
 			limits.IO.DisableIO = true
 		case arg == "--allow-dir":
@@ -117,6 +135,23 @@ func parseRunArgs(args []string) (string, vm.Limits, error) {
 				return "", limits, fmt.Errorf("invalid --max-file-size value: %q", val)
 			}
 			limits.IO.MaxFileSize = n
+		case arg == "--max-text":
+			if i+1 >= len(args) {
+				return "", limits, fmt.Errorf("--max-text requires a byte count")
+			}
+			i++
+			n, err := strconv.Atoi(args[i])
+			if err != nil || n <= 0 {
+				return "", limits, fmt.Errorf("invalid --max-text value: %q", args[i])
+			}
+			limits.MaxTextLen = n
+		case strings.HasPrefix(arg, "--max-text="):
+			val := strings.TrimPrefix(arg, "--max-text=")
+			n, err := strconv.Atoi(val)
+			if err != nil || n <= 0 {
+				return "", limits, fmt.Errorf("invalid --max-text value: %q", val)
+			}
+			limits.MaxTextLen = n
 		case arg == "--max-steps":
 			if i+1 >= len(args) {
 				return "", limits, fmt.Errorf("--max-steps requires a number")
@@ -171,10 +206,8 @@ func parseRunArgs(args []string) (string, vm.Limits, error) {
 		case strings.HasPrefix(arg, "-"):
 			return "", limits, fmt.Errorf("unknown flag: %s", arg)
 		default:
-			if !pathSet {
-				path = arg
-				pathSet = true
-			}
+			path = arg
+			pathSet = true
 		}
 	}
 	return path, limits, nil
@@ -187,6 +220,10 @@ func runFile(path string, limits vm.Limits, stdin io.Reader, stdout, stderr io.W
 		return 1
 	}
 	if err := pipeline.RunSourceWithLimits(string(src), filepath.Dir(path), stdin, stdout, limits); err != nil {
+		var exitErr *vm.ExitError
+		if errors.As(err, &exitErr) {
+			return exitErr.Code
+		}
 		fmt.Fprintln(stderr, err)
 		return 1
 	}

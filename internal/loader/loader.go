@@ -2,7 +2,6 @@ package loader
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -15,15 +14,21 @@ import (
 type loaderState struct {
 	loading map[string]bool
 	loaded  map[string]bool
+	policy  stdlib.IOPolicy
 }
 
 func Resolve(program *ast.Program, baseDir string) (*ast.Program, error) {
+	return ResolveWithPolicy(program, baseDir, stdlib.IOPolicy{})
+}
+
+func ResolveWithPolicy(program *ast.Program, baseDir string, policy stdlib.IOPolicy) (*ast.Program, error) {
 	if program == nil {
 		return nil, nil
 	}
 	st := &loaderState{
 		loading: map[string]bool{},
 		loaded:  map[string]bool{},
+		policy:  policy,
 	}
 	stmts, err := st.resolveStatements(program.Statements, baseDir)
 	if err != nil {
@@ -56,6 +61,9 @@ func (st *loaderState) resolveStatements(stmts []ast.Statement, baseDir string) 
 }
 
 func (st *loaderState) loadFile(u *ast.UseStatement, baseDir string) ([]ast.Statement, error) {
+	if st.policy.DisableIO {
+		return nil, fmt.Errorf("line %d:%d: %w: cannot import file '%s' when file I/O is disabled", u.Token.Line, u.Token.Col, stdlib.ErrSecurityPolicy, u.Path)
+	}
 	target := u.Path
 	if !filepath.IsAbs(target) {
 		if baseDir == "" {
@@ -63,13 +71,21 @@ func (st *loaderState) loadFile(u *ast.UseStatement, baseDir string) ([]ast.Stat
 		}
 		target = filepath.Join(baseDir, target)
 	}
-	if _, err := os.Stat(target); err != nil && !strings.HasSuffix(target, ".eng") {
+	exists, err := st.policy.FileExists(target)
+	if err != nil {
+		return nil, fmt.Errorf("line %d:%d: %w", u.Token.Line, u.Token.Col, err)
+	}
+	if !exists && !strings.HasSuffix(target, ".eng") {
 		withExt := target + ".eng"
-		if _, err2 := os.Stat(withExt); err2 == nil {
+		if extExists, err2 := st.policy.FileExists(withExt); err2 == nil && extExists {
 			target = withExt
 		}
 	}
-	abs, err := filepath.Abs(target)
+	resolvedPath, err := st.policy.ResolvePath(target)
+	if err != nil {
+		return nil, fmt.Errorf("line %d:%d: %w", u.Token.Line, u.Token.Col, err)
+	}
+	abs, err := filepath.Abs(resolvedPath)
 	if err != nil {
 		return nil, fmt.Errorf("line %d:%d: could not resolve module '%s': %s", u.Token.Line, u.Token.Col, u.Path, err)
 	}
@@ -81,14 +97,17 @@ func (st *loaderState) loadFile(u *ast.UseStatement, baseDir string) ([]ast.Stat
 		return nil, nil
 	}
 
-	src, err := os.ReadFile(abs)
+	src, err := st.policy.ReadFile(abs)
 	if err != nil {
-		return nil, fmt.Errorf("line %d:%d: could not load module '%s': %s", u.Token.Line, u.Token.Col, u.Path, err)
+		return nil, fmt.Errorf("line %d:%d: could not load module '%s': %w", u.Token.Line, u.Token.Col, u.Path, err)
 	}
 
-	p := parser.New(lexer.New(string(src)))
+	p := parser.New(lexer.New(src))
 	modProg := p.ParseProgram()
 	if len(p.Errors) > 0 {
+		if st.policy.AllowDir != "" {
+			return nil, fmt.Errorf("syntax error in module '%s'", u.Path)
+		}
 		return nil, fmt.Errorf("syntax error in module '%s':\n  %s", u.Path, strings.Join(p.Errors, "\n  "))
 	}
 

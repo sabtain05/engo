@@ -2,6 +2,24 @@
 
 All notable changes to Engo are documented in this file.
 
+## [1.1.0] - 2026-12-18
+
+### Security
+- Enforced a shared maximum text length (default 10 MiB, configurable via `--max-text`) across string concatenation (`plus`) and all text-producing builtins so exponential text doubling cannot exhaust memory; violations are uncatchable by `try ... on error`.
+- Routed `use` module imports through `IOPolicy` so `--no-io` blocks file imports (while still permitting stdlib modules) and `--allow-dir` jails module loading without leaking file contents in syntax errors.
+- Fixed dangling symlink resolution in `IOPolicy` so symlinks pointing to non-existent paths outside `--allow-dir` cannot escape the directory jail; also blocked Windows UNC paths and reserved device names (`CON`, `NUL`, `PRN`, `AUX`, `COM1`–`COM9`, `LPT1`–`LPT9`) under `--allow-dir`.
+- Made `time.sleep` deadline-aware so `--timeout` interrupts sleeping scripts immediately at the deadline.
+- Bounded all binary bundle decoder allocations in `internal/bundle` against remaining payload bytes so corrupt bundles return clean errors instead of OOM panics.
+
+### Added
+- `sys` standard library module: `sys.args()`, `sys.env(key)` (blocked under `--no-io`), `sys.read_line()`, and `sys.exit(code)`.
+- CLI argument forwarding on `engo run script.eng [args...]` and standalone bundled executables.
+- `--max-text N` flag on `engo run`.
+- Regression tests covering all security audit findings and `buildCmd`.
+
+### Fixed
+- Spec erratum in `docs/LANGUAGE.md`: removed undocumented `name(1, 2)` call form.
+
 ## [1.0.0] - 2026-12-15
 
 ### Added

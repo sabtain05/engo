@@ -21,11 +21,21 @@ const (
 	initialGlobalsSize = 256
 )
 
+type ExitError struct {
+	Code int
+}
+
+func (e *ExitError) Error() string {
+	return fmt.Sprintf("exit status %d", e.Code)
+}
+
 type Limits struct {
 	MaxSteps          int64
 	Timeout           time.Duration
 	MaxCollectionSize int
+	MaxTextLen        int
 	IO                stdlib.IOPolicy
+	Args              []string
 }
 
 type handler struct {
@@ -56,7 +66,9 @@ type VM struct {
 	MaxSteps          int64
 	Timeout           time.Duration
 	MaxCollectionSize int
+	MaxTextLen        int
 	IO                stdlib.IOPolicy
+	Args              []string
 }
 
 func New(bytecode *code.Bytecode) *VM {
@@ -75,7 +87,26 @@ func (vm *VM) SetLimits(l Limits) {
 	vm.MaxSteps = l.MaxSteps
 	vm.Timeout = l.Timeout
 	vm.MaxCollectionSize = l.MaxCollectionSize
+	vm.MaxTextLen = l.MaxTextLen
 	vm.IO = l.IO
+	vm.Args = l.Args
+}
+
+func (vm *VM) effectiveMaxText() int {
+	if vm.MaxTextLen > 0 {
+		return vm.MaxTextLen
+	}
+	return object.DefaultMaxTextLen
+}
+
+func (vm *VM) checkText(o object.Object) error {
+	if s, ok := o.(*object.String); ok {
+		limit := vm.effectiveMaxText()
+		if len(s.Value) > limit {
+			return vm.fail("text exceeds maximum length (%d bytes)", limit)
+		}
+	}
+	return nil
 }
 
 func (vm *VM) LoadProgram(bytecode *code.Bytecode) {
@@ -320,9 +351,60 @@ func (vm *VM) Run() (err error) {
 			vm.sp -= nArgs
 			var res object.Object
 			var err error
-			if stdlib.IsFileIOBuiltin(b.Name) {
+			switch {
+			case stdlib.IsFileIOBuiltin(b.Name):
 				res, err = stdlib.CallFileIO(b.Name, vm.IO, args...)
-			} else {
+			case b.Name == "time.sleep":
+				iv, ok := args[0].(*object.Integer)
+				if !ok {
+					err = fmt.Errorf("'time.sleep' expects a whole number, got %s", object.TypeName(args[0]))
+				} else if iv.Value < 0 || iv.Value > 60_000 {
+					err = fmt.Errorf("'time.sleep' expects 0 to 60000 milliseconds, got %d", iv.Value)
+				} else {
+					dur := time.Duration(iv.Value) * time.Millisecond
+					if !deadline.IsZero() {
+						rem := time.Until(deadline)
+						if rem <= 0 {
+							return vm.fail("the program exceeded the time limit of %s and was stopped", vm.Timeout)
+						}
+						if dur > rem {
+							timer := time.NewTimer(rem)
+							<-timer.C
+							return vm.fail("the program exceeded the time limit of %s and was stopped", vm.Timeout)
+						}
+					}
+					timer := time.NewTimer(dur)
+					<-timer.C
+					res = object.Nothing
+				}
+			case b.Name == "sys.args":
+				out := make([]object.Object, len(vm.Args))
+				for i, a := range vm.Args {
+					out[i] = &object.String{Value: a}
+				}
+				res = &object.List{Elements: out}
+			case b.Name == "sys.env":
+				if vm.IO.DisableIO {
+					return vm.fail("%s: environment access is disabled", stdlib.ErrSecurityPolicy.Error())
+				}
+				res, err = b.Fn(args...)
+			case b.Name == "sys.read_line":
+				line, rerr := vm.readLine()
+				if rerr != nil {
+					err = rerr
+				} else {
+					res = &object.String{Value: line}
+				}
+			case b.Name == "sys.exit":
+				iv, ok := args[0].(*object.Integer)
+				if !ok {
+					err = fmt.Errorf("'sys.exit' expects a whole number, got %s", object.TypeName(args[0]))
+				} else if iv.Value < 0 || iv.Value > 255 {
+					err = fmt.Errorf("'sys.exit' expects an exit code between 0 and 255, got %d", iv.Value)
+				} else {
+					return &ExitError{Code: int(iv.Value)}
+				}
+			default:
 				res, err = b.Fn(args...)
 			}
 			if err != nil {
@@ -336,6 +418,9 @@ func (vm *VM) Run() (err error) {
 			}
 			if cerr := vm.checkCollection(res); cerr != nil {
 				return cerr
+			}
+			if terr := vm.checkText(res); terr != nil {
+				return terr
 			}
 			vm.push(res)
 
@@ -487,8 +572,11 @@ func (vm *VM) Run() (err error) {
 		case code.OpAdd, code.OpSub, code.OpMul, code.OpDiv, code.OpMod:
 			right := vm.pop()
 			left := vm.pop()
-			res, err := object.Arith(arithOps[op], left, right)
+			res, err := object.ArithWithMaxText(arithOps[op], left, right, vm.effectiveMaxText())
 			if err != nil {
+				if errors.Is(err, object.ErrTextTooLong) {
+					return vm.fail("%s", err.Error())
+				}
 				if herr := vm.handleError(err.Error()); herr != nil {
 					return herr
 				}
@@ -496,6 +584,9 @@ func (vm *VM) Run() (err error) {
 			}
 			if cerr := vm.checkCollection(res); cerr != nil {
 				return cerr
+			}
+			if terr := vm.checkText(res); terr != nil {
+				return terr
 			}
 			vm.push(res)
 

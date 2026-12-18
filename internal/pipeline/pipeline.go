@@ -12,6 +12,7 @@ import (
 	"engo/internal/loader"
 	"engo/internal/optimizer"
 	"engo/internal/parser"
+	"engo/internal/stdlib"
 	"engo/internal/vm"
 )
 
@@ -24,17 +25,21 @@ func (e *SyntaxErrors) Error() string {
 }
 
 func CompileSource(src string) (*code.Bytecode, error) {
-	return CompileSourceWithBaseDir(src, ".")
+	return CompileSourceWithPolicy(src, ".", stdlib.IOPolicy{})
 }
 
 func CompileSourceWithBaseDir(src, baseDir string) (*code.Bytecode, error) {
+	return CompileSourceWithPolicy(src, baseDir, stdlib.IOPolicy{})
+}
+
+func CompileSourceWithPolicy(src, baseDir string, policy stdlib.IOPolicy) (*code.Bytecode, error) {
 	p := parser.New(lexer.New(src))
 	program := p.ParseProgram()
 	if len(p.Errors) > 0 {
 		return nil, &SyntaxErrors{Messages: p.Errors}
 	}
 
-	program, err := loader.Resolve(program, baseDir)
+	program, err := loader.ResolveWithPolicy(program, baseDir, policy)
 	if err != nil {
 		return nil, err
 	}
@@ -65,7 +70,7 @@ func RunSourceWithOptions(src, baseDir string, in io.Reader, out io.Writer, maxS
 }
 
 func RunSourceWithLimits(src, baseDir string, in io.Reader, out io.Writer, limits vm.Limits) error {
-	bytecode, err := CompileSourceWithBaseDir(src, baseDir)
+	bytecode, err := CompileSourceWithPolicy(src, baseDir, limits.IO)
 	if err != nil {
 		return err
 	}

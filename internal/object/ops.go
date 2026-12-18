@@ -7,9 +7,12 @@ import (
 	"strings"
 )
 
+const DefaultMaxTextLen = 10_000_000
+
 var (
 	ErrDivideByZero = errors.New("division by zero is prohibited")
 	ErrOverflow     = errors.New("number too large")
+	ErrTextTooLong  = errors.New("text exceeds maximum length")
 )
 
 var arithVerb = map[string]string{
@@ -17,6 +20,13 @@ var arithVerb = map[string]string{
 }
 
 func Arith(op string, l, r Object) (Object, error) {
+	return ArithWithMaxText(op, l, r, DefaultMaxTextLen)
+}
+
+func ArithWithMaxText(op string, l, r Object, maxText int) (Object, error) {
+	if maxText <= 0 {
+		maxText = DefaultMaxTextLen
+	}
 	if op == "+" {
 		if ll, ok := l.(*List); ok {
 			if rl, ok := r.(*List); ok {
@@ -29,7 +39,12 @@ func Arith(op string, l, r Object) (Object, error) {
 		_, ls := l.(*String)
 		_, rs := r.(*String)
 		if (ls || rs) && l.Type() != NULL && r.Type() != NULL {
-			return &String{Value: Display(l) + Display(r)}, nil
+			a := Display(l)
+			b := Display(r)
+			if len(a)+len(b) > maxText {
+				return nil, fmt.Errorf("%w (%d bytes)", ErrTextTooLong, maxText)
+			}
+			return &String{Value: a + b}, nil
 		}
 	}
 
