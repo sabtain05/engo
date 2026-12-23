@@ -1,0 +1,567 @@
+package lsp
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/url"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+	"sync"
+
+	"github.com/sabtain05/engo/internal/pipeline"
+)
+
+type rpcMessage struct {
+	JSONRPC string          `json:"jsonrpc"`
+	ID      json.RawMessage `json:"id,omitempty"`
+	Method  string          `json:"method,omitempty"`
+	Params  json.RawMessage `json:"params,omitempty"`
+	Result  any             `json:"result,omitempty"`
+	Error   *rpcError       `json:"error,omitempty"`
+}
+
+type rpcError struct {
+	Code    int    `json:"code"`
+	Message string `json:"message"`
+}
+
+type position struct {
+	Line      int `json:"line"`
+	Character int `json:"character"`
+}
+
+type lspRange struct {
+	Start position `json:"start"`
+	End   position `json:"end"`
+}
+
+type location struct {
+	URI   string   `json:"uri"`
+	Range lspRange `json:"range"`
+}
+
+type diagnostic struct {
+	Range    lspRange `json:"range"`
+	Severity int      `json:"severity"`
+	Source   string   `json:"source"`
+	Message  string   `json:"message"`
+}
+
+type completionItem struct {
+	Label         string `json:"label"`
+	Kind          int    `json:"kind"`
+	Detail        string `json:"detail,omitempty"`
+	Documentation string `json:"documentation,omitempty"`
+}
+
+type documentSymbol struct {
+	Name           string   `json:"name"`
+	Kind           int      `json:"kind"`
+	Range          lspRange `json:"range"`
+	SelectionRange lspRange `json:"selectionRange"`
+}
+
+type symbolDef struct {
+	name      string
+	kind      int
+	signature string
+	line      int
+	col       int
+}
+
+type Server struct {
+	in   *bufio.Reader
+	out  io.Writer
+	mu   sync.Mutex
+	docs map[string]string
+}
+
+var (
+	reLineCol = regexp.MustCompile(`line\s+(\d+)(?::(\d+))?`)
+	reDefine  = regexp.MustCompile(`(?i)^\s*(?:please\s+)?define\s+([a-zA-Z_][a-zA-Z0-9_]*)(.*)`)
+	reVarDecl = regexp.MustCompile(`(?i)^\s*(?:please\s+)?(?:create\s+variable|make\s+dynamic\s+field)\s+(?:(?:named|called)\s+)?([a-zA-Z_][a-zA-Z0-9_]*)`)
+)
+
+var builtinDocs = map[string]string{
+	"length":           "`call length with v.` — Returns length of text (runes), list, or map.",
+	"push":             "`call push with list and item.` — Appends item to list and returns new length.",
+	"pop":              "`call pop with list.` — Removes and returns the last item of a list.",
+	"remove":           "`call remove with list and index.` — Removes and returns item at index.",
+	"slice":            "`call slice with seq and start and end.` — Returns sub-list or sub-text `[start, end)`.",
+	"contains":         "`call contains with container and item.` — Checks membership in text, list, or map keys.",
+	"keys":             "`call keys with map.` — Returns sorted list of map keys.",
+	"values":           "`call values with map.` — Returns list of map values in sorted key order.",
+	"has_key":          "`call has_key with map and key.` — Returns true if key exists in map.",
+	"get":              "`call get with map and key and fallback.` — Returns map value or fallback.",
+	"delete":           "`call delete with map and key.` — Deletes key from map and returns true if it existed.",
+	"range":            "`call range with start and end.` — Generates integer list `[start, end)`.",
+	"type_of":          "`call type_of with v.` — Returns the runtime type name as text.",
+	"to_text":          "`call to_text with v.` — Converts any value to text.",
+	"to_number":        "`call to_number with v.` — Converts numeric text or boolean to number.",
+	"read_file":        "`call read_file with path.` — Reads UTF-8 file contents (subject to IOPolicy).",
+	"write_file":       "`call write_file with path and content.` — Writes text to file (subject to IOPolicy).",
+	"append_file":      "`call append_file with path and content.` — Appends text to file (subject to IOPolicy).",
+	"file_exists":      "`call file_exists with path.` — Returns true if file exists (subject to IOPolicy).",
+	"math.abs":         "`call math.abs with x.` — Absolute value of x.",
+	"math.floor":       "`call math.floor with x.` — Largest integer <= x.",
+	"math.ceil":        "`call math.ceil with x.` — Smallest integer >= x.",
+	"math.round":       "`call math.round with x.` — Rounds x to nearest integer.",
+	"math.round_to":    "`call math.round_to with x and places.` — Rounds x to N decimal places.",
+	"math.format":      "`call math.format with x and places.` — Formats x with fixed decimal places as text.",
+	"math.sqrt":        "`call math.sqrt with x.` — Square root of non-negative x.",
+	"math.pow":         "`call math.pow with base and exp.` — Raises base to exp.",
+	"math.min":         "`call math.min with a and b.` — Returns smaller of a and b.",
+	"math.max":         "`call math.max with a and b.` — Returns larger of a and b.",
+	"math.pi":          "`call math.pi.` — Returns mathematical constant pi.",
+	"text.upper":       "`call text.upper with s.` — Converts text to uppercase.",
+	"text.lower":       "`call text.lower with s.` — Converts text to lowercase.",
+	"text.trim":        "`call text.trim with s.` — Trims leading and trailing whitespace.",
+	"text.split":       "`call text.split with s and sep.` — Splits text into list by separator.",
+	"text.join":        "`call text.join with list and sep.` — Joins list elements into text.",
+	"text.replace":     "`call text.replace with s and old and new.` — Replaces all occurrences of old with new.",
+	"text.starts_with": "`call text.starts_with with s and prefix.` — Returns true if s starts with prefix.",
+	"text.ends_with":   "`call text.ends_with with s and suffix.` — Returns true if s ends with suffix.",
+	"text.index_of":    "`call text.index_of with s and sub.` — Returns index of sub or -1.",
+	"text.repeat":      "`call text.repeat with s and count.` — Repeats text count times (capped).",
+	"text.chars":       "`call text.chars with s.` — Splits text into list of Unicode characters.",
+	"time.now":         "`call time.now.` — Current Unix timestamp in seconds.",
+	"time.now_ms":      "`call time.now_ms.` — Current Unix timestamp in milliseconds.",
+	"time.format":      "`call time.format with sec and layout.` — Formats Unix seconds in UTC.",
+	"time.sleep":       "`call time.sleep with ms.` — Sleeps 0–60000 ms (interruptible by --timeout).",
+	"sys.args":         "`call sys.args.` — Returns list of CLI arguments.",
+	"sys.env":          "`call sys.env with key.` — Returns environment variable or nothing (blocked under --no-io).",
+	"sys.read_line":    "`call sys.read_line.` — Reads one line from stdin without prompt.",
+	"sys.exit":         "`call sys.exit with code.` — Exits process immediately with code 0–255.",
+}
+
+var keywordDocs = map[string]string{
+	"create":    "`create variable named x set to value.` — Declares a variable.",
+	"show":      "`show expr.` — Prints a value followed by a newline.",
+	"ask":       "`ask \"Prompt: \"` — Prompts and reads one line from stdin.",
+	"check":     "`check if cond. ... otherwise. ... end check.` — Conditional branch.",
+	"otherwise": "`otherwise.` / `otherwise check if cond.` — Alternative conditional branch.",
+	"repeat":    "`repeat while cond.` / `repeat until cond.` — Condition-driven loop.",
+	"for":       "`for each item in col. ... end each.` — Iterates over list, text, or sorted map keys.",
+	"define":    "`define name with a and b. ... end define.` — Defines a function.",
+	"give":      "`give back expr.` — Returns a value from a function.",
+	"call":      "`call fn with a and b.` — Invokes a user function or builtin.",
+	"try":       "`try. ... on error as err. ... end try.` — Handles runtime errors.",
+	"raise":     "`raise expr.` — Throws a runtime error.",
+	"use":       "`use \"math\".` / `use \"file.eng\" as alias.` — Imports stdlib or local module.",
+	"nothing":   "`nothing` — Explicit empty value.",
+}
+
+func NewServer(in io.Reader, out io.Writer) *Server {
+	return &Server{
+		in:   bufio.NewReader(in),
+		out:  out,
+		docs: make(map[string]string),
+	}
+}
+
+func (s *Server) Run() error {
+	for {
+		payload, err := s.readMessage()
+		if err != nil {
+			if err == io.EOF {
+				return nil
+			}
+			return err
+		}
+		var msg rpcMessage
+		if err := json.Unmarshal(payload, &msg); err != nil {
+			continue
+		}
+		if stop := s.handleMessage(&msg); stop {
+			return nil
+		}
+	}
+}
+
+func (s *Server) readMessage() ([]byte, error) {
+	contentLength := -1
+	for {
+		line, err := s.in.ReadString('\n')
+		if err != nil {
+			return nil, err
+		}
+		line = strings.TrimRight(line, "\r\n")
+		if line == "" {
+			break
+		}
+		if strings.HasPrefix(strings.ToLower(line), "content-length:") {
+			val := strings.TrimSpace(line[len("content-length:"):])
+			n, err := strconv.Atoi(val)
+			if err == nil {
+				contentLength = n
+			}
+		}
+	}
+	if contentLength < 0 {
+		return nil, io.EOF
+	}
+	buf := make([]byte, contentLength)
+	if _, err := io.ReadFull(s.in, buf); err != nil {
+		return nil, err
+	}
+	return buf, nil
+}
+
+func (s *Server) writeMessage(msg rpcMessage) {
+	msg.JSONRPC = "2.0"
+	body, err := json.Marshal(msg)
+	if err != nil {
+		return
+	}
+	var frame bytes.Buffer
+	fmt.Fprintf(&frame, "Content-Length: %d\r\n\r\n", len(body))
+	frame.Write(body)
+	s.mu.Lock()
+	_, _ = s.out.Write(frame.Bytes())
+	s.mu.Unlock()
+}
+
+func (s *Server) handleMessage(msg *rpcMessage) bool {
+	switch msg.Method {
+	case "initialize":
+		s.writeMessage(rpcMessage{
+			ID: msg.ID,
+			Result: map[string]any{
+				"capabilities": map[string]any{
+					"textDocumentSync": 1,
+					"hoverProvider":    true,
+					"completionProvider": map[string]any{
+						"triggerCharacters": []string{".", " "},
+					},
+					"definitionProvider":     true,
+					"documentSymbolProvider": true,
+				},
+				"serverInfo": map[string]string{
+					"name":    "engo-lsp",
+					"version": "1.1.0",
+				},
+			},
+		})
+	case "shutdown":
+		s.writeMessage(rpcMessage{ID: msg.ID, Result: nil})
+	case "exit":
+		return true
+	case "textDocument/didOpen":
+		var p struct {
+			TextDocument struct {
+				URI  string `json:"uri"`
+				Text string `json:"text"`
+			} `json:"textDocument"`
+		}
+		if json.Unmarshal(msg.Params, &p) == nil {
+			s.docs[p.TextDocument.URI] = p.TextDocument.Text
+			s.publishDiagnostics(p.TextDocument.URI, p.TextDocument.Text)
+		}
+	case "textDocument/didChange":
+		var p struct {
+			TextDocument struct {
+				URI string `json:"uri"`
+			} `json:"textDocument"`
+			ContentChanges []struct {
+				Text string `json:"text"`
+			} `json:"contentChanges"`
+		}
+		if json.Unmarshal(msg.Params, &p) == nil && len(p.ContentChanges) > 0 {
+			text := p.ContentChanges[len(p.ContentChanges)-1].Text
+			s.docs[p.TextDocument.URI] = text
+			s.publishDiagnostics(p.TextDocument.URI, text)
+		}
+	case "textDocument/didSave":
+		var p struct {
+			TextDocument struct {
+				URI string `json:"uri"`
+			} `json:"textDocument"`
+		}
+		if json.Unmarshal(msg.Params, &p) == nil {
+			if text, ok := s.docs[p.TextDocument.URI]; ok {
+				s.publishDiagnostics(p.TextDocument.URI, text)
+			}
+		}
+	case "textDocument/didClose":
+		var p struct {
+			TextDocument struct {
+				URI string `json:"uri"`
+			} `json:"textDocument"`
+		}
+		if json.Unmarshal(msg.Params, &p) == nil {
+			delete(s.docs, p.TextDocument.URI)
+		}
+	case "textDocument/hover":
+		s.handleHover(msg)
+	case "textDocument/completion":
+		s.handleCompletion(msg)
+	case "textDocument/definition":
+		s.handleDefinition(msg)
+	case "textDocument/documentSymbol":
+		s.handleDocumentSymbol(msg)
+	}
+	return false
+}
+
+func uriToDir(rawURI string) string {
+	u, err := url.Parse(rawURI)
+	if err != nil || u.Scheme != "file" {
+		return "."
+	}
+	p := u.Path
+	if len(p) >= 3 && p[0] == '/' && p[2] == ':' {
+		p = p[1:]
+	}
+	return filepath.Dir(filepath.FromSlash(p))
+}
+
+func (s *Server) publishDiagnostics(uri, text string) {
+	diags := make([]diagnostic, 0)
+	_, err := pipeline.CompileSourceWithBaseDir(text, uriToDir(uri))
+	if err != nil {
+		var synErr *pipeline.SyntaxErrors
+		var msgs []string
+		if se, ok := err.(*pipeline.SyntaxErrors); ok {
+			synErr = se
+			msgs = synErr.Messages
+		} else {
+			msgs = strings.Split(strings.TrimSpace(err.Error()), "\n")
+		}
+		for _, m := range msgs {
+			m = strings.TrimSpace(m)
+			if m == "" || m == "syntax error:" {
+				continue
+			}
+			line, col := 0, 0
+			if match := reLineCol.FindStringSubmatch(m); len(match) >= 2 {
+				if ln, e := strconv.Atoi(match[1]); e == nil && ln > 0 {
+					line = ln - 1
+				}
+				if len(match) >= 3 && match[2] != "" {
+					if cl, e := strconv.Atoi(match[2]); e == nil && cl > 0 {
+						col = cl - 1
+					}
+				}
+			}
+			diags = append(diags, diagnostic{
+				Range: lspRange{
+					Start: position{Line: line, Character: col},
+					End:   position{Line: line, Character: col + 1},
+				},
+				Severity: 1,
+				Source:   "engo",
+				Message:  m,
+			})
+		}
+	}
+	s.writeMessage(rpcMessage{
+		Method: "textDocument/publishDiagnostics",
+		Params: mustMarshal(map[string]any{
+			"uri":         uri,
+			"diagnostics": diags,
+		}),
+	})
+}
+
+func (s *Server) handleHover(msg *rpcMessage) {
+	var p struct {
+		TextDocument struct {
+			URI string `json:"uri"`
+		} `json:"textDocument"`
+		Position position `json:"position"`
+	}
+	if json.Unmarshal(msg.Params, &p) != nil {
+		s.writeMessage(rpcMessage{ID: msg.ID, Result: nil})
+		return
+	}
+	text := s.docs[p.TextDocument.URI]
+	word := wordAt(text, p.Position)
+	if word == "" {
+		s.writeMessage(rpcMessage{ID: msg.ID, Result: nil})
+		return
+	}
+	if doc, ok := builtinDocs[word]; ok {
+		s.sendHover(msg.ID, doc)
+		return
+	}
+	if doc, ok := keywordDocs[strings.ToLower(word)]; ok {
+		s.sendHover(msg.ID, doc)
+		return
+	}
+	for _, sym := range extractSymbols(text) {
+		if sym.name == word {
+			s.sendHover(msg.ID, fmt.Sprintf("`%s` (defined on line %d)", sym.signature, sym.line+1))
+			return
+		}
+	}
+	s.writeMessage(rpcMessage{ID: msg.ID, Result: nil})
+}
+
+func (s *Server) sendHover(id json.RawMessage, md string) {
+	s.writeMessage(rpcMessage{
+		ID: id,
+		Result: map[string]any{
+			"contents": map[string]string{
+				"kind":  "markdown",
+				"value": md,
+			},
+		},
+	})
+}
+
+func (s *Server) handleCompletion(msg *rpcMessage) {
+	var p struct {
+		TextDocument struct {
+			URI string `json:"uri"`
+		} `json:"textDocument"`
+	}
+	_ = json.Unmarshal(msg.Params, &p)
+	items := make([]completionItem, 0, len(builtinDocs)+len(keywordDocs)+16)
+	for name, doc := range builtinDocs {
+		items = append(items, completionItem{Label: name, Kind: 3, Detail: "builtin", Documentation: doc})
+	}
+	for kw, doc := range keywordDocs {
+		items = append(items, completionItem{Label: kw, Kind: 14, Detail: "keyword", Documentation: doc})
+	}
+	seen := make(map[string]bool)
+	for _, sym := range extractSymbols(s.docs[p.TextDocument.URI]) {
+		if seen[sym.name] {
+			continue
+		}
+		seen[sym.name] = true
+		kind := 6
+		if sym.kind == 12 {
+			kind = 3
+		}
+		items = append(items, completionItem{Label: sym.name, Kind: kind, Detail: sym.signature})
+	}
+	s.writeMessage(rpcMessage{ID: msg.ID, Result: items})
+}
+
+func (s *Server) handleDefinition(msg *rpcMessage) {
+	var p struct {
+		TextDocument struct {
+			URI string `json:"uri"`
+		} `json:"textDocument"`
+		Position position `json:"position"`
+	}
+	if json.Unmarshal(msg.Params, &p) != nil {
+		s.writeMessage(rpcMessage{ID: msg.ID, Result: nil})
+		return
+	}
+	text := s.docs[p.TextDocument.URI]
+	word := wordAt(text, p.Position)
+	for _, sym := range extractSymbols(text) {
+		if sym.name == word {
+			s.writeMessage(rpcMessage{
+				ID: msg.ID,
+				Result: location{
+					URI: p.TextDocument.URI,
+					Range: lspRange{
+						Start: position{Line: sym.line, Character: sym.col},
+						End:   position{Line: sym.line, Character: sym.col + len(sym.name)},
+					},
+				},
+			})
+			return
+		}
+	}
+	s.writeMessage(rpcMessage{ID: msg.ID, Result: nil})
+}
+
+func (s *Server) handleDocumentSymbol(msg *rpcMessage) {
+	var p struct {
+		TextDocument struct {
+			URI string `json:"uri"`
+		} `json:"textDocument"`
+	}
+	if json.Unmarshal(msg.Params, &p) != nil {
+		s.writeMessage(rpcMessage{ID: msg.ID, Result: []documentSymbol{}})
+		return
+	}
+	syms := extractSymbols(s.docs[p.TextDocument.URI])
+	out := make([]documentSymbol, 0, len(syms))
+	for _, sym := range syms {
+		r := lspRange{
+			Start: position{Line: sym.line, Character: sym.col},
+			End:   position{Line: sym.line, Character: sym.col + len(sym.name)},
+		}
+		out = append(out, documentSymbol{
+			Name:           sym.name,
+			Kind:           sym.kind,
+			Range:          r,
+			SelectionRange: r,
+		})
+	}
+	s.writeMessage(rpcMessage{ID: msg.ID, Result: out})
+}
+
+func extractSymbols(text string) []symbolDef {
+	lines := strings.Split(text, "\n")
+	out := make([]symbolDef, 0)
+	for i, line := range lines {
+		if m := reDefine.FindStringSubmatch(line); len(m) >= 2 {
+			name := m[1]
+			col := strings.Index(line, name)
+			if col < 0 {
+				col = 0
+			}
+			out = append(out, symbolDef{
+				name:      name,
+				kind:      12,
+				signature: strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(line), ".")),
+				line:      i,
+				col:       col,
+			})
+			continue
+		}
+		if m := reVarDecl.FindStringSubmatch(line); len(m) >= 2 {
+			name := m[1]
+			col := strings.Index(line, name)
+			if col < 0 {
+				col = 0
+			}
+			out = append(out, symbolDef{
+				name:      name,
+				kind:      13,
+				signature: "variable " + name,
+				line:      i,
+				col:       col,
+			})
+		}
+	}
+	return out
+}
+
+func wordAt(text string, pos position) string {
+	lines := strings.Split(text, "\n")
+	if pos.Line < 0 || pos.Line >= len(lines) {
+		return ""
+	}
+	line := lines[pos.Line]
+	if pos.Character < 0 || pos.Character > len(line) {
+		return ""
+	}
+	isIdent := func(b byte) bool {
+		return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_' || b == '.'
+	}
+	start := pos.Character
+	for start > 0 && isIdent(line[start-1]) {
+		start--
+	}
+	end := pos.Character
+	for end < len(line) && isIdent(line[end]) {
+		end++
+	}
+	return strings.Trim(line[start:end], ".")
+}
+
+func mustMarshal(v any) json.RawMessage {
+	b, _ := json.Marshal(v)
+	return b
+}
