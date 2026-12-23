@@ -1,0 +1,14 @@
+{
+  "name": "tree-sitter-engo",
+  "version": "1.1.0",
+  "description": "Tree-sitter grammar for the Engo programming language",
+  "license": "MIT",
+  "main": "bindings/node",
+  "tree-sitter": [
+    {
+      "scope": "source.engo",
+      "file-types": ["eng"],
+      "highlights": "queries/highlights.scm"
+    }
+  ]
+}
