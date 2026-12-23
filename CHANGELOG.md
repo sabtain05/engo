@@ -2,6 +2,19 @@
 
 All notable changes to Engo are documented in this file.
 
+## [1.2.0] - 2026-12-23
+
+### Added
+- Public Go embedding API (`pkg/engo`) with `Compile`, `Program.Run`, `Run`, `RunSandboxed`, `RunFile`, `Check`, `ExitCode`, and `DefaultSandboxOptions()` for safely running untrusted Engo scripts inside Go applications.
+- Built-in JSON-RPC 2.0 Language Server (`engo lsp`, `internal/lsp`) supporting real-time compiler diagnostics, hover documentation for all 49 builtins and user-defined symbols, autocomplete, go-to-definition, and document outline symbols.
+- Tree-sitter grammar and syntax highlight queries (`tree-sitter-engo/grammar.js`, `tree-sitter-engo/queries/highlights.scm`) for editor integrations and future GitHub Linguist support.
+- Real-world dogfooding `.eng` test suites (`examples/rules_engine`, `examples/csv_analyzer`, and `examples/algorithms`) verified with `engo test`.
+- Reproducible Go benchmark suite (`benchmarks/bench_test.go`) measuring sandboxed rule-engine execution, cold-start compile+run latency, tight loops, and recursive compute with `b.Loop()`.
+
+### Changed
+- Migrated Go module path in `go.mod` and internal imports from `engo` to `github.com/sabtain05/engo` to support `go get github.com/sabtain05/engo/pkg/engo`.
+- Bumped CLI, LSP server, and Tree-sitter package versions to `1.2.0`.
+
 ## [1.1.0] - 2026-12-18
 
 ### Security
