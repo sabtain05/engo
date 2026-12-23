@@ -48,8 +48,7 @@ func BenchmarkFib25(b *testing.B) {
 	if err != nil {
 		b.Fatal(err)
 	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, err := prog.Run(opts); err != nil {
 			b.Fatal(err)
 		}
@@ -62,8 +61,7 @@ func BenchmarkLoopSum10K(b *testing.B) {
 	if err != nil {
 		b.Fatal(err)
 	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, err := prog.Run(opts); err != nil {
 			b.Fatal(err)
 		}
@@ -76,8 +74,7 @@ func BenchmarkRuleEngineSandboxed(b *testing.B) {
 	if err != nil {
 		b.Fatal(err)
 	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, err := prog.Run(opts); err != nil {
 			b.Fatal(err)
 		}
@@ -86,8 +83,7 @@ func BenchmarkRuleEngineSandboxed(b *testing.B) {
 
 func BenchmarkCompileAndRunColdStart(b *testing.B) {
 	opts := engo.DefaultSandboxOptions()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, err := engo.Run(ruleEngineSource, opts); err != nil {
 			b.Fatal(err)
 		}
