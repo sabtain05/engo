@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"engo/internal/token"
+	"github.com/sabtain05/engo/internal/token"
 )
 
 func tok(t token.Type, lit string) token.Token {

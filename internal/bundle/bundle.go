@@ -8,8 +8,8 @@ import (
 	"math"
 	"os"
 
-	"engo/internal/code"
-	"engo/internal/object"
+	"github.com/sabtain05/engo/internal/code"
+	"github.com/sabtain05/engo/internal/object"
 )
 
 const magic = "ENGOBNDL"

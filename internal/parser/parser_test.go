@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"engo/internal/ast"
-	"engo/internal/lexer"
+	"github.com/sabtain05/engo/internal/ast"
+	"github.com/sabtain05/engo/internal/lexer"
 )
 
 func parse(src string) (*Parser, *ast.Program) {

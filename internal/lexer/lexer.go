@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"engo/internal/token"
+	"github.com/sabtain05/engo/internal/token"
 )
 
 type phrase struct {

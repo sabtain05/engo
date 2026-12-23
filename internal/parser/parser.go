@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	"engo/internal/ast"
-	"engo/internal/lexer"
-	"engo/internal/token"
+	"github.com/sabtain05/engo/internal/ast"
+	"github.com/sabtain05/engo/internal/lexer"
+	"github.com/sabtain05/engo/internal/token"
 )
 
 const (

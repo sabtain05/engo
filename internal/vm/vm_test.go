@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"engo/internal/code"
+	"github.com/sabtain05/engo/internal/code"
 )
 
 func run(t *testing.T, bc *code.Bytecode) (string, error) {

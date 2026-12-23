@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"engo/internal/object"
+	"github.com/sabtain05/engo/internal/object"
 )
 
 func TestIOPolicyDisableIO(t *testing.T) {

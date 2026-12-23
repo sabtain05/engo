@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"engo/internal/pipeline"
-	"engo/internal/vm"
+	"github.com/sabtain05/engo/internal/pipeline"
+	"github.com/sabtain05/engo/internal/vm"
 )
 
 func TestTryOnErrorAgreesAcrossEngines(t *testing.T) {

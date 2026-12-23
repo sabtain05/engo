@@ -6,14 +6,14 @@ import (
 	"path/filepath"
 	"strings"
 
-	"engo/internal/code"
-	"engo/internal/compiler"
-	"engo/internal/lexer"
-	"engo/internal/loader"
-	"engo/internal/optimizer"
-	"engo/internal/parser"
-	"engo/internal/stdlib"
-	"engo/internal/vm"
+	"github.com/sabtain05/engo/internal/code"
+	"github.com/sabtain05/engo/internal/compiler"
+	"github.com/sabtain05/engo/internal/lexer"
+	"github.com/sabtain05/engo/internal/loader"
+	"github.com/sabtain05/engo/internal/optimizer"
+	"github.com/sabtain05/engo/internal/parser"
+	"github.com/sabtain05/engo/internal/stdlib"
+	"github.com/sabtain05/engo/internal/vm"
 )
 
 type SyntaxErrors struct {

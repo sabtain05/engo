@@ -8,13 +8,13 @@ import (
 	"strings"
 	"testing"
 
-	"engo/internal/eval"
-	"engo/internal/lexer"
-	"engo/internal/optimizer"
-	"engo/internal/parser"
-	"engo/internal/pipeline"
-	"engo/internal/repl"
-	"engo/internal/vm"
+	"github.com/sabtain05/engo/internal/eval"
+	"github.com/sabtain05/engo/internal/lexer"
+	"github.com/sabtain05/engo/internal/optimizer"
+	"github.com/sabtain05/engo/internal/parser"
+	"github.com/sabtain05/engo/internal/pipeline"
+	"github.com/sabtain05/engo/internal/repl"
+	"github.com/sabtain05/engo/internal/vm"
 )
 
 const testStepLimit = 5_000_000

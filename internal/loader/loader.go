@@ -5,10 +5,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"engo/internal/ast"
-	"engo/internal/lexer"
-	"engo/internal/parser"
-	"engo/internal/stdlib"
+	"github.com/sabtain05/engo/internal/ast"
+	"github.com/sabtain05/engo/internal/lexer"
+	"github.com/sabtain05/engo/internal/parser"
+	"github.com/sabtain05/engo/internal/stdlib"
 )
 
 type loaderState struct {

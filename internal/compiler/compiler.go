@@ -5,11 +5,11 @@ import (
 	"math"
 	"strings"
 
-	"engo/internal/ast"
-	"engo/internal/code"
-	"engo/internal/object"
-	"engo/internal/stdlib"
-	"engo/internal/token"
+	"github.com/sabtain05/engo/internal/ast"
+	"github.com/sabtain05/engo/internal/code"
+	"github.com/sabtain05/engo/internal/object"
+	"github.com/sabtain05/engo/internal/stdlib"
+	"github.com/sabtain05/engo/internal/token"
 )
 
 type constKey struct {

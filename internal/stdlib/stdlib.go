@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"engo/internal/object"
+	"github.com/sabtain05/engo/internal/object"
 )
 
 type Builtin struct {

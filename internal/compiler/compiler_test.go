@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	"engo/internal/ast"
-	"engo/internal/code"
-	"engo/internal/lexer"
-	"engo/internal/parser"
-	"engo/internal/token"
+	"github.com/sabtain05/engo/internal/ast"
+	"github.com/sabtain05/engo/internal/code"
+	"github.com/sabtain05/engo/internal/lexer"
+	"github.com/sabtain05/engo/internal/parser"
+	"github.com/sabtain05/engo/internal/token"
 )
 
 func compileWith(t *testing.T, st *State, src string) (*code.Bytecode, error) {

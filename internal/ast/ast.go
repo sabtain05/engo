@@ -3,7 +3,7 @@ package ast
 import (
 	"bytes"
 
-	"engo/internal/token"
+	"github.com/sabtain05/engo/internal/token"
 )
 
 type Node interface {

@@ -3,7 +3,7 @@ package lexer
 import (
 	"testing"
 
-	"engo/internal/token"
+	"github.com/sabtain05/engo/internal/token"
 )
 
 func FuzzLexer(f *testing.F) {

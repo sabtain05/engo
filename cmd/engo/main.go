@@ -11,12 +11,12 @@ import (
 	"strings"
 	"time"
 
-	"engo/internal/bundle"
-	"engo/internal/format"
-	"engo/internal/pipeline"
-	"engo/internal/repl"
-	"engo/internal/runner"
-	"engo/internal/vm"
+	"github.com/sabtain05/engo/internal/bundle"
+	"github.com/sabtain05/engo/internal/format"
+	"github.com/sabtain05/engo/internal/pipeline"
+	"github.com/sabtain05/engo/internal/repl"
+	"github.com/sabtain05/engo/internal/runner"
+	"github.com/sabtain05/engo/internal/vm"
 )
 
 const version = "1.1.0"

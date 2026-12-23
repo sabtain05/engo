@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"engo/internal/code"
-	"engo/internal/object"
-	"engo/internal/stdlib"
+	"github.com/sabtain05/engo/internal/code"
+	"github.com/sabtain05/engo/internal/object"
+	"github.com/sabtain05/engo/internal/stdlib"
 )
 
 const (

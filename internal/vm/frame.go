@@ -1,6 +1,6 @@
 package vm
 
-import "engo/internal/code"
+import "github.com/sabtain05/engo/internal/code"
 
 type Frame struct {
 	fn           *code.Function

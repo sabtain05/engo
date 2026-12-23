@@ -8,12 +8,12 @@ import (
 	"strings"
 	"testing"
 
-	"engo/internal/eval"
-	"engo/internal/lexer"
-	"engo/internal/loader"
-	"engo/internal/parser"
-	"engo/internal/pipeline"
-	"engo/internal/vm"
+	"github.com/sabtain05/engo/internal/eval"
+	"github.com/sabtain05/engo/internal/lexer"
+	"github.com/sabtain05/engo/internal/loader"
+	"github.com/sabtain05/engo/internal/parser"
+	"github.com/sabtain05/engo/internal/pipeline"
+	"github.com/sabtain05/engo/internal/vm"
 )
 
 func runVMWithIO(src, baseDir, stdin string) (string, error) {

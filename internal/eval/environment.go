@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync"
 
-	"engo/internal/ast"
-	"engo/internal/object"
+	"github.com/sabtain05/engo/internal/ast"
+	"github.com/sabtain05/engo/internal/object"
 )
 
 type Environment struct {

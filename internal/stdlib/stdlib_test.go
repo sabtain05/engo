@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"engo/internal/object"
+	"github.com/sabtain05/engo/internal/object"
 )
 
 func callBuiltin(t *testing.T, name string, args ...object.Object) (object.Object, error) {

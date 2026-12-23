@@ -10,11 +10,11 @@ import (
 	"sort"
 	"strings"
 
-	"engo/internal/ast"
-	"engo/internal/lexer"
-	"engo/internal/parser"
-	"engo/internal/pipeline"
-	"engo/internal/vm"
+	"github.com/sabtain05/engo/internal/ast"
+	"github.com/sabtain05/engo/internal/lexer"
+	"github.com/sabtain05/engo/internal/parser"
+	"github.com/sabtain05/engo/internal/pipeline"
+	"github.com/sabtain05/engo/internal/vm"
 )
 
 type CaseResult struct {

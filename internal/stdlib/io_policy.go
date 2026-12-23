@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"engo/internal/object"
+	"github.com/sabtain05/engo/internal/object"
 )
 
 const DefaultMaxFileSize int64 = 10 * 1024 * 1024

@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"engo/internal/ast"
-	"engo/internal/object"
-	"engo/internal/stdlib"
+	"github.com/sabtain05/engo/internal/ast"
+	"github.com/sabtain05/engo/internal/object"
+	"github.com/sabtain05/engo/internal/stdlib"
 )
 
 const MaxCallDepth = 10000

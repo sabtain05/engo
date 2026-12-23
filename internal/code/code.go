@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"sort"
 
-	"engo/internal/object"
+	"github.com/sabtain05/engo/internal/object"
 )
 
 type Opcode byte

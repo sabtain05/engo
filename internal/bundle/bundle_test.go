@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"testing"
 
-	"engo/internal/pipeline"
-	"engo/internal/vm"
+	"github.com/sabtain05/engo/internal/pipeline"
+	"github.com/sabtain05/engo/internal/vm"
 )
 
 func TestEncodeDecodeAndExecute(t *testing.T) {

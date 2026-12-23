@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"engo/internal/lexer"
-	"engo/internal/parser"
+	"github.com/sabtain05/engo/internal/lexer"
+	"github.com/sabtain05/engo/internal/parser"
 )
 
 func parseSrc(t *testing.T, src string) *parser.Parser {

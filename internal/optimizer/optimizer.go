@@ -3,9 +3,9 @@ package optimizer
 import (
 	"strconv"
 
-	"engo/internal/ast"
-	"engo/internal/object"
-	"engo/internal/token"
+	"github.com/sabtain05/engo/internal/ast"
+	"github.com/sabtain05/engo/internal/object"
+	"github.com/sabtain05/engo/internal/token"
 )
 
 type Optimizer struct{}

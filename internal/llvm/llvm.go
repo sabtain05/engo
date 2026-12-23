@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"engo/internal/ast"
+	"github.com/sabtain05/engo/internal/ast"
 )
 
 type Generator struct {

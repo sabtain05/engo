@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"engo/internal/stdlib"
-	"engo/internal/vm"
+	"github.com/sabtain05/engo/internal/stdlib"
+	"github.com/sabtain05/engo/internal/vm"
 )
 
 func TestSecurityDisableIOUncatchable(t *testing.T) {

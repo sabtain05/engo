@@ -3,7 +3,7 @@ package parser
 import (
 	"testing"
 
-	"engo/internal/lexer"
+	"github.com/sabtain05/engo/internal/lexer"
 )
 
 func FuzzParser(f *testing.F) {
