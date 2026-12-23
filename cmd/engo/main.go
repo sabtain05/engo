@@ -13,6 +13,7 @@ import (
 
 	"github.com/sabtain05/engo/internal/bundle"
 	"github.com/sabtain05/engo/internal/format"
+	"github.com/sabtain05/engo/internal/lsp"
 	"github.com/sabtain05/engo/internal/pipeline"
 	"github.com/sabtain05/engo/internal/repl"
 	"github.com/sabtain05/engo/internal/runner"
@@ -65,6 +66,12 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			return testCmd(args[1:], stdout, stderr)
 		case "build":
 			return buildCmd(args[1:], stdout, stderr)
+		case "lsp":
+			if err := lsp.NewServer(stdin, stdout).Run(); err != nil {
+				fmt.Fprintln(stderr, err)
+				return 1
+			}
+			return 0
 		case "version":
 			fmt.Fprintln(stdout, "engo", version)
 			return 0
@@ -85,6 +92,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fmt.Fprintln(stdout, "  engo check [file.eng]               - Check syntax and imports without running")
 	fmt.Fprintln(stdout, "  engo test [path]                    - Run *_test.eng test suites")
 	fmt.Fprintln(stdout, "  engo build [file] [-o out]          - Bundle into a standalone executable")
+	fmt.Fprintln(stdout, "  engo lsp                            - Start the Language Server (LSP)")
 	fmt.Fprintln(stdout, "  engo version                        - Print the version")
 	return 2
 }
