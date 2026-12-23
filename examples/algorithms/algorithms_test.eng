@@ -1,0 +1,83 @@
+use "math".
+use "text".
+
+define assert_eq with actual and expected.
+  check if actual is not equal to expected.
+    raise "assertion failed: expected " plus call to_text with expected plus ", got " plus call to_text with actual.
+  end check.
+end define.
+
+define binary_search with arr and target.
+  create variable named low set to 0.
+  create variable named high set to (call length with arr) minus 1.
+  repeat while low is at most high.
+    create variable named mid set to call math.floor with ((low plus high) divided by 2).
+    create variable named val set to arr[mid].
+    check if val equals target.
+      give back mid.
+    otherwise check if val is less than target.
+      low is now mid plus 1.
+    otherwise.
+      high is now mid minus 1.
+    end check.
+  end repeat.
+  give back -1.
+end define.
+
+define insertion_sort with arr.
+  create variable named n set to call length with arr.
+  create variable named i set to 1.
+  repeat while i is less than n.
+    create variable named key set to arr[i].
+    create variable named j set to i minus 1.
+    repeat while j is at least 0.
+      check if arr[j] is greater than key.
+        arr[j plus 1] is now arr[j].
+        j is now j minus 1.
+      otherwise.
+        j is now -1000.
+      end check.
+    end repeat.
+    check if j is less than -1.
+      create variable named pos set to 0.
+      repeat while pos is less than i and arr[pos] is at most key.
+        pos is now pos plus 1.
+      end repeat.
+      arr[pos] is now key.
+    otherwise.
+      arr[j plus 1] is now key.
+    end check.
+    i is now i plus 1.
+  end repeat.
+  give back arr.
+end define.
+
+define word_frequencies with sentence.
+  create variable named words set to call text.split with (call text.lower with sentence) and " ".
+  create variable named freq set to {}.
+  for each w in words.
+    create variable named count set to call get with freq and w and 0.
+    freq[w] is now count plus 1.
+  end each.
+  give back freq.
+end define.
+
+define test_binary_search.
+  create variable named sorted set to [2, 5, 9, 14, 21, 34, 55].
+  call assert_eq with (call binary_search with sorted and 21) and 4.
+  call assert_eq with (call binary_search with sorted and 2) and 0.
+  call assert_eq with (call binary_search with sorted and 99) and -1.
+end define.
+
+define test_word_frequencies.
+  create variable named f set to call word_frequencies with "Engo is fast and Engo is safe".
+  call assert_eq with f["engo"] and 2.
+  call assert_eq with f["is"] and 2.
+  call assert_eq with f["safe"] and 1.
+end define.
+
+define test_insertion_sort.
+  create variable named unsorted set to [9, 3, 7, 1, 5].
+  create variable named res set to call insertion_sort with unsorted.
+  call assert_eq with res and [1, 3, 5, 7, 9].
+end define.
