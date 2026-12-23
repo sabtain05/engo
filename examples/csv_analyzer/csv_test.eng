@@ -14,7 +14,7 @@ define summarize_sales with csv_data.
 
   for each raw_line in lines.
     create variable named line set to call text.trim with raw_line.
-    check if call length with line is greater than 0.
+    check if (call length with line) is greater than 0.
       create variable named parts set to call text.split with line and ",".
       create variable named category set to call text.trim with parts[0].
       create variable named amount set to call to_number with call text.trim with parts[1].
