@@ -108,7 +108,7 @@ func TestCheckSyntax(t *testing.T) {
 	if err := engo.Check(`show "ok".`, engo.DefaultSandboxOptions()); err != nil {
 		t.Fatalf("expected valid syntax, got %v", err)
 	}
-	if err := engo.Check(`show "missing dot"`, engo.DefaultSandboxOptions()); err == nil {
+	if err := engo.Check(`check if true. show "unclosed".`, engo.DefaultSandboxOptions()); err == nil {
 		t.Fatal("expected syntax error")
 	}
 }
