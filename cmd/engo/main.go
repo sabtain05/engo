@@ -20,7 +20,7 @@ import (
 	"github.com/sabtain05/engo/internal/vm"
 )
 
-const version = "1.1.0"
+const version = "1.2.0"
 
 func main() {
 	if bc, ok, err := bundle.ReadSelf(); ok {

@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-engo",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Tree-sitter grammar for the Engo programming language",
   "license": "MIT",
   "main": "bindings/node",

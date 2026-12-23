@@ -243,7 +243,7 @@ func (s *Server) handleMessage(msg *rpcMessage) bool {
 				},
 				"serverInfo": map[string]string{
 					"name":    "engo-lsp",
-					"version": "1.1.0",
+					"version": "1.2.0",
 				},
 			},
 		})
