@@ -1,0 +1,50 @@
+define assert_eq with actual and expected.
+  check if actual is not equal to expected.
+    raise "assertion failed: expected " plus call to_text with expected plus ", got " plus call to_text with actual.
+  end check.
+end define.
+
+define evaluate_order with order.
+  create variable named amount set to order["amount"].
+  create variable named country set to order["country"].
+  create variable named verified set to order["verified"].
+  create variable named risk set to 0.
+
+  check if amount is greater than 1000.
+    risk is now risk plus 40.
+  end check.
+
+  check if not verified.
+    risk is now risk plus 35.
+  end check.
+
+  check if country is not equal to "US" and country is not equal to "PK".
+    risk is now risk plus 25.
+  end check.
+
+  check if risk is at least 70.
+    give back "BLOCK".
+  otherwise check if risk is at least 35.
+    give back "REVIEW".
+  otherwise.
+    give back "APPROVE".
+  end check.
+end define.
+
+define test_approve_low_risk_order.
+  create variable named order set to {"amount": 120, "country": "PK", "verified": true}.
+  create variable named decision set to call evaluate_order with order.
+  call assert_eq with decision and "APPROVE".
+end define.
+
+define test_review_medium_risk_order.
+  create variable named order set to {"amount": 2500, "country": "US", "verified": true}.
+  create variable named decision set to call evaluate_order with order.
+  call assert_eq with decision and "REVIEW".
+end define.
+
+define test_block_high_risk_order.
+  create variable named order set to {"amount": 5000, "country": "XX", "verified": false}.
+  create variable named decision set to call evaluate_order with order.
+  call assert_eq with decision and "BLOCK".
+end define.
