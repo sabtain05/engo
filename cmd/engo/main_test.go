@@ -14,8 +14,8 @@ func TestCLIVersion(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("expected exit 0, got %d (%s)", code, errBuf.String())
 	}
-	if strings.TrimSpace(out.String()) != "engo 1.2.0" {
-		t.Fatalf("expected 'engo 1.2.0', got %q", out.String())
+	if strings.TrimSpace(out.String()) != "engo "+version {
+		t.Fatalf("expected %q, got %q", "engo "+version, out.String())
 	}
 }
 
