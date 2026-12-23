@@ -1,0 +1,37 @@
+use "text".
+use "math".
+
+define assert_eq with actual and expected.
+  check if actual is not equal to expected.
+    raise "assertion failed: expected " plus call to_text with expected plus ", got " plus call to_text with actual.
+  end check.
+end define.
+
+define summarize_sales with csv_data.
+  create variable named lines set to call text.split with csv_data and "\n".
+  create variable named totals set to {}.
+  create variable named grand_total set to 0.
+
+  for each raw_line in lines.
+    create variable named line set to call text.trim with raw_line.
+    check if call length with line is greater than 0.
+      create variable named parts set to call text.split with line and ",".
+      create variable named category set to call text.trim with parts[0].
+      create variable named amount set to call to_number with call text.trim with parts[1].
+      create variable named prev set to call get with totals and category and 0.
+      totals[category] is now prev plus amount.
+      grand_total is now grand_total plus amount.
+    end check.
+  end for.
+
+  give back {"categories": totals, "grand_total": call math.round_to with grand_total and 2}.
+end define.
+
+define test_csv_sales_summary.
+  create variable named sample set to "books, 12.50\ntech, 99.00\nbooks, 7.50\ntech, 51.00".
+  create variable named report set to call summarize_sales with sample.
+  create variable named cats set to report["categories"].
+  call assert_eq with cats["books"] and 20.
+  call assert_eq with cats["tech"] and 150.
+  call assert_eq with report["grand_total"] and 170.
+end define.
