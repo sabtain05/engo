@@ -22,7 +22,7 @@ define summarize_sales with csv_data.
       totals[category] is now prev plus amount.
       grand_total is now grand_total plus amount.
     end check.
-  end for.
+  end each.
 
   give back {"categories": totals, "grand_total": call math.round_to with grand_total and 2}.
 end define.
