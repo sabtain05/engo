@@ -2,6 +2,10 @@ package bundle
 
 import (
 	"bytes"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/sabtain05/engo/internal/pipeline"
@@ -44,6 +48,62 @@ show "bundled".`
 	want := "42\n3.5\nbundled\n"
 	if out.String() != want {
 		t.Errorf("got %q, want %q", out.String(), want)
+	}
+}
+
+func TestDecodeLegacyBundleWithoutSourceMetadata(t *testing.T) {
+	bc, err := pipeline.CompileSource("show \"legacy\".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := Encode(bc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	metadataOffset := bytes.Index(raw, []byte(sourceMetadataMagic))
+	if metadataOffset < 0 {
+		t.Fatal("encoded bundle has no source metadata marker")
+	}
+	decoded, err := Decode(raw[:metadataOffset])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	machine := vm.New(decoded)
+	machine.Out = &out
+	if err := machine.Run(); err != nil {
+		t.Fatal(err)
+	}
+	if out.String() != "legacy\n" {
+		t.Errorf("got %q, want %q", out.String(), "legacy\n")
+	}
+}
+
+func TestSourceMetadataSurvivesBundleRoundTrip(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "helper.eng")
+	if err := os.WriteFile(path, []byte("define fail.\n    show 1 divided by 0.\nend define.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	bc, err := pipeline.CompileSourceWithBaseDir("use \"helper.eng\".\ncall fail.", dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := Encode(bc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := Decode(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = vm.New(decoded).Run()
+	var re *vm.RuntimeError
+	if !errors.As(err, &re) || len(re.Trace) == 0 || re.Trace[0].File != path || re.Trace[0].Line != 2 {
+		t.Fatalf("trace = %+v, error %v", re, err)
+	}
+	if !strings.Contains(err.Error(), "file "+path+", line 2") {
+		t.Errorf("error does not include imported path and line:\n%s", err)
 	}
 }
 
