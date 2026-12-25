@@ -261,13 +261,102 @@ func TestInvalidEditKeepsLastValidASTSymbols(t *testing.T) {
 	}
 }
 
+func TestCompletionFiltersByCursorPrefix(t *testing.T) {
+	text := `show call text.s with "value".`
+	server := NewServer(strings.NewReader(""), &bytes.Buffer{})
+	uri := "file:///completion-prefix.eng"
+	server.docs[uri] = text
+
+	cursor := positionAtOffset(text, strings.Index(text, "text.s")+len("text.s"))
+	items := completionItemsAt(t, server, uri, cursor)
+	var labels []string
+	for _, item := range items {
+		labels = append(labels, item.Label)
+	}
+	if got, want := strings.Join(labels, ","), "text.split,text.starts_with"; got != want {
+		t.Fatalf("completion labels = %q, want %q", got, want)
+	}
+}
+
+func TestCompletionUsesModuleMemberContext(t *testing.T) {
+	tests := []struct {
+		module string
+		member string
+	}{
+		{module: "math", member: "math.sqrt"},
+		{module: "text", member: "text.split"},
+		{module: "time", member: "time.now"},
+		{module: "sys", member: "sys.args"},
+	}
+	for _, test := range tests {
+		t.Run(test.module, func(t *testing.T) {
+			text := "show call " + test.module + "."
+			server := NewServer(strings.NewReader(""), &bytes.Buffer{})
+			uri := "file:///completion-member.eng"
+			server.docs[uri] = text
+
+			cursor := positionAtOffset(text, len(text))
+			items := completionItemsAt(t, server, uri, cursor)
+			if len(items) == 0 {
+				t.Fatal("got no module member completions")
+			}
+			foundMember := false
+			for _, item := range items {
+				if !strings.HasPrefix(item.Label, test.module+".") {
+					t.Errorf("completion %q is outside module %q", item.Label, test.module)
+				}
+				if item.Label == test.member {
+					foundMember = true
+				}
+			}
+			if !foundMember {
+				t.Errorf("completion list does not contain %q", test.member)
+			}
+		})
+	}
+}
+
+func TestCompletionRanksVisibleSymbolsAndSortsDeterministically(t *testing.T) {
+	text := "define render with argument.\n" +
+		"  create variable named local set to argument.\n" +
+		"  show local.\n" +
+		"end define."
+	server := NewServer(strings.NewReader(""), &bytes.Buffer{})
+	uri := "file:///completion-order.eng"
+	server.docs[uri] = text
+	server.updateSymbols(uri, text)
+
+	cursor := positionAtOffset(text, strings.Index(text, "show local")+len("show "))
+	items := completionItemsAt(t, server, uri, cursor)
+	if len(items) < 3 {
+		t.Fatalf("got %d completions, want at least 3", len(items))
+	}
+	if got, want := []string{items[0].Label, items[1].Label, items[2].Label}, []string{"argument", "local", "render"}; strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Fatalf("highest-ranked completions = %v, want %v", got, want)
+	}
+
+	server.docs[uri] = ""
+	var first []byte
+	for i := 0; i < 10; i++ {
+		result, err := json.Marshal(invokeSymbolHandler(t, server, uri, "textDocument/completion", position{}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i == 0 {
+			first = result
+		} else if !bytes.Equal(result, first) {
+			t.Fatalf("completion output changed on iteration %d", i)
+		}
+	}
+}
+
 func invokeSymbolHandler(t *testing.T, server *Server, uri, method string, pos position) any {
 	t.Helper()
 	params := mustMarshal(map[string]any{
 		"textDocument": map[string]string{"uri": uri},
 		"position":     pos,
 	})
-	if method == "textDocument/completion" || method == "textDocument/documentSymbol" {
+	if method == "textDocument/documentSymbol" {
 		params = mustMarshal(map[string]any{"textDocument": map[string]string{"uri": uri}})
 	}
 	output := &bytes.Buffer{}
@@ -288,6 +377,20 @@ func invokeSymbolHandler(t *testing.T, server *Server, uri, method string, pos p
 		t.Fatalf("got %d handler responses, want 1", len(responses))
 	}
 	return responses[0].Result
+}
+
+func completionItemsAt(t *testing.T, server *Server, uri string, pos position) []completionItem {
+	t.Helper()
+	result := invokeSymbolHandler(t, server, uri, "textDocument/completion", pos)
+	encoded, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var items []completionItem
+	if err := json.Unmarshal(encoded, &items); err != nil {
+		t.Fatal(err)
+	}
+	return items
 }
 
 func assertDefinitionLine(t *testing.T, result any, line int) {
