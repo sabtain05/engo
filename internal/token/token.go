@@ -68,6 +68,7 @@ type Token struct {
 	Literal string
 	Line    int
 	Col     int
+	Source  string
 }
 
 var Phrases = map[string]Type{

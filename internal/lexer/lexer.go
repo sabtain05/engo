@@ -32,6 +32,7 @@ var phrases = func() []phrase {
 
 type Lexer struct {
 	input     string
+	source    string
 	pos       int
 	line      int
 	lineStart int
@@ -39,7 +40,11 @@ type Lexer struct {
 }
 
 func New(input string) *Lexer {
-	return &Lexer{input: input, line: 1, last: token.DELIMITER}
+	return NewWithSource(input, "")
+}
+
+func NewWithSource(input, source string) *Lexer {
+	return &Lexer{input: input, source: source, line: 1, last: token.DELIMITER}
 }
 
 func isLetter(ch byte) bool { return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') }
@@ -47,7 +52,7 @@ func isDigit(ch byte) bool  { return ch >= '0' && ch <= '9' }
 func isWord(ch byte) bool   { return isLetter(ch) || isDigit(ch) || ch == '_' }
 
 func (l *Lexer) tok(t token.Type, literal string, start int) token.Token {
-	return token.Token{Type: t, Literal: literal, Line: l.line, Col: start - l.lineStart + 1}
+	return token.Token{Type: t, Literal: literal, Line: l.line, Col: start - l.lineStart + 1, Source: l.source}
 }
 
 func (l *Lexer) NextToken() token.Token {
@@ -244,7 +249,7 @@ func (l *Lexer) readString() token.Token {
 		l.pos++
 	}
 	if !closed {
-		return token.Token{Type: token.ILLEGAL, Literal: "unterminated string", Line: startLine, Col: startCol}
+		return token.Token{Type: token.ILLEGAL, Literal: "unterminated string", Line: startLine, Col: startCol, Source: l.source}
 	}
-	return token.Token{Type: token.STRING, Literal: lit.String(), Line: startLine, Col: startCol}
+	return token.Token{Type: token.STRING, Literal: lit.String(), Line: startLine, Col: startCol, Source: l.source}
 }

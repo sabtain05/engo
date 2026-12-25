@@ -47,13 +47,14 @@ type handler struct {
 type vmError struct{ msg string }
 
 type VM struct {
-	constants []object.Object
-	varNames  []string
-	functions []*code.Function
-	lines     code.LineTable
-	stack     []object.Object
-	sp        int
-	globals   []object.Object
+	constants   []object.Object
+	varNames    []string
+	functions   []*code.Function
+	lines       code.LineTable
+	sourceTable []string
+	stack       []object.Object
+	sp          int
+	globals     []object.Object
 
 	frames      []*Frame
 	framesIndex int
@@ -115,6 +116,8 @@ func (vm *VM) LoadProgram(bytecode *code.Bytecode) {
 	vm.functions = bytecode.Functions
 	vm.lines = bytecode.Lines
 	vm.frames[0] = NewFrame(bytecode.Instructions, 0)
+	vm.frames[0].sources = bytecode.Sources
+	vm.sourceTable = bytecode.SourceTable
 	vm.framesIndex = 1
 	vm.sp = 0
 	vm.handlers = vm.handlers[:0]
@@ -184,12 +187,21 @@ func (vm *VM) fail(format string, args ...interface{}) error {
 		if f.fn != nil {
 			entry.Function = f.fn.Name
 			entry.Line = f.fn.Lines.LineAt(f.ip)
+			entry.File = vm.sourceName(f.sources.SourceIDAt(f.ip))
 		} else {
 			entry.Line = vm.lines.LineAt(f.ip)
+			entry.File = vm.sourceName(f.sources.SourceIDAt(f.ip))
 		}
 		e.Trace = append(e.Trace, entry)
 	}
 	return e
+}
+
+func (vm *VM) sourceName(sourceID int) string {
+	if sourceID > 0 && sourceID < len(vm.sourceTable) {
+		return vm.sourceTable[sourceID]
+	}
+	return ""
 }
 
 func (vm *VM) handleError(msg string) error {
@@ -333,6 +345,7 @@ func (vm *VM) Run() (err error) {
 			}
 			vm.sp = base + fn.NumLocals
 			vm.frames[vm.framesIndex] = NewFunctionFrame(fn, base)
+			vm.frames[vm.framesIndex].sources = fn.Sources
 			vm.framesIndex++
 
 		case code.OpCallBuiltin:

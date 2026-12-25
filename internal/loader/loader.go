@@ -102,7 +102,7 @@ func (st *loaderState) loadFile(u *ast.UseStatement, baseDir string) ([]ast.Stat
 		return nil, fmt.Errorf("line %d:%d: could not load module '%s': %w", u.Token.Line, u.Token.Col, u.Path, err)
 	}
 
-	p := parser.New(lexer.New(src))
+	p := parser.New(lexer.NewWithSource(src, abs))
 	modProg := p.ParseProgram()
 	if len(p.Errors) > 0 {
 		if st.policy.AllowDir != "" {
