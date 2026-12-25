@@ -269,7 +269,7 @@ func fmtCmd(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "Error reading", f+":", err)
 			return 1
 		}
-		orig := strings.ReplaceAll(string(raw), "\r\n", "\n")
+		orig := string(raw)
 		formatted := format.Source(orig)
 		if checkOnly {
 			if formatted != orig {

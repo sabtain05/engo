@@ -132,3 +132,40 @@ func TestCLICheckFmtAndTest(t *testing.T) {
 		t.Fatalf("test command failed: code=%d out=%q err=%q", code, out.String(), errBuf.String())
 	}
 }
+
+func TestCLIFmtPreservesMultilineStringSemanticsAndIsIdempotent(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "multiline.eng")
+	src := "show \"first line\r\n    leading spaces\n\t\tleading tabs\r\n\n    trailing spaces  \r\nend\".\r\n"
+	if err := os.WriteFile(file, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	var before, after, errBuf bytes.Buffer
+	if code := run([]string{"run", file}, strings.NewReader(""), &before, &errBuf); code != 0 {
+		t.Fatalf("initial run failed: code=%d err=%q", code, errBuf.String())
+	}
+	if code := run([]string{"fmt", "-w", file}, strings.NewReader(""), &after, &errBuf); code != 0 {
+		t.Fatalf("first format failed: code=%d err=%q", code, errBuf.String())
+	}
+	formatted, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code := run([]string{"fmt", "-w", file}, strings.NewReader(""), &after, &errBuf); code != 0 {
+		t.Fatalf("second format failed: code=%d err=%q", code, errBuf.String())
+	}
+	formattedAgain, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(formattedAgain, formatted) {
+		t.Fatalf("formatter is not idempotent:\nfirst:  %q\nsecond: %q", formatted, formattedAgain)
+	}
+	if code := run([]string{"run", file}, strings.NewReader(""), &after, &errBuf); code != 0 {
+		t.Fatalf("formatted run failed: code=%d err=%q", code, errBuf.String())
+	}
+	if !bytes.Equal(after.Bytes(), before.Bytes()) {
+		t.Fatalf("formatting changed program output:\nbefore: %q\nafter:  %q", before.String(), after.String())
+	}
+}
