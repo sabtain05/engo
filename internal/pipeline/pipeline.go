@@ -13,11 +13,13 @@ import (
 	"github.com/sabtain05/engo/internal/optimizer"
 	"github.com/sabtain05/engo/internal/parser"
 	"github.com/sabtain05/engo/internal/stdlib"
+	"github.com/sabtain05/engo/internal/token"
 	"github.com/sabtain05/engo/internal/vm"
 )
 
 type SyntaxErrors struct {
 	Messages []string
+	Spans    []token.Span
 }
 
 func (e *SyntaxErrors) Error() string {
@@ -36,7 +38,7 @@ func CompileSourceWithPolicy(src, baseDir string, policy stdlib.IOPolicy) (*code
 	p := parser.New(lexer.New(src))
 	program := p.ParseProgram()
 	if len(p.Errors) > 0 {
-		return nil, &SyntaxErrors{Messages: p.Errors}
+		return nil, &SyntaxErrors{Messages: p.Errors, Spans: p.ErrorSpans}
 	}
 
 	program, err := loader.ResolveWithPolicy(program, baseDir, policy)
