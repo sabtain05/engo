@@ -9,7 +9,6 @@ import (
 	"io"
 	"net/url"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -72,24 +71,22 @@ type documentSymbol struct {
 }
 
 type symbolDef struct {
-	name      string
-	kind      int
-	signature string
-	line      int
-	col       int
+	name          string
+	kind          int
+	signature     string
+	line          int
+	col           int
+	offset        int
+	alwaysVisible bool
 }
 
 type Server struct {
-	in   *bufio.Reader
-	out  io.Writer
-	mu   sync.Mutex
-	docs map[string]string
+	in      *bufio.Reader
+	out     io.Writer
+	mu      sync.Mutex
+	docs    map[string]string
+	symbols map[string]*symbolTable
 }
-
-var (
-	reDefine  = regexp.MustCompile(`(?i)^\s*(?:please\s+)?define\s+([a-zA-Z_][a-zA-Z0-9_]*)(.*)`)
-	reVarDecl = regexp.MustCompile(`(?i)^\s*(?:please\s+)?(?:create\s+variable|make\s+dynamic\s+field)\s+(?:(?:named|called)\s+)?([a-zA-Z_][a-zA-Z0-9_]*)`)
-)
 
 var builtinDocs = map[string]string{
 	"length":           "`call length with v.` — Returns length of text (runes), list, or map.",
@@ -162,9 +159,10 @@ var keywordDocs = map[string]string{
 
 func NewServer(in io.Reader, out io.Writer) *Server {
 	return &Server{
-		in:   bufio.NewReader(in),
-		out:  out,
-		docs: make(map[string]string),
+		in:      bufio.NewReader(in),
+		out:     out,
+		docs:    make(map[string]string),
+		symbols: make(map[string]*symbolTable),
 	}
 }
 
@@ -264,6 +262,7 @@ func (s *Server) handleMessage(msg *rpcMessage) bool {
 		}
 		if json.Unmarshal(msg.Params, &p) == nil {
 			s.docs[p.TextDocument.URI] = p.TextDocument.Text
+			s.updateSymbols(p.TextDocument.URI, p.TextDocument.Text)
 			s.publishDiagnostics(p.TextDocument.URI, p.TextDocument.Text)
 		}
 	case "textDocument/didChange":
@@ -278,6 +277,7 @@ func (s *Server) handleMessage(msg *rpcMessage) bool {
 		if json.Unmarshal(msg.Params, &p) == nil && len(p.ContentChanges) > 0 {
 			text := p.ContentChanges[len(p.ContentChanges)-1].Text
 			s.docs[p.TextDocument.URI] = text
+			s.updateSymbols(p.TextDocument.URI, text)
 			s.publishDiagnostics(p.TextDocument.URI, text)
 		}
 	case "textDocument/didSave":
@@ -299,6 +299,7 @@ func (s *Server) handleMessage(msg *rpcMessage) bool {
 		}
 		if json.Unmarshal(msg.Params, &p) == nil {
 			delete(s.docs, p.TextDocument.URI)
+			delete(s.symbols, p.TextDocument.URI)
 		}
 	case "textDocument/hover":
 		s.handleHover(msg)
@@ -418,8 +419,8 @@ func (s *Server) handleHover(msg *rpcMessage) {
 		s.sendHover(msg.ID, doc)
 		return
 	}
-	for _, sym := range extractSymbols(text) {
-		if sym.name == word {
+	if table := s.symbols[p.TextDocument.URI]; table != nil {
+		if sym, ok := table.resolve(word, offsetAtPosition(text, p.Position)); ok {
 			s.sendHover(msg.ID, fmt.Sprintf("`%s` (defined on line %d)", sym.signature, sym.line+1))
 			return
 		}
@@ -454,7 +455,7 @@ func (s *Server) handleCompletion(msg *rpcMessage) {
 		items = append(items, completionItem{Label: kw, Kind: 14, Detail: "keyword", Documentation: doc})
 	}
 	seen := make(map[string]bool)
-	for _, sym := range extractSymbols(s.docs[p.TextDocument.URI]) {
+	for _, sym := range s.documentSymbols(p.TextDocument.URI) {
 		if seen[sym.name] {
 			continue
 		}
@@ -481,8 +482,8 @@ func (s *Server) handleDefinition(msg *rpcMessage) {
 	}
 	text := s.docs[p.TextDocument.URI]
 	word := wordAt(text, p.Position)
-	for _, sym := range extractSymbols(text) {
-		if sym.name == word {
+	if table := s.symbols[p.TextDocument.URI]; table != nil {
+		if sym, ok := table.resolve(word, offsetAtPosition(text, p.Position)); ok {
 			s.writeMessage(rpcMessage{
 				ID: msg.ID,
 				Result: location{
@@ -509,7 +510,7 @@ func (s *Server) handleDocumentSymbol(msg *rpcMessage) {
 		s.writeMessage(rpcMessage{ID: msg.ID, Result: []documentSymbol{}})
 		return
 	}
-	syms := extractSymbols(s.docs[p.TextDocument.URI])
+	syms := s.documentSymbols(p.TextDocument.URI)
 	out := make([]documentSymbol, 0, len(syms))
 	for _, sym := range syms {
 		r := lspRange{
@@ -524,43 +525,6 @@ func (s *Server) handleDocumentSymbol(msg *rpcMessage) {
 		})
 	}
 	s.writeMessage(rpcMessage{ID: msg.ID, Result: out})
-}
-
-func extractSymbols(text string) []symbolDef {
-	lines := strings.Split(text, "\n")
-	out := make([]symbolDef, 0)
-	for i, line := range lines {
-		if m := reDefine.FindStringSubmatch(line); len(m) >= 2 {
-			name := m[1]
-			col := strings.Index(line, name)
-			if col < 0 {
-				col = 0
-			}
-			out = append(out, symbolDef{
-				name:      name,
-				kind:      12,
-				signature: strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(line), ".")),
-				line:      i,
-				col:       col,
-			})
-			continue
-		}
-		if m := reVarDecl.FindStringSubmatch(line); len(m) >= 2 {
-			name := m[1]
-			col := strings.Index(line, name)
-			if col < 0 {
-				col = 0
-			}
-			out = append(out, symbolDef{
-				name:      name,
-				kind:      13,
-				signature: "variable " + name,
-				line:      i,
-				col:       col,
-			})
-		}
-	}
-	return out
 }
 
 func wordAt(text string, pos position) string {
@@ -584,6 +548,48 @@ func wordAt(text string, pos position) string {
 		end++
 	}
 	return strings.Trim(line[start:end], ".")
+}
+
+func (s *Server) updateSymbols(uri, text string) {
+	table, valid := parseSymbolTable(text)
+	if valid {
+		s.symbols[uri] = table
+	}
+}
+
+func (s *Server) documentSymbols(uri string) []symbolDef {
+	if table := s.symbols[uri]; table != nil {
+		return table.symbols
+	}
+	return nil
+}
+
+func offsetAtPosition(text string, pos position) int {
+	if pos.Line < 0 || pos.Character < 0 {
+		return 0
+	}
+	offset := 0
+	line := 0
+	for offset < len(text) && line < pos.Line {
+		if text[offset] == '\n' {
+			line++
+		}
+		offset++
+	}
+	if line != pos.Line {
+		return len(text)
+	}
+	characters := 0
+	for offset < len(text) && text[offset] != '\n' {
+		r, size := utf8.DecodeRuneInString(text[offset:])
+		next := characters + utf16.RuneLen(r)
+		if next > pos.Character {
+			break
+		}
+		characters = next
+		offset += size
+	}
+	return offset
 }
 
 func mustMarshal(v any) json.RawMessage {
