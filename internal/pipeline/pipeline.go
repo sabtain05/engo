@@ -35,13 +35,17 @@ func CompileSourceWithBaseDir(src, baseDir string) (*code.Bytecode, error) {
 }
 
 func CompileSourceWithPolicy(src, baseDir string, policy stdlib.IOPolicy) (*code.Bytecode, error) {
+	return CompileSourceWithResolver(src, baseDir, loader.NewResolver(policy))
+}
+
+func CompileSourceWithResolver(src, baseDir string, resolver *loader.Resolver) (*code.Bytecode, error) {
 	p := parser.New(lexer.New(src))
 	program := p.ParseProgram()
 	if len(p.Errors) > 0 {
 		return nil, &SyntaxErrors{Messages: p.Errors, Spans: p.ErrorSpans}
 	}
 
-	program, err := loader.ResolveWithPolicy(program, baseDir, policy)
+	program, _, err := resolver.ResolveWithMetadata(program, baseDir)
 	if err != nil {
 		return nil, err
 	}

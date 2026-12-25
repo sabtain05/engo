@@ -2,8 +2,10 @@ package loader
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"github.com/sabtain05/engo/internal/ast"
 	"github.com/sabtain05/engo/internal/lexer"
@@ -12,10 +14,66 @@ import (
 	"github.com/sabtain05/engo/internal/token"
 )
 
+type DefinitionSource struct {
+	Path   string
+	Source string
+	Span   token.Span
+}
+
+type cachedSource struct {
+	modTime int64
+	size    int64
+	source  string
+}
+
+type Resolver struct {
+	policy stdlib.IOPolicy
+	mu     sync.Mutex
+	cache  map[string]cachedSource
+}
+
+func NewResolver(policy stdlib.IOPolicy) *Resolver {
+	return &Resolver{
+		policy: policy,
+		cache:  make(map[string]cachedSource),
+	}
+}
+
+func (r *Resolver) ResolveWithMetadata(program *ast.Program, baseDir string) (*ast.Program, map[string]DefinitionSource, error) {
+	if program == nil {
+		return nil, nil, nil
+	}
+	st := &loaderState{
+		loading:     map[string]bool{},
+		loaded:      map[string]bool{},
+		policy:      r.policy,
+		resolver:    r,
+		nodeSources: map[ast.Statement]DefinitionSource{},
+	}
+	stmts, err := st.resolveStatements(program.Statements, baseDir)
+	if err != nil {
+		return nil, nil, err
+	}
+	definitions := make(map[string]DefinitionSource)
+	for _, stmt := range stmts {
+		if source, found := st.nodeSources[stmt]; found {
+			switch def := stmt.(type) {
+			case *ast.FunctionDefinition:
+				definitions[def.Name] = source
+			case *ast.VarDeclarationNode:
+				definitions[def.Name] = source
+			}
+		}
+	}
+	return &ast.Program{Statements: stmts}, definitions, nil
+}
+
 type loaderState struct {
-	loading map[string]bool
-	loaded  map[string]bool
-	policy  stdlib.IOPolicy
+	loading     map[string]bool
+	loaded      map[string]bool
+	policy      stdlib.IOPolicy
+	resolver    *Resolver
+	nodeSources map[ast.Statement]DefinitionSource
 }
 
 func Resolve(program *ast.Program, baseDir string) (*ast.Program, error) {
@@ -23,19 +81,11 @@ func Resolve(program *ast.Program, baseDir string) (*ast.Program, error) {
 }
 
 func ResolveWithPolicy(program *ast.Program, baseDir string, policy stdlib.IOPolicy) (*ast.Program, error) {
-	if program == nil {
-		return nil, nil
-	}
-	st := &loaderState{
-		loading: map[string]bool{},
-		loaded:  map[string]bool{},
-		policy:  policy,
-	}
-	stmts, err := st.resolveStatements(program.Statements, baseDir)
+	resolved, _, err := NewResolver(policy).ResolveWithMetadata(program, baseDir)
 	if err != nil {
 		return nil, err
 	}
-	return &ast.Program{Statements: stmts}, nil
+	return resolved, nil
 }
 
 func (st *loaderState) resolveStatements(stmts []ast.Statement, baseDir string) ([]ast.Statement, error) {
@@ -98,7 +148,7 @@ func (st *loaderState) loadFile(u *ast.UseStatement, baseDir string) ([]ast.Stat
 		return nil, nil
 	}
 
-	src, err := st.policy.ReadFile(abs)
+	src, err := st.resolver.readFile(abs)
 	if err != nil {
 		return nil, token.NewPositionError(u.Token, fmt.Sprintf("could not load module '%s': %v", u.Path, err), err)
 	}
@@ -111,6 +161,7 @@ func (st *loaderState) loadFile(u *ast.UseStatement, baseDir string) ([]ast.Stat
 		}
 		return nil, fmt.Errorf("syntax error in module '%s':\n  %s", u.Path, strings.Join(p.Errors, "\n  "))
 	}
+	st.recordSources(modProg.Statements, abs, src)
 
 	st.loading[abs] = true
 	resolved, err := st.resolveStatements(modProg.Statements, filepath.Dir(abs))
@@ -124,6 +175,74 @@ func (st *loaderState) loadFile(u *ast.UseStatement, baseDir string) ([]ast.Stat
 		return namespaceStatements(resolved, u.Alias), nil
 	}
 	return resolved, nil
+}
+
+func (r *Resolver) readFile(path string) (string, error) {
+	info, statErr := os.Stat(path)
+	if statErr == nil && !info.IsDir() {
+		r.mu.Lock()
+		cached, ok := r.cache[path]
+		r.mu.Unlock()
+		if ok && cached.modTime == info.ModTime().UnixNano() && cached.size == info.Size() {
+			return cached.source, nil
+		}
+	}
+	source, err := r.policy.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	if statErr == nil && !info.IsDir() {
+		r.mu.Lock()
+		r.cache[path] = cachedSource{
+			modTime: info.ModTime().UnixNano(),
+			size:    info.Size(),
+			source:  source,
+		}
+		r.mu.Unlock()
+	}
+	return source, nil
+}
+
+func (st *loaderState) recordSources(statements []ast.Statement, path, source string) {
+	tokens := lexModuleTokens(source)
+	for _, stmt := range statements {
+		var name string
+		var definitionToken token.Token
+		switch def := stmt.(type) {
+		case *ast.FunctionDefinition:
+			name = def.Name
+			definitionToken = def.Token
+		case *ast.VarDeclarationNode:
+			name = def.Name
+			definitionToken = def.Token
+		default:
+			continue
+		}
+		for _, tok := range tokens {
+			if tok.Span.Start < definitionToken.Span.End {
+				continue
+			}
+			if tok.Line != definitionToken.Line {
+				break
+			}
+			if tok.Type == token.IDENT && tok.Literal == name {
+				st.nodeSources[stmt] = DefinitionSource{Path: path, Source: source, Span: tok.Span}
+				break
+			}
+		}
+	}
+}
+
+func lexModuleTokens(source string) []token.Token {
+	l := lexer.New(source)
+	var tokens []token.Token
+	for {
+		tok := l.NextToken()
+		tokens = append(tokens, tok)
+		if tok.Type == token.EOF {
+			return tokens
+		}
+	}
 }
 
 func namespaceStatements(stmts []ast.Statement, alias string) []ast.Statement {
