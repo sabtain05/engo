@@ -22,6 +22,7 @@ jobs:
       - name: Build release binaries
         shell: bash
         run: |
+          VERSION="${GITHUB_REF_NAME#v}"
           mkdir -p dist
           targets=(
             "windows amd64 .exe"
@@ -34,7 +35,7 @@ jobs:
           for target in "${targets[@]}"; do
             read -r goos goarch ext <<< "$target"
             out="dist/engo-${goos}-${goarch}${ext}"
-            CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" go build -trimpath -ldflags="-s -w" -o "$out" ./cmd/engo
+            CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" go build -trimpath -ldflags="-s -w -X github.com/sabtain05/engo/internal/version.Version=${VERSION}" -o "$out" ./cmd/engo
           done
           (cd dist && sha256sum * > checksums.txt)
       - name: Create GitHub Release
