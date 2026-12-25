@@ -4,43 +4,134 @@ import (
 	"strings"
 )
 
+type sourceLine struct {
+	text   string
+	ending string
+}
+
 func Source(src string) string {
-	lines := strings.Split(strings.ReplaceAll(src, "\r\n", "\n"), "\n")
-	var out []string
+	lines := splitLines(src)
+	var out strings.Builder
 	indent := 0
 	prevBlank := false
+	pendingBlank := false
+	inString := false
 
-	for _, raw := range lines {
+	for _, source := range lines {
+		raw := source.text
+		if inString {
+			inString, _ = scanString(raw, true)
+			out.WriteString(raw)
+			if source.ending != "" {
+				if inString {
+					out.WriteString(source.ending)
+				} else {
+					out.WriteByte('\n')
+				}
+			}
+			prevBlank = false
+			continue
+		}
+
 		line := strings.TrimSpace(raw)
 		if line == "" {
-			if len(out) > 0 && !prevBlank {
-				out = append(out, "")
+			if out.Len() > 0 && !prevBlank {
+				pendingBlank = true
 				prevBlank = true
 			}
 			continue
 		}
 		prevBlank = false
 
-		lower := normalizeWords(stripComment(line))
+		nextInString, stringStart := scanString(raw, false)
+		formatLine := line
+		if nextInString {
+			formatLine = strings.TrimLeft(raw[:stringStart], " \t\r")
+		}
+		lower := normalizeWords(stripComment(formatLine))
 
 		if isDedentBefore(lower) && indent > 0 {
 			indent--
 		}
 
-		out = append(out, strings.Repeat("    ", indent)+line)
+		if out.Len() > 0 && pendingBlank {
+			out.WriteByte('\n')
+		}
+		pendingBlank = false
+		out.WriteString(strings.Repeat("    ", indent))
+		out.WriteString(formatLine)
+		if nextInString {
+			out.WriteString(raw[stringStart:])
+		}
+		if source.ending != "" {
+			if nextInString {
+				out.WriteString(source.ending)
+			} else {
+				out.WriteByte('\n')
+			}
+		}
 
 		if isIndentAfter(lower) {
 			indent++
 		}
+		inString = nextInString
 	}
-
-	for len(out) > 0 && out[len(out)-1] == "" {
-		out = out[:len(out)-1]
-	}
-	if len(out) == 0 {
+	if out.Len() == 0 {
 		return ""
 	}
-	return strings.Join(out, "\n") + "\n"
+	formatted := out.String()
+	if !strings.HasSuffix(formatted, "\n") {
+		formatted += "\n"
+	}
+	return formatted
+}
+
+func splitLines(src string) []sourceLine {
+	parts := strings.SplitAfter(src, "\n")
+	lines := make([]sourceLine, 0, len(parts))
+	for _, part := range parts {
+		if part == "" {
+			continue
+		}
+		line := sourceLine{text: part}
+		if strings.HasSuffix(part, "\n") {
+			line.ending = "\n"
+			line.text = strings.TrimSuffix(part, "\n")
+			if strings.HasSuffix(line.text, "\r") {
+				line.ending = "\r\n"
+				line.text = strings.TrimSuffix(line.text, "\r")
+			}
+		}
+		lines = append(lines, line)
+	}
+	return lines
+}
+
+func scanString(line string, inString bool) (bool, int) {
+	stringStart := -1
+	for i := 0; i < len(line); i++ {
+		ch := line[i]
+		if ch == '\\' && inString && i+1 < len(line) {
+			i++
+			continue
+		}
+		if ch == '#' && !inString {
+			break
+		}
+		if ch == '"' {
+			if inString {
+				inString = false
+				stringStart = -1
+			} else {
+				inString = true
+				stringStart = i
+			}
+		}
+	}
+	if !inString {
+		return false, -1
+	}
+	return true, stringStart
 }
 
 func stripComment(line string) string {
