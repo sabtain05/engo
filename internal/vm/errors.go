@@ -7,6 +7,7 @@ import (
 
 type TraceEntry struct {
 	Function string
+	File     string
 	Line     int
 }
 
@@ -33,7 +34,11 @@ func (e *RuntimeError) Error() string {
 		if t.Function != "" {
 			where = t.Function
 		}
-		if t.Line > 0 {
+		if t.File != "" && t.Line > 0 {
+			fmt.Fprintf(&b, "\n  file %s, line %d, in %s", t.File, t.Line, where)
+		} else if t.File != "" {
+			fmt.Fprintf(&b, "\n  file %s, in %s", t.File, where)
+		} else if t.Line > 0 {
 			fmt.Fprintf(&b, "\n  line %d, in %s", t.Line, where)
 		} else {
 			fmt.Fprintf(&b, "\n  in %s", where)

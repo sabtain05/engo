@@ -32,35 +32,44 @@ func makeConstKey(obj object.Object) (constKey, bool) {
 }
 
 type State struct {
-	Symbols    *SymbolTable
-	Constants  []object.Object
-	constIndex map[constKey]int
-	Functions  []*code.Function
-	funcIndex  map[string]int
+	Symbols     *SymbolTable
+	Constants   []object.Object
+	constIndex  map[constKey]int
+	Functions   []*code.Function
+	funcIndex   map[string]int
+	Sources     []string
+	sourceIndex map[string]int
 }
 
 func NewState() *State {
 	return &State{
-		Symbols:    NewSymbolTable(),
-		Constants:  []object.Object{},
-		constIndex: map[constKey]int{},
-		funcIndex:  map[string]int{},
+		Symbols:     NewSymbolTable(),
+		Constants:   []object.Object{},
+		constIndex:  map[constKey]int{},
+		funcIndex:   map[string]int{},
+		Sources:     []string{""},
+		sourceIndex: map[string]int{"": 0},
 	}
 }
 
 func (s *State) Clone() *State {
 	c := &State{
-		Symbols:    s.Symbols.Clone(),
-		Constants:  append([]object.Object(nil), s.Constants...),
-		constIndex: make(map[constKey]int, len(s.constIndex)),
-		Functions:  append([]*code.Function(nil), s.Functions...),
-		funcIndex:  make(map[string]int, len(s.funcIndex)),
+		Symbols:     s.Symbols.Clone(),
+		Constants:   append([]object.Object(nil), s.Constants...),
+		constIndex:  make(map[constKey]int, len(s.constIndex)),
+		Functions:   append([]*code.Function(nil), s.Functions...),
+		funcIndex:   make(map[string]int, len(s.funcIndex)),
+		Sources:     append([]string(nil), s.Sources...),
+		sourceIndex: make(map[string]int, len(s.sourceIndex)),
 	}
 	for k, v := range s.constIndex {
 		c.constIndex[k] = v
 	}
 	for k, v := range s.funcIndex {
 		c.funcIndex[k] = v
+	}
+	for k, v := range s.sourceIndex {
+		c.sourceIndex[k] = v
 	}
 	return c
 }
@@ -69,7 +78,9 @@ type Compiler struct {
 	state        *State
 	instructions code.Instruction
 	lines        code.LineTable
+	sources      code.SourceMap
 	curLine      int
+	curSourceID  int
 	symbolTable  *SymbolTable
 	inFunction   bool
 	err          error
@@ -101,7 +112,7 @@ func (c *Compiler) Compile(node ast.Node) error {
 		return c.compileFunction(node)
 
 	case *ast.VarDeclarationNode:
-		c.setLine(node.Token.Line)
+		c.setPosition(node.Token)
 		if c.symbolTable.IsDeclaredInCurrentScope(node.Name) {
 			return posErr(node.Token, "'%s' already exists; to change it write: %s is now <value>.", node.Name, node.Name)
 		}
@@ -115,7 +126,7 @@ func (c *Compiler) Compile(node ast.Node) error {
 		}
 
 	case *ast.AssignStatement:
-		c.setLine(node.Token.Line)
+		c.setPosition(node.Token)
 		if err := c.Compile(node.Value); err != nil {
 			return err
 		}
@@ -126,7 +137,7 @@ func (c *Compiler) Compile(node ast.Node) error {
 		c.storeSymbol(symbol)
 
 	case *ast.IndexAssignStatement:
-		c.setLine(node.Token.Line)
+		c.setPosition(node.Token)
 		if err := c.Compile(node.Target); err != nil {
 			return err
 		}
@@ -139,21 +150,21 @@ func (c *Compiler) Compile(node ast.Node) error {
 		c.emit(code.OpSetIndex)
 
 	case *ast.ShowStatement:
-		c.setLine(node.Token.Line)
+		c.setPosition(node.Token)
 		if err := c.Compile(node.Value); err != nil {
 			return err
 		}
 		c.emit(code.OpPrint)
 
 	case *ast.RaiseStatement:
-		c.setLine(node.Token.Line)
+		c.setPosition(node.Token)
 		if err := c.Compile(node.Value); err != nil {
 			return err
 		}
 		c.emit(code.OpRaise)
 
 	case *ast.TryStatement:
-		c.setLine(node.Token.Line)
+		c.setPosition(node.Token)
 		pushPos := c.emit(code.OpPushHandler, 0)
 		if err := c.compileBlock(node.Body); err != nil {
 			return err
@@ -183,14 +194,14 @@ func (c *Compiler) Compile(node ast.Node) error {
 		c.changeOperand(jumpEnd, len(c.instructions))
 
 	case *ast.ExpressionStatement:
-		c.setLine(node.Token.Line)
+		c.setPosition(node.Token)
 		if err := c.Compile(node.Expression); err != nil {
 			return err
 		}
 		c.emit(code.OpPop)
 
 	case *ast.GiveBackStatement:
-		c.setLine(node.Token.Line)
+		c.setPosition(node.Token)
 		if !c.inFunction {
 			return posErr(node.Token, "'give back' can only be used inside a function")
 		}
@@ -289,7 +300,7 @@ func (c *Compiler) Compile(node ast.Node) error {
 		c.emit(code.OpNull)
 
 	case *ast.IfConditionNode:
-		c.setLine(node.Token.Line)
+		c.setPosition(node.Token)
 		if err := c.Compile(node.Condition); err != nil {
 			return err
 		}
@@ -309,7 +320,7 @@ func (c *Compiler) Compile(node ast.Node) error {
 		}
 
 	case *ast.LoopBlockNode:
-		c.setLine(node.Token.Line)
+		c.setPosition(node.Token)
 		startingPos := len(c.instructions)
 		if err := c.Compile(node.Condition); err != nil {
 			return err
@@ -321,12 +332,12 @@ func (c *Compiler) Compile(node ast.Node) error {
 		if err := c.compileBlock(node.Body); err != nil {
 			return err
 		}
-		c.setLine(node.Token.Line)
+		c.setPosition(node.Token)
 		c.emit(code.OpJump, startingPos)
 		c.changeOperand(jumpIfFalsePos, len(c.instructions))
 
 	case *ast.ForEachStatement:
-		c.setLine(node.Token.Line)
+		c.setPosition(node.Token)
 		if err := c.Compile(node.Collection); err != nil {
 			return err
 		}
@@ -347,7 +358,7 @@ func (c *Compiler) Compile(node ast.Node) error {
 		}
 		c.symbolTable.ExitBlock()
 
-		c.setLine(node.Token.Line)
+		c.setPosition(node.Token)
 		c.emit(code.OpJump, loopStart)
 		c.changeOperand(jumpDone, len(c.instructions))
 	}
@@ -394,21 +405,21 @@ func (c *Compiler) compileFunction(def *ast.FunctionDefinition) error {
 	}
 	fn := c.state.Functions[idx]
 
-	savedIns, savedLines, savedLine := c.instructions, c.lines, c.curLine
+	savedIns, savedLines, savedSources, savedLine, savedSourceID := c.instructions, c.lines, c.sources, c.curLine, c.curSourceID
 	savedTable, savedIn := c.symbolTable, c.inFunction
 	defer func() {
-		c.instructions, c.lines, c.curLine = savedIns, savedLines, savedLine
+		c.instructions, c.lines, c.sources, c.curLine, c.curSourceID = savedIns, savedLines, savedSources, savedLine, savedSourceID
 		c.symbolTable, c.inFunction = savedTable, savedIn
 	}()
 
 	locals := NewEnclosedSymbolTable(c.state.Symbols)
-	c.instructions, c.lines, c.curLine = code.Instruction{}, nil, 0
+	c.instructions, c.lines, c.sources, c.curLine, c.curSourceID = code.Instruction{}, nil, nil, 0, 0
 	c.symbolTable, c.inFunction = locals, true
 
 	for _, param := range def.Params {
 		locals.Define(param)
 	}
-	c.setLine(def.Token.Line)
+	c.setPosition(def.Token)
 	for _, stmt := range def.Body {
 		if stmt != nil {
 			if err := c.Compile(stmt); err != nil {
@@ -423,6 +434,7 @@ func (c *Compiler) compileFunction(def *ast.FunctionDefinition) error {
 	fn.LocalNames = locals.Names()
 	fn.Instructions = c.instructions
 	fn.Lines = c.lines
+	fn.Sources = c.sources
 	return nil
 }
 
@@ -598,10 +610,17 @@ func (c *Compiler) addConstant(obj object.Object) int {
 	return len(c.state.Constants) - 1
 }
 
-func (c *Compiler) setLine(line int) {
-	if line > 0 {
-		c.curLine = line
+func (c *Compiler) setPosition(tok token.Token) {
+	if tok.Line > 0 {
+		c.curLine = tok.Line
 	}
+	if id, ok := c.state.sourceIndex[tok.Source]; ok {
+		c.curSourceID = id
+		return
+	}
+	c.curSourceID = len(c.state.Sources)
+	c.state.Sources = append(c.state.Sources, tok.Source)
+	c.state.sourceIndex[tok.Source] = c.curSourceID
 }
 
 func (c *Compiler) checkOperands(op code.Opcode, operands []int) {
@@ -638,6 +657,9 @@ func (c *Compiler) emit(op code.Opcode, operands ...int) int {
 	if c.curLine > 0 && (len(c.lines) == 0 || c.lines[len(c.lines)-1].Line != c.curLine) {
 		c.lines = append(c.lines, code.LineEntry{Offset: pos, Line: c.curLine})
 	}
+	if len(c.sources) == 0 || c.sources[len(c.sources)-1].SourceID != c.curSourceID {
+		c.sources = append(c.sources, code.SourceEntry{Offset: pos, SourceID: c.curSourceID})
+	}
 	c.instructions = append(c.instructions, ins...)
 	return pos
 }
@@ -656,5 +678,7 @@ func (c *Compiler) Bytecode() *code.Bytecode {
 		VarNames:     c.state.Symbols.Names(),
 		Functions:    c.state.Functions,
 		Lines:        c.lines,
+		SourceTable:  c.state.Sources,
+		Sources:      c.sources,
 	}
 }

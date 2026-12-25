@@ -13,6 +13,7 @@ import (
 )
 
 const magic = "ENGOBNDL"
+const sourceMetadataMagic = "ENGOSRC1"
 
 const (
 	tagInt byte = iota + 1
@@ -43,6 +44,13 @@ func Encode(bc *code.Bytecode) ([]byte, error) {
 		writeStrings(&buf, fn.LocalNames)
 		writeBytes(&buf, fn.Instructions)
 		writeLineTable(&buf, fn.Lines)
+	}
+	buf.WriteString(sourceMetadataMagic)
+	writeStrings(&buf, bc.SourceTable)
+	writeSourceMap(&buf, bc.Sources)
+	writeUint32(&buf, uint32(len(bc.Functions)))
+	for _, fn := range bc.Functions {
+		writeSourceMap(&buf, fn.Sources)
 	}
 	return buf.Bytes(), nil
 }
@@ -121,13 +129,55 @@ func Decode(data []byte) (*code.Bytecode, error) {
 		}
 	}
 
-	return &code.Bytecode{
+	bc := &code.Bytecode{
 		Instructions: ins,
 		Constants:    consts,
 		VarNames:     varNames,
 		Functions:    fns,
 		Lines:        lines,
-	}, nil
+	}
+	if r.Len() < len(sourceMetadataMagic) {
+		return bc, nil
+	}
+	position, err := r.Seek(0, io.SeekCurrent)
+	if err != nil {
+		return nil, err
+	}
+	marker := make([]byte, len(sourceMetadataMagic))
+	if _, err := io.ReadFull(r, marker); err != nil {
+		return nil, err
+	}
+	if string(marker) != sourceMetadataMagic {
+		if _, err := r.Seek(position, io.SeekStart); err != nil {
+			return nil, err
+		}
+		return bc, nil
+	}
+	sources, err := readStrings(r)
+	if err != nil {
+		return nil, err
+	}
+	mainMap, err := readSourceMap(r, len(sources), len(ins))
+	if err != nil {
+		return nil, err
+	}
+	functionMapCount, err := readUint32(r)
+	if err != nil {
+		return nil, err
+	}
+	if int(functionMapCount) != len(fns) {
+		return nil, fmt.Errorf("corrupt bundle: source map count %d does not match function count %d", functionMapCount, len(fns))
+	}
+	bc.SourceTable = sources
+	bc.Sources = mainMap
+	for i, fn := range fns {
+		fn.Sources, err = readSourceMap(r, len(sources), len(fn.Instructions))
+		if err != nil {
+			return nil, err
+		}
+		bc.Functions[i] = fn
+	}
+	return bc, nil
 }
 
 func BuildExecutable(hostExe, outPath string, bc *code.Bytecode) error {
@@ -302,6 +352,40 @@ func readLineTable(r *bytes.Reader) (code.LineTable, error) {
 		lt[i] = code.LineEntry{Offset: int(off), Line: int(ln)}
 	}
 	return lt, nil
+}
+
+func writeSourceMap(w *bytes.Buffer, sourceMap code.SourceMap) {
+	writeUint32(w, uint32(len(sourceMap)))
+	for _, entry := range sourceMap {
+		writeUint32(w, uint32(entry.Offset))
+		writeUint32(w, uint32(entry.SourceID))
+	}
+}
+
+func readSourceMap(r *bytes.Reader, sourceCount, instructionLen int) (code.SourceMap, error) {
+	n, err := readUint32(r)
+	if err != nil {
+		return nil, err
+	}
+	if uint64(n)*8 > uint64(r.Len()) {
+		return nil, fmt.Errorf("corrupt bundle: source map count %d exceeds remaining %d bytes", n, r.Len())
+	}
+	sourceMap := make(code.SourceMap, n)
+	for i := range sourceMap {
+		offset, err := readUint32(r)
+		if err != nil {
+			return nil, err
+		}
+		sourceID, err := readUint32(r)
+		if err != nil {
+			return nil, err
+		}
+		if int(sourceID) >= sourceCount || int(offset) >= instructionLen || (i > 0 && int(offset) <= sourceMap[i-1].Offset) {
+			return nil, fmt.Errorf("corrupt bundle: invalid source map entry at index %d", i)
+		}
+		sourceMap[i] = code.SourceEntry{Offset: int(offset), SourceID: int(sourceID)}
+	}
+	return sourceMap, nil
 }
 
 func writeObject(w *bytes.Buffer, o object.Object) error {
