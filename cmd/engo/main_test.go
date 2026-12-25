@@ -169,3 +169,23 @@ func TestCLIFmtPreservesMultilineStringSemanticsAndIsIdempotent(t *testing.T) {
 		t.Fatalf("formatting changed program output:\nbefore: %q\nafter:  %q", before.String(), after.String())
 	}
 }
+
+func TestCLIFmtCheckAcceptsCRLFOutsideStrings(t *testing.T) {
+	dir := t.TempDir()
+	cases := map[string]string{
+		"single-line": "show \"ok\".\r\n",
+		"multiline":   "show \"first\r\n    second\n\tthird\".\r\n",
+	}
+	for name, src := range cases {
+		t.Run(name, func(t *testing.T) {
+			file := filepath.Join(dir, name+".eng")
+			if err := os.WriteFile(file, []byte(src), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			var out, errBuf bytes.Buffer
+			if code := run([]string{"fmt", "-c", file}, strings.NewReader(""), &out, &errBuf); code != 0 {
+				t.Fatalf("fmt -c rejected CRLF outside strings: code=%d out=%q err=%q", code, out.String(), errBuf.String())
+			}
+		})
+	}
+}
