@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/url"
@@ -12,8 +13,11 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"unicode/utf16"
+	"unicode/utf8"
 
 	"github.com/sabtain05/engo/internal/pipeline"
+	"github.com/sabtain05/engo/internal/token"
 	"github.com/sabtain05/engo/internal/version"
 )
 
@@ -83,7 +87,6 @@ type Server struct {
 }
 
 var (
-	reLineCol = regexp.MustCompile(`line\s+(\d+)(?::(\d+))?`)
 	reDefine  = regexp.MustCompile(`(?i)^\s*(?:please\s+)?define\s+([a-zA-Z_][a-zA-Z0-9_]*)(.*)`)
 	reVarDecl = regexp.MustCompile(`(?i)^\s*(?:please\s+)?(?:create\s+variable|make\s+dynamic\s+field)\s+(?:(?:named|called)\s+)?([a-zA-Z_][a-zA-Z0-9_]*)`)
 )
@@ -326,40 +329,24 @@ func (s *Server) publishDiagnostics(uri, text string) {
 	_, err := pipeline.CompileSourceWithBaseDir(text, uriToDir(uri))
 	if err != nil {
 		var synErr *pipeline.SyntaxErrors
-		var msgs []string
-		if se, ok := err.(*pipeline.SyntaxErrors); ok {
-			synErr = se
-			msgs = synErr.Messages
+		if errors.As(err, &synErr) {
+			for i, message := range synErr.Messages {
+				span := token.Span{}
+				if i < len(synErr.Spans) {
+					span = synErr.Spans[i]
+				}
+				diags = append(diags, diagnosticForSpan(text, span, message))
+			}
 		} else {
-			msgs = strings.Split(strings.TrimSpace(err.Error()), "\n")
-		}
-		for _, m := range msgs {
-			m = strings.TrimSpace(m)
-			if m == "" || m == "syntax error:" {
-				continue
+			var positionErr *token.PositionError
+			if errors.As(err, &positionErr) {
+				diags = append(diags, diagnosticForSpan(text, positionErr.Span, positionErr.Error()))
+			} else {
+				diags = append(diags, diagnosticForSpan(text, token.Span{}, err.Error()))
 			}
-			line, col := 0, 0
-			if match := reLineCol.FindStringSubmatch(m); len(match) >= 2 {
-				if ln, e := strconv.Atoi(match[1]); e == nil && ln > 0 {
-					line = ln - 1
-				}
-				if len(match) >= 3 && match[2] != "" {
-					if cl, e := strconv.Atoi(match[2]); e == nil && cl > 0 {
-						col = cl - 1
-					}
-				}
-			}
-			diags = append(diags, diagnostic{
-				Range: lspRange{
-					Start: position{Line: line, Character: col},
-					End:   position{Line: line, Character: col + 1},
-				},
-				Severity: 1,
-				Source:   "engo",
-				Message:  m,
-			})
 		}
 	}
+
 	s.writeMessage(rpcMessage{
 		Method: "textDocument/publishDiagnostics",
 		Params: mustMarshal(map[string]any{
@@ -367,6 +354,43 @@ func (s *Server) publishDiagnostics(uri, text string) {
 			"diagnostics": diags,
 		}),
 	})
+}
+
+func diagnosticForSpan(text string, span token.Span, message string) diagnostic {
+	return diagnostic{
+		Range: lspRange{
+			Start: positionAtOffset(text, span.Start),
+			End:   positionAtOffset(text, span.End),
+		},
+		Severity: 1,
+		Source:   "engo",
+		Message:  message,
+	}
+}
+
+func positionAtOffset(text string, offset int) position {
+	if offset < 0 {
+		offset = 0
+	}
+	if offset > len(text) {
+		offset = len(text)
+	}
+	pos := position{}
+	for i := 0; i < offset; {
+		r, size := utf8.DecodeRuneInString(text[i:offset])
+		if r == '\r' && i+size < len(text) && text[i+size] == '\n' {
+			i += size
+			continue
+		}
+		if r == '\n' {
+			pos.Line++
+			pos.Character = 0
+		} else {
+			pos.Character += utf16.RuneLen(r)
+		}
+		i += size
+	}
+	return pos
 }
 
 func (s *Server) handleHover(msg *rpcMessage) {
