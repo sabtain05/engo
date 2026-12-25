@@ -132,3 +132,35 @@ func TestCLICheckFmtAndTest(t *testing.T) {
 		t.Fatalf("test command failed: code=%d out=%q err=%q", code, out.String(), errBuf.String())
 	}
 }
+
+func TestCLITestRunPattern(t *testing.T) {
+	dir := t.TempDir()
+	testFile := filepath.Join(dir, "math_test.eng")
+	src := `define test_add.
+    show 1 plus 1.
+end define.
+
+define test_subtract.
+    show 2 minus 1.
+end define.
+`
+	if err := os.WriteFile(testFile, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	var out, errBuf bytes.Buffer
+	code := run([]string{"test", dir, "-run", "^test_add$"}, strings.NewReader(""), &out, &errBuf)
+	if code != 0 {
+		t.Fatalf("filtered test command failed: code=%d out=%q err=%q", code, out.String(), errBuf.String())
+	}
+	if !strings.Contains(out.String(), "test_add") || strings.Contains(out.String(), "test_subtract") {
+		t.Fatalf("unexpected filtered output: %s", out.String())
+	}
+
+	out.Reset()
+	errBuf.Reset()
+	code = run([]string{"test", "-run", "[", dir}, strings.NewReader(""), &out, &errBuf)
+	if code == 0 || !strings.Contains(errBuf.String(), "invalid test pattern") {
+		t.Fatalf("expected invalid pattern error, got code=%d stderr=%q", code, errBuf.String())
+	}
+}

@@ -90,7 +90,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fmt.Fprintln(stdout, "    --max-file-size BYTES               Cap file read/write size in bytes")
 	fmt.Fprintln(stdout, "  engo fmt [-w|-c] <file.eng>         - Format Engo source code")
 	fmt.Fprintln(stdout, "  engo check [file.eng]               - Check syntax and imports without running")
-	fmt.Fprintln(stdout, "  engo test [path]                    - Run *_test.eng test suites")
+	fmt.Fprintln(stdout, "  engo test [path] [-run pattern]     - Run *_test.eng test suites")
 	fmt.Fprintln(stdout, "  engo build [file] [-o out]          - Bundle into a standalone executable")
 	fmt.Fprintln(stdout, "  engo lsp                            - Start the Language Server (LSP)")
 	fmt.Fprintln(stdout, "  engo version                        - Print the version")
@@ -313,10 +313,28 @@ func checkCmd(args []string, stdout, stderr io.Writer) int {
 
 func testCmd(args []string, stdout, stderr io.Writer) int {
 	root := "."
-	if len(args) > 0 {
-		root = args[0]
+	pattern := ""
+	rootSet := false
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
+		switch {
+		case arg == "-run":
+			if i+1 >= len(args) || strings.HasPrefix(args[i+1], "-") {
+				fmt.Fprintln(stderr, "-run requires a pattern")
+				return 2
+			}
+			i++
+			pattern = args[i]
+		case strings.HasPrefix(arg, "-run="):
+			pattern = strings.TrimPrefix(arg, "-run=")
+		default:
+			if !rootSet {
+				root = arg
+				rootSet = true
+			}
+		}
 	}
-	sum, err := runner.Run(root, stdout)
+	sum, err := runner.RunWithPattern(root, pattern, stdout)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1

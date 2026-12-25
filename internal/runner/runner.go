@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -59,13 +60,21 @@ func Discover(root string) ([]string, error) {
 }
 
 func Run(root string, out io.Writer) (Summary, error) {
+	return RunWithPattern(root, "", out)
+}
+
+func RunWithPattern(root, pattern string, out io.Writer) (Summary, error) {
+	matcher, err := regexp.Compile(pattern)
+	if err != nil {
+		return Summary{}, fmt.Errorf("invalid test pattern: %w", err)
+	}
 	files, err := Discover(root)
 	if err != nil {
 		return Summary{}, err
 	}
 	var sum Summary
 	for _, f := range files {
-		fileResults, err := runFile(f)
+		fileResults, err := runFile(f, matcher)
 		if err != nil {
 			sum.Results = append(sum.Results, CaseResult{
 				File:   f,
@@ -92,7 +101,7 @@ func Run(root string, out io.Writer) (Summary, error) {
 	return sum, nil
 }
 
-func runFile(path string) ([]CaseResult, error) {
+func runFile(path string, matcher *regexp.Regexp) ([]CaseResult, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
@@ -107,7 +116,7 @@ func runFile(path string) ([]CaseResult, error) {
 	var tests []string
 	for _, stmt := range prog.Statements {
 		if fn, ok := stmt.(*ast.FunctionDefinition); ok {
-			if strings.HasPrefix(fn.Name, "test_") && len(fn.Params) == 0 {
+			if strings.HasPrefix(fn.Name, "test_") && len(fn.Params) == 0 && matcher.MatchString(fn.Name) {
 				tests = append(tests, fn.Name)
 			}
 		}
