@@ -34,6 +34,7 @@ type Limits struct {
 	Timeout           time.Duration
 	MaxCollectionSize int
 	MaxTextLen        int
+	MaxOutputBytes    int
 	IO                stdlib.IOPolicy
 	Args              []string
 }
@@ -67,6 +68,8 @@ type VM struct {
 	Timeout           time.Duration
 	MaxCollectionSize int
 	MaxTextLen        int
+	MaxOutputBytes    int
+	outputBytes       int
 	IO                stdlib.IOPolicy
 	Args              []string
 }
@@ -88,6 +91,7 @@ func (vm *VM) SetLimits(l Limits) {
 	vm.Timeout = l.Timeout
 	vm.MaxCollectionSize = l.MaxCollectionSize
 	vm.MaxTextLen = l.MaxTextLen
+	vm.MaxOutputBytes = l.MaxOutputBytes
 	vm.IO = l.IO
 	vm.Args = l.Args
 }
@@ -205,6 +209,15 @@ func (vm *VM) handleError(msg string) error {
 	return nil
 }
 
+func (vm *VM) writeOutput(output string) error {
+	if vm.MaxOutputBytes > 0 && len(output) > vm.MaxOutputBytes-vm.outputBytes {
+		return vm.fail("output exceeds maximum length (%d bytes)", vm.MaxOutputBytes)
+	}
+	vm.outputBytes += len(output)
+	fmt.Fprint(vm.Out, output)
+	return nil
+}
+
 func (vm *VM) Run() (err error) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -218,6 +231,7 @@ func (vm *VM) Run() (err error) {
 
 	vm.sp = 0
 	vm.handlers = vm.handlers[:0]
+	vm.outputBytes = 0
 	var steps int64
 	var deadline time.Time
 	if vm.Timeout > 0 {
@@ -559,7 +573,9 @@ func (vm *VM) Run() (err error) {
 
 		case code.OpAsk:
 			prompt := vm.pop()
-			fmt.Fprint(vm.Out, object.Display(prompt))
+			if err := vm.writeOutput(object.Display(prompt)); err != nil {
+				return err
+			}
 			line, err := vm.readLine()
 			if err != nil {
 				if herr := vm.handleError(fmt.Sprintf("could not read input: %s", err)); herr != nil {
@@ -627,7 +643,9 @@ func (vm *VM) Run() (err error) {
 			}
 
 		case code.OpPrint:
-			fmt.Fprintln(vm.Out, object.Display(vm.pop()))
+			if err := vm.writeOutput(object.Display(vm.pop()) + "\n"); err != nil {
+				return err
+			}
 
 		case code.OpPop:
 			vm.pop()

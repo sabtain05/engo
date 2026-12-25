@@ -78,6 +78,8 @@ res, err := prog.Run(opts)
 
 Run untrusted scripts safely with uncatchable VM limits and file I/O restrictions:
 
+The Go API's `DefaultSandboxOptions()` also caps captured output at 1 MiB; set `MaxOutputBytes` to adjust that limit.
+
 ```bash
 engo run --max-steps 100000 --timeout 2s --max-collection 10000 --max-text 65536 --no-io script.eng
 engo run --allow-dir ./data --max-file-size 1048576 script.eng
