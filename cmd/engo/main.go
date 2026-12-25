@@ -269,10 +269,10 @@ func fmtCmd(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "Error reading", f+":", err)
 			return 1
 		}
-		orig := strings.ReplaceAll(string(raw), "\r\n", "\n")
+		orig := string(raw)
 		formatted := format.Source(orig)
 		if checkOnly {
-			if formatted != orig {
+			if formatted != normalizeLineEndingsOutsideStrings(orig) {
 				fmt.Fprintln(stdout, f)
 				unformatted = true
 			}
@@ -291,6 +291,46 @@ func fmtCmd(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+func normalizeLineEndingsOutsideStrings(src string) string {
+	var out strings.Builder
+	inString := false
+	inComment := false
+	for i := 0; i < len(src); i++ {
+		ch := src[i]
+		if ch == '\r' && i+1 < len(src) && src[i+1] == '\n' {
+			if inString {
+				out.WriteString("\r\n")
+			} else {
+				out.WriteByte('\n')
+			}
+			i++
+			inComment = false
+			continue
+		}
+		out.WriteByte(ch)
+		if ch == '\n' {
+			inComment = false
+			continue
+		}
+		if inComment {
+			continue
+		}
+		if ch == '\\' && inString && i+1 < len(src) {
+			i++
+			out.WriteByte(src[i])
+			continue
+		}
+		if ch == '#' && !inString {
+			inComment = true
+			continue
+		}
+		if ch == '"' {
+			inString = !inString
+		}
+	}
+	return out.String()
 }
 
 func checkCmd(args []string, stdout, stderr io.Writer) int {
