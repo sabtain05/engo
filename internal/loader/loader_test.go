@@ -8,6 +8,7 @@ import (
 
 	"github.com/sabtain05/engo/internal/lexer"
 	"github.com/sabtain05/engo/internal/parser"
+	"github.com/sabtain05/engo/internal/stdlib"
 )
 
 func parseSrc(t *testing.T, src string) *parser.Parser {
@@ -57,5 +58,36 @@ func TestResolveMissingModuleError(t *testing.T) {
 	_, err := Resolve(prog, dir)
 	if err == nil || !strings.Contains(err.Error(), "could not load module") {
 		t.Errorf("expected missing module error, got %v", err)
+	}
+}
+
+func TestResolverRefreshesChangedModuleMetadata(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "module.eng")
+	if err := os.WriteFile(path, []byte("define first with value.\ngive back value.\nend define.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	p := parseSrc(t, "use \"module.eng\".")
+	program := p.ParseProgram()
+	resolver := NewResolver(stdlib.IOPolicy{})
+	_, definitions, err := resolver.ResolveWithMetadata(program, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := definitions["first"]; !ok {
+		t.Fatalf("first resolution did not include imported definition: %#v", definitions)
+	}
+	if err := os.WriteFile(path, []byte("define replacement with value.\ngive back value.\nend define.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, definitions, err = resolver.ResolveWithMetadata(program, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := definitions["replacement"]; !ok {
+		t.Fatalf("refreshed resolution did not include updated definition: %#v", definitions)
+	}
+	if _, ok := definitions["first"]; ok {
+		t.Fatalf("refreshed resolution retained stale definition: %#v", definitions)
 	}
 }
