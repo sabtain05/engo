@@ -1,12 +1,22 @@
 package engo_test
 
 import (
+	"bytes"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/sabtain05/engo/pkg/engo"
 )
+
+type recordingWriter struct {
+	writes []string
+}
+
+func (w *recordingWriter) Write(p []byte) (int, error) {
+	w.writes = append(w.writes, string(p))
+	return len(p), nil
+}
 
 func TestRunSandboxedBasic(t *testing.T) {
 	res, err := engo.RunSandboxed(`
@@ -22,6 +32,72 @@ func TestRunSandboxedBasic(t *testing.T) {
 	}
 	if res.ExitCode != 0 {
 		t.Fatalf("expected exit code 0, got %d", res.ExitCode)
+	}
+}
+
+func TestSandboxOutputLimitExactAndOverLimit(t *testing.T) {
+	opts := engo.DefaultSandboxOptions()
+	opts.MaxOutputBytes = 3
+	res, err := engo.Run(`show "ok".`, opts)
+	if err != nil {
+		t.Fatalf("expected output at the exact limit to succeed, got %v", err)
+	}
+	if res.Output != "ok\n" {
+		t.Fatalf("expected output %q, got %q", "ok\n", res.Output)
+	}
+
+	res, err = engo.Run(`
+		try.
+			show "a".
+			show "bc".
+		on error as err.
+			show "caught".
+		end try.
+	`, opts)
+	if err == nil || !strings.Contains(err.Error(), "output exceeds maximum length") {
+		t.Fatalf("expected output limit error, got %v", err)
+	}
+	if res.Output != "a\n" {
+		t.Fatalf("expected only within-limit output, got %q", res.Output)
+	}
+}
+
+func TestDefaultSandboxOutputLimit(t *testing.T) {
+	opts := engo.DefaultSandboxOptions()
+	if opts.MaxOutputBytes != 1<<20 {
+		t.Fatalf("expected default output limit of %d bytes, got %d", 1<<20, opts.MaxOutputBytes)
+	}
+
+	line := strings.Repeat("a", 1024)
+	source := `create variable named i set to 0.
+repeat while i is less than 1025.
+	show "` + line + `".
+	i is now i plus 1.
+end repeat.`
+	res, err := engo.Run(source, opts)
+	if err == nil || !strings.Contains(err.Error(), "output exceeds maximum length") {
+		t.Fatalf("expected default output limit error, got %v", err)
+	}
+	if len(res.Output) > opts.MaxOutputBytes {
+		t.Fatalf("captured output exceeded default limit: %d > %d", len(res.Output), opts.MaxOutputBytes)
+	}
+}
+
+func TestSandboxOutputStreamsToCustomWriter(t *testing.T) {
+	opts := engo.DefaultSandboxOptions()
+	opts.MaxOutputBytes = 4
+	writer := &recordingWriter{}
+	opts.Stdout = writer
+
+	res, err := engo.Run(`show "a". show "b".`, opts)
+	if err != nil {
+		t.Fatalf("expected streamed output to succeed, got %v", err)
+	}
+	if res.Output != "a\nb\n" || !bytes.Equal([]byte(strings.Join(writer.writes, "")), []byte(res.Output)) {
+		t.Fatalf("expected captured and streamed output %q, got result=%q writes=%q", "a\nb\n", res.Output, writer.writes)
+	}
+	if len(writer.writes) != 2 {
+		t.Fatalf("expected output to stream as two writes, got %d", len(writer.writes))
 	}
 }
 
