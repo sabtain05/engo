@@ -55,7 +55,7 @@ func (b *symbolBuilder) walkStatements(statements []ast.Statement, scope *symbol
 			if ok {
 				b.addSymbol(scope, node.Name, 12, sourceLine(b.text, node.Token.Line), nameToken, true)
 			}
-			_, end := b.blockRange(node.Token, token.END_DEFINE, token.DEFINE)
+			_, end := b.blockRange(node.Token, token.END_DEFINE)
 			functionScope := b.newScope(scope, node.Token.Span.Start, end)
 			cursor := node.Token.Span.End
 			if ok {
@@ -71,23 +71,26 @@ func (b *symbolBuilder) walkStatements(statements []ast.Statement, scope *symbol
 			}
 			b.walkStatements(node.Body, functionScope)
 		case *ast.ForEachStatement:
-			start, end := b.blockRange(node.Token, token.END_EACH, token.FOR_EACH)
+			start, end := b.blockRange(node.Token, token.END_EACH)
 			loopScope := b.newScope(scope, start, end)
 			if tok, ok := b.findIdentifier(node.Token.Span.End, node.ItemName, node.Token.Line); ok {
 				b.addSymbol(loopScope, node.ItemName, 13, "variable "+node.ItemName, tok, true)
 			}
 			b.walkStatements(node.Body, loopScope)
 		case *ast.LoopBlockNode:
-			start, end := b.blockRange(node.Token, token.END_REPEAT, token.LOOP_START, token.LOOP_UNTIL)
+			start, end := b.blockRange(node.Token, token.END_REPEAT)
 			loopScope := b.newScope(scope, start, end)
 			b.walkStatements(node.Body, loopScope)
 		case *ast.IfConditionNode:
-			start, end := b.blockRange(node.Token, token.END_CHECK, token.IF_CONDITION)
-			blockScope := b.newScope(scope, start, end)
-			b.walkStatements(node.Consequent, blockScope)
-			b.walkStatements(node.Alternative, blockScope)
+			consStart, consEnd, altStart, altEnd, hasAlt := b.ifBranchRanges(node.Token)
+			consScope := b.newScope(scope, consStart, consEnd)
+			b.walkStatements(node.Consequent, consScope)
+			if hasAlt && len(node.Alternative) > 0 {
+				altScope := b.newScope(scope, altStart, altEnd)
+				b.walkStatements(node.Alternative, altScope)
+			}
 		case *ast.TryStatement:
-			bodyStart, end := b.blockRange(node.Token, token.ON_ERROR, token.TRY)
+			bodyStart, end := b.tryBodyRange(node.Token)
 			bodyScope := b.newScope(scope, bodyStart, end)
 			b.walkStatements(node.Body, bodyScope)
 			handlerToken, handlerEnd := b.tryHandlerRange(node.Token)
@@ -148,22 +151,111 @@ func (b *symbolBuilder) findIdentifier(start int, name string, line int) (token.
 	return token.Token{}, false
 }
 
-func (b *symbolBuilder) blockRange(start token.Token, closer token.Type, openers ...token.Type) (int, int) {
-	bodyStart := b.nextLineStart(start.Span.End)
+func isBlockOpener(typ token.Type) bool {
+	switch typ {
+	case token.DEFINE, token.FOR_EACH, token.LOOP_START, token.LOOP_UNTIL, token.IF_CONDITION, token.TRY:
+		return true
+	}
+	return false
+}
+
+func isBlockCloser(typ token.Type) bool {
+	switch typ {
+	case token.END_DEFINE, token.END_EACH, token.END_REPEAT, token.END_CHECK, token.END_TRY, token.END_BLOCK:
+		return true
+	}
+	return false
+}
+
+func (b *symbolBuilder) blockRange(start token.Token, closer token.Type) (int, int) {
+	bodyStart := b.nextStatementStart(start.Span.End)
 	depth := 1
 	for _, tok := range b.tokens {
 		if tok.Span.Start < start.Span.End {
 			continue
 		}
-		if tok.Type == closer {
+		if isBlockOpener(tok.Type) {
+			depth++
+			continue
+		}
+		if isBlockCloser(tok.Type) {
+			if depth == 1 && (tok.Type == closer || tok.Type == token.END_BLOCK) {
+				return bodyStart, tok.Span.Start
+			}
 			depth--
 			if depth == 0 {
 				return bodyStart, tok.Span.Start
 			}
+		}
+	}
+	return bodyStart, len(b.text)
+}
+
+func (b *symbolBuilder) ifBranchRanges(start token.Token) (consStart, consEnd, altStart, altEnd int, hasAlt bool) {
+	consStart = b.nextStatementStart(start.Span.End)
+	consEnd = len(b.text)
+	altEnd = len(b.text)
+	depth := 1
+	for _, tok := range b.tokens {
+		if tok.Span.Start < start.Span.End {
 			continue
 		}
-		if containsTokenType(openers, tok.Type) {
+		if isBlockOpener(tok.Type) {
 			depth++
+			continue
+		}
+		if depth == 1 && !hasAlt && (tok.Type == token.ELSE || tok.Type == token.ELSE_IF) {
+			consEnd = tok.Span.Start
+			hasAlt = true
+			if tok.Type == token.ELSE {
+				altStart = b.nextStatementStart(tok.Span.End)
+			} else {
+				altStart = tok.Span.Start
+			}
+			continue
+		}
+		if isBlockCloser(tok.Type) {
+			if depth == 1 && (tok.Type == token.END_CHECK || tok.Type == token.END_BLOCK) {
+				if !hasAlt {
+					consEnd = tok.Span.Start
+				} else {
+					altEnd = tok.Span.Start
+				}
+				return consStart, consEnd, altStart, altEnd, hasAlt
+			}
+			depth--
+			if depth == 0 {
+				if !hasAlt {
+					consEnd = tok.Span.Start
+				} else {
+					altEnd = tok.Span.Start
+				}
+				return consStart, consEnd, altStart, altEnd, hasAlt
+			}
+		}
+	}
+	return consStart, consEnd, altStart, altEnd, hasAlt
+}
+
+func (b *symbolBuilder) tryBodyRange(start token.Token) (int, int) {
+	bodyStart := b.nextStatementStart(start.Span.End)
+	depth := 1
+	for _, tok := range b.tokens {
+		if tok.Span.Start < start.Span.End {
+			continue
+		}
+		if isBlockOpener(tok.Type) {
+			depth++
+			continue
+		}
+		if depth == 1 && tok.Type == token.ON_ERROR {
+			return bodyStart, tok.Span.Start
+		}
+		if isBlockCloser(tok.Type) {
+			depth--
+			if depth == 0 {
+				return bodyStart, tok.Span.Start
+			}
 		}
 	}
 	return bodyStart, len(b.text)
@@ -177,26 +269,30 @@ func (b *symbolBuilder) tryHandlerRange(start token.Token) (token.Token, int) {
 		if tok.Span.Start < start.Span.End {
 			continue
 		}
-		switch tok.Type {
-		case token.TRY:
+		if isBlockOpener(tok.Type) {
 			depth++
-		case token.END_TRY:
+			continue
+		}
+		if tok.Type == token.ON_ERROR && depth == 1 && handler.Type == "" {
+			handler = tok
+			continue
+		}
+		if isBlockCloser(tok.Type) {
+			if depth == 1 && (tok.Type == token.END_TRY || tok.Type == token.END_BLOCK) {
+				return handler, tok.Span.Start
+			}
 			depth--
 			if depth == 0 {
 				return handler, tok.Span.Start
-			}
-		case token.ON_ERROR:
-			if depth == 1 && handler.Type == "" {
-				handler = tok
 			}
 		}
 	}
 	return handler, end
 }
 
-func (b *symbolBuilder) nextLineStart(offset int) int {
+func (b *symbolBuilder) nextStatementStart(offset int) int {
 	for _, tok := range b.tokens {
-		if tok.Span.Start >= offset && tok.Type == token.DELIMITER && tok.Literal == "\n" {
+		if tok.Span.Start >= offset && tok.Type == token.DELIMITER {
 			return tok.Span.End
 		}
 	}
@@ -213,15 +309,6 @@ func lexTokens(text string) []token.Token {
 			return tokens
 		}
 	}
-}
-
-func containsTokenType(types []token.Type, target token.Type) bool {
-	for _, typ := range types {
-		if typ == target {
-			return true
-		}
-	}
-	return false
 }
 
 func sourceLine(text string, line int) string {
