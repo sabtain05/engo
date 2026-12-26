@@ -5,6 +5,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -405,5 +407,109 @@ func assertDefinitionLine(t *testing.T, result any, line int) {
 	}
 	if definition.Range.Start.Line != line {
 		t.Errorf("definition line = %d, want %d", definition.Range.Start.Line, line)
+	}
+}
+
+func TestImportedDefinitionsResolveAcrossImports(t *testing.T) {
+	dir := t.TempDir()
+	files := map[string]string{
+		"plain.eng":            "create variable named shared set to 1.\ndefine plain with value.\ngive back value.\nend define.\n",
+		"lib/aliased.eng":      "define value with input.\ngive back input.\nend define.\n",
+		"pkg/main.eng":         "use \"nested/inner.eng\".\n",
+		"pkg/nested/inner.eng": "define deep with input.\ngive back input.\nend define.\n",
+	}
+	for relative, content := range files {
+		path := filepath.Join(dir, filepath.FromSlash(relative))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	text := "use \"plain\".\n" +
+		"use \"lib/aliased.eng\" as lib.\n" +
+		"use \"pkg/main.eng\" as pkg.\n" +
+		"show call plain with 1.\n" +
+		"show call lib.value with 1.\n" +
+		"show call pkg.deep with 1.\n" +
+		"show shared.\n"
+	uri := fileURI(filepath.Join(dir, "main.eng"))
+	server := NewServer(strings.NewReader(""), &bytes.Buffer{})
+	server.docs[uri] = text
+	server.updateSymbols(uri, text)
+
+	tests := []struct {
+		name       string
+		use        string
+		module     string
+		definition string
+		line       int
+		character  int
+	}{
+		{name: "unaliased relative import", use: "plain", module: "plain.eng", definition: "plain", line: 1, character: 7},
+		{name: "unaliased variable import", use: "shared", module: "plain.eng", definition: "shared", line: 0, character: strings.Index(files["plain.eng"], "shared")},
+		{name: "aliased import", use: "lib.value", module: "lib/aliased.eng", definition: "value", line: 0, character: 7},
+		{name: "nested aliased import", use: "pkg.deep", module: "pkg/nested/inner.eng", definition: "deep", line: 0, character: 7},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			cursor := positionAtOffset(text, strings.LastIndex(text, test.use)+len(test.use)/2)
+			result := invokeSymbolHandler(t, server, uri, "textDocument/definition", cursor)
+			encoded, err := json.Marshal(result)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got location
+			if err := json.Unmarshal(encoded, &got); err != nil {
+				t.Fatal(err)
+			}
+			wantURI := fileURI(filepath.Join(dir, filepath.FromSlash(test.module)))
+			wantRange := lspRange{
+				Start: position{Line: test.line, Character: test.character},
+				End:   position{Line: test.line, Character: test.character + len(test.definition)},
+			}
+			if got.URI != wantURI {
+				t.Errorf("definition URI = %q, want %q", got.URI, wantURI)
+			}
+			if got.Range != wantRange {
+				t.Errorf("definition range = %#v, want %#v", got.Range, wantRange)
+			}
+		})
+	}
+}
+
+func TestImportedDefinitionFailuresReturnNoLocation(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "a.eng"), []byte("use \"b.eng\".\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "b.eng"), []byte("use \"a.eng\".\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name string
+		text string
+	}{
+		{name: "missing file", text: "use \"missing.eng\".\nshow call target with 1."},
+		{name: "invalid path", text: "use \"" + string([]byte{0}) + "\".\nshow call target with 1."},
+		{name: "circular imports", text: "use \"a.eng\".\nshow call target with 1."},
+		{name: "invalid module syntax", text: "use \"broken.eng\".\nshow call target with 1."},
+	}
+	if err := os.WriteFile(filepath.Join(dir, "broken.eng"), []byte("define broken.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			uri := fileURI(filepath.Join(dir, "main.eng"))
+			server := NewServer(strings.NewReader(""), &bytes.Buffer{})
+			server.docs[uri] = test.text
+			server.updateSymbols(uri, test.text)
+			cursor := positionAtOffset(test.text, strings.Index(test.text, "target")+len("target")/2)
+			if result := invokeSymbolHandler(t, server, uri, "textDocument/definition", cursor); result != nil {
+				t.Fatalf("definition = %#v, want nil", result)
+			}
+		})
 	}
 }

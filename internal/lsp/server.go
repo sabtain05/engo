@@ -16,7 +16,11 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
+	"github.com/sabtain05/engo/internal/lexer"
+	"github.com/sabtain05/engo/internal/loader"
+	"github.com/sabtain05/engo/internal/parser"
 	"github.com/sabtain05/engo/internal/pipeline"
+	"github.com/sabtain05/engo/internal/stdlib"
 	"github.com/sabtain05/engo/internal/token"
 	"github.com/sabtain05/engo/internal/version"
 )
@@ -82,11 +86,13 @@ type symbolDef struct {
 }
 
 type Server struct {
-	in      *bufio.Reader
-	out     io.Writer
-	mu      sync.Mutex
-	docs    map[string]string
-	symbols map[string]*symbolTable
+	in             *bufio.Reader
+	out            io.Writer
+	mu             sync.Mutex
+	docs           map[string]string
+	symbols        map[string]*symbolTable
+	imports        map[string]map[string]loader.DefinitionSource
+	moduleResolver *loader.Resolver
 }
 
 var builtinDocs = map[string]string{
@@ -160,10 +166,12 @@ var keywordDocs = map[string]string{
 
 func NewServer(in io.Reader, out io.Writer) *Server {
 	return &Server{
-		in:      bufio.NewReader(in),
-		out:     out,
-		docs:    make(map[string]string),
-		symbols: make(map[string]*symbolTable),
+		in:             bufio.NewReader(in),
+		out:            out,
+		docs:           make(map[string]string),
+		symbols:        make(map[string]*symbolTable),
+		imports:        make(map[string]map[string]loader.DefinitionSource),
+		moduleResolver: loader.NewResolver(stdlib.IOPolicy{}),
 	}
 }
 
@@ -301,6 +309,7 @@ func (s *Server) handleMessage(msg *rpcMessage) bool {
 		if json.Unmarshal(msg.Params, &p) == nil {
 			delete(s.docs, p.TextDocument.URI)
 			delete(s.symbols, p.TextDocument.URI)
+			delete(s.imports, p.TextDocument.URI)
 		}
 	case "textDocument/hover":
 		s.handleHover(msg)
@@ -328,7 +337,7 @@ func uriToDir(rawURI string) string {
 
 func (s *Server) publishDiagnostics(uri, text string) {
 	diags := make([]diagnostic, 0)
-	_, err := pipeline.CompileSourceWithBaseDir(text, uriToDir(uri))
+	_, err := pipeline.CompileSourceWithResolver(text, uriToDir(uri), s.moduleResolver)
 	if err != nil {
 		var synErr *pipeline.SyntaxErrors
 		if errors.As(err, &synErr) {
@@ -584,6 +593,19 @@ func (s *Server) handleDefinition(msg *rpcMessage) {
 			return
 		}
 	}
+	if source, ok := s.imports[p.TextDocument.URI][word]; ok {
+		s.writeMessage(rpcMessage{
+			ID: msg.ID,
+			Result: location{
+				URI: fileURI(source.Path),
+				Range: lspRange{
+					Start: positionAtOffset(source.Source, source.Span.Start),
+					End:   positionAtOffset(source.Source, source.Span.End),
+				},
+			},
+		})
+		return
+	}
 	s.writeMessage(rpcMessage{ID: msg.ID, Result: nil})
 }
 
@@ -641,7 +663,30 @@ func (s *Server) updateSymbols(uri, text string) {
 	table, valid := parseSymbolTable(text)
 	if valid {
 		s.symbols[uri] = table
+		p := parser.New(lexer.New(text))
+		program := p.ParseProgram()
+		if len(p.Errors) != 0 {
+			return
+		}
+		_, definitions, err := s.moduleResolver.ResolveWithMetadata(program, uriToDir(uri))
+		if err != nil {
+			delete(s.imports, uri)
+			return
+		}
+		s.imports[uri] = definitions
 	}
+}
+
+func fileURI(path string) string {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return ""
+	}
+	slashed := filepath.ToSlash(abs)
+	if !strings.HasPrefix(slashed, "/") {
+		slashed = "/" + slashed
+	}
+	return (&url.URL{Scheme: "file", Path: slashed}).String()
 }
 
 func (s *Server) documentSymbols(uri string) []symbolDef {
