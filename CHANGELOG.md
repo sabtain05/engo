@@ -2,6 +2,26 @@
 
 All notable changes to Engo are documented in this file.
 
+## [1.3.0] - 2026-12-26
+
+### Added
+- **Test name filtering (`engo test -run <pattern>`)**: Filter discovered `test_*` functions with regular expressions across single files and nested directories, with invalid regex validation (#5).
+- **Imported file paths in runtime stack traces**: Carry imported module source paths through tokens, compiler sparse source maps, VM call frames, and optional trailing standalone bundle metadata (retaining backward compatibility with legacy bundles) (#6).
+- **AST-backed LSP symbols with last-valid caching**: Replaced regex symbol extraction in `engo lsp` with AST-derived, scope-aware declarations (parameters, nested blocks, shadowing) and retained the last valid symbol table across temporary syntax errors while editing (#8).
+- **Contextual LSP completion filtering and ranking**: Filter completion candidates by typed prefix and cursor context, scope dotted member completions to matching standard-library modules (`math`, `text`, `time`, `sys`), rank visible local/file symbols ahead of general suggestions, and sort deterministically (#9).
+- **Cross-module LSP go-to-definition**: Resolve imported function and variable definitions to their exact file URIs and identifier ranges across relative, nested, aliased, and unaliased `use` imports, sharing a cached module resolver with diagnostics (#10).
+
+### Security
+- **Sandbox output capture cap (`MaxOutputBytes`)**: Added a 1 MiB default `MaxOutputBytes` budget to `engo.DefaultSandboxOptions()` enforced by the VM across printed output and prompts as an uncatchable runtime error, while preserving incremental writes to custom `Stdout` writers (#3).
+
+### Changed
+- **Centralized version reporting**: Moved version metadata into `internal/version` shared by both `engo version` and `engo lsp`, with release-tag injection via `-ldflags` in `.github/workflows/release.yml` (#2).
+- Bumped CLI, LSP server, and Tree-sitter package versions to `1.3.0` and updated `README.md`, `docs/LANGUAGE.md`, and `docs/index.html`.
+
+### Fixed
+- **Structured LSP diagnostic spans**: Propagated exact lexer byte spans through parser, loader, compiler, and pipeline errors into LSP UTF-16 line/character ranges without parsing error strings, covering EOF, multi-error diagnostics, compiler spans, and non-ASCII text (#7).
+- **Multiline string formatting**: Preserved exact whitespace and newline bytes inside multiline string literals during `engo fmt` and accepted CRLF line endings outside strings in `engo fmt -c` (#4).
+
 ## [1.2.0] - 2026-12-23
 
 ### Added
