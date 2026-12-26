@@ -117,7 +117,6 @@ func TestLSPInitializeDiagnosticsHoverAndDefinition(t *testing.T) {
 	if err := srv.Run(); err != nil {
 		t.Fatalf("server returned error: %v", err)
 	}
-
 	msgs := readAllResponses(t, output.Bytes())
 	if len(msgs) < 5 {
 		t.Fatalf("expected at least 5 messages, got %d", len(msgs))
@@ -162,7 +161,6 @@ func TestLSPInitializeDiagnosticsHoverAndDefinition(t *testing.T) {
 			}
 		}
 	}
-
 	if serverVersion != version.Version {
 		t.Fatalf("expected LSP version %q, got %q", version.Version, serverVersion)
 	}
@@ -174,5 +172,135 @@ func TestLSPInitializeDiagnosticsHoverAndDefinition(t *testing.T) {
 	}
 	if !sawDef {
 		t.Fatal("expected go-to-definition for double on line 1")
+	}
+}
+
+func TestASTSymbolsRespectNestedScopesAndParameters(t *testing.T) {
+	text := "create variable named item set to 1.\n" +
+		"define outer with item.\n" +
+		"  create variable named local set to item.\n" +
+		"  check if true.\n" +
+		"    create variable named item set to 2.\n" +
+		"    show item.\n" +
+		"  end check.\n" +
+		"  show local.\n" +
+		"end define.\n" +
+		"show item."
+	server := NewServer(strings.NewReader(""), &bytes.Buffer{})
+	uri := "file:///symbols.eng"
+	server.docs[uri] = text
+	server.updateSymbols(uri, text)
+
+	result := invokeSymbolHandler(t, server, uri, "textDocument/documentSymbol", position{})
+	encoded, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var documentSymbols []documentSymbol
+	if err := json.Unmarshal(encoded, &documentSymbols); err != nil {
+		t.Fatal(err)
+	}
+	names := make(map[string]int)
+	for _, symbol := range documentSymbols {
+		names[symbol.Name]++
+	}
+	for name, count := range map[string]int{"item": 3, "outer": 1, "local": 1} {
+		if names[name] != count {
+			t.Errorf("document symbol count for %q = %d, want %d", name, names[name], count)
+		}
+	}
+
+	nestedUse := strings.Index(text, "show item.") + len("show item")
+	nestedDefinition := invokeSymbolHandler(t, server, uri, "textDocument/definition", positionAtOffset(text, nestedUse))
+	assertDefinitionLine(t, nestedDefinition, 4)
+
+	parameterUse := strings.Index(text, "set to item") + len("set to item")
+	parameterDefinition := invokeSymbolHandler(t, server, uri, "textDocument/definition", positionAtOffset(text, parameterUse))
+	assertDefinitionLine(t, parameterDefinition, 1)
+
+	globalUse := strings.LastIndex(text, "show item.") + len("show item")
+	globalDefinition := invokeSymbolHandler(t, server, uri, "textDocument/definition", positionAtOffset(text, globalUse))
+	assertDefinitionLine(t, globalDefinition, 0)
+}
+
+func TestInvalidEditKeepsLastValidASTSymbols(t *testing.T) {
+	valid := "define greet with name.\n" +
+		"  show name.\n" +
+		"end define.\n" +
+		"show call greet with \"world\"."
+	invalid := "define greet with name.\n" +
+		"  show name.\n" +
+		"end define.\n" +
+		"show call greet with ."
+	server := NewServer(strings.NewReader(""), &bytes.Buffer{})
+	uri := "file:///temporary-error.eng"
+	server.docs[uri] = valid
+	server.updateSymbols(uri, valid)
+	server.docs[uri] = invalid
+	server.updateSymbols(uri, invalid)
+
+	use := strings.Index(invalid, "show name.") + len("show name")
+	hover := invokeSymbolHandler(t, server, uri, "textDocument/hover", positionAtOffset(invalid, use))
+	encoded, err := json.Marshal(hover)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(encoded), "parameter name") {
+		t.Fatalf("hover did not use the last valid parameter symbol: %s", encoded)
+	}
+	definition := invokeSymbolHandler(t, server, uri, "textDocument/definition", positionAtOffset(invalid, use))
+	assertDefinitionLine(t, definition, 0)
+
+	completions := invokeSymbolHandler(t, server, uri, "textDocument/completion", position{})
+	completionBytes, err := json.Marshal(completions)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(completionBytes), `"label":"greet"`) {
+		t.Fatalf("completion lost last valid function symbol: %s", completionBytes)
+	}
+}
+
+func invokeSymbolHandler(t *testing.T, server *Server, uri, method string, pos position) any {
+	t.Helper()
+	params := mustMarshal(map[string]any{
+		"textDocument": map[string]string{"uri": uri},
+		"position":     pos,
+	})
+	if method == "textDocument/completion" || method == "textDocument/documentSymbol" {
+		params = mustMarshal(map[string]any{"textDocument": map[string]string{"uri": uri}})
+	}
+	output := &bytes.Buffer{}
+	server.out = output
+	msg := &rpcMessage{ID: json.RawMessage("99"), Method: method, Params: params}
+	switch method {
+	case "textDocument/hover":
+		server.handleHover(msg)
+	case "textDocument/definition":
+		server.handleDefinition(msg)
+	case "textDocument/completion":
+		server.handleCompletion(msg)
+	case "textDocument/documentSymbol":
+		server.handleDocumentSymbol(msg)
+	}
+	responses := readAllResponses(t, output.Bytes())
+	if len(responses) != 1 {
+		t.Fatalf("got %d handler responses, want 1", len(responses))
+	}
+	return responses[0].Result
+}
+
+func assertDefinitionLine(t *testing.T, result any, line int) {
+	t.Helper()
+	encoded, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var definition location
+	if err := json.Unmarshal(encoded, &definition); err != nil {
+		t.Fatal(err)
+	}
+	if definition.Range.Start.Line != line {
+		t.Errorf("definition line = %d, want %d", definition.Range.Start.Line, line)
 	}
 }
