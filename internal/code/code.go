@@ -113,6 +113,21 @@ func (t LineTable) LineAt(offset int) int {
 	return t[i-1].Line
 }
 
+type SourceEntry struct {
+	Offset   int
+	SourceID int
+}
+
+type SourceMap []SourceEntry
+
+func (m SourceMap) SourceIDAt(offset int) int {
+	i := sort.Search(len(m), func(i int) bool { return m[i].Offset > offset })
+	if i == 0 {
+		return 0
+	}
+	return m[i-1].SourceID
+}
+
 type Function struct {
 	Name         string
 	Params       []string
@@ -120,6 +135,7 @@ type Function struct {
 	LocalNames   []string
 	Instructions Instruction
 	Lines        LineTable
+	Sources      SourceMap
 }
 
 type Bytecode struct {
@@ -128,6 +144,8 @@ type Bytecode struct {
 	VarNames     []string
 	Functions    []*Function
 	Lines        LineTable
+	SourceTable  []string
+	Sources      SourceMap
 }
 
 type Instruction []byte

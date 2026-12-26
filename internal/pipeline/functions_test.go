@@ -3,6 +3,9 @@ package pipeline_test
 import (
 	"bytes"
 	"errors"
+	"os"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -347,6 +350,77 @@ func TestRuntimeErrorLineNumbersAtTopLevel(t *testing.T) {
 	var re *vm.RuntimeError
 	if !errors.As(err, &re) || len(re.Trace) != 1 || re.Trace[0].Line != 5 {
 		t.Errorf("want one trace entry at line 5, got %+v (%v)", re, err)
+	}
+}
+
+func TestRuntimeTraceReportsDirectAndNestedImportSources(t *testing.T) {
+	dir := t.TempDir()
+	leafPath := filepath.Join(dir, "leaf.eng")
+	outerPath := filepath.Join(dir, "outer.eng")
+	if err := os.WriteFile(leafPath, []byte("define fail.\n    show 1 divided by 0.\nend define.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(outerPath, []byte("use \"leaf.eng\".\ndefine run.\n    call fail.\nend define.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name string
+		src  string
+		want []vm.TraceEntry
+	}{
+		{
+			name: "direct import",
+			src:  "use \"leaf.eng\".\ncall fail.",
+			want: []vm.TraceEntry{
+				{Function: "fail", File: leafPath, Line: 2},
+				{Line: 2},
+			},
+		},
+		{
+			name: "nested import",
+			src:  "use \"outer.eng\".\ncall run.",
+			want: []vm.TraceEntry{
+				{Function: "fail", File: leafPath, Line: 2},
+				{Function: "run", File: outerPath, Line: 3},
+				{Line: 2},
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			bc, err := pipeline.CompileSourceWithBaseDir(tc.src, dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(bc.SourceTable) != len(tc.want) {
+				t.Errorf("source table has %d entries, want %d", len(bc.SourceTable), len(tc.want))
+			}
+			for _, fn := range bc.Functions {
+				if len(fn.Sources) != 1 {
+					t.Errorf("function %q source map has %d entries, want one per source region", fn.Name, len(fn.Sources))
+				}
+			}
+			err = vm.New(bc).Run()
+			var re *vm.RuntimeError
+			if !errors.As(err, &re) {
+				t.Fatalf("want *vm.RuntimeError, got %T: %v", err, err)
+			}
+			if len(re.Trace) != len(tc.want) {
+				t.Fatalf("trace = %+v, want %+v", re.Trace, tc.want)
+			}
+			for i, want := range tc.want {
+				if re.Trace[i] != want {
+					t.Errorf("trace[%d] = %+v, want %+v", i, re.Trace[i], want)
+				}
+			}
+			for _, want := range tc.want {
+				if want.File != "" && !strings.Contains(err.Error(), "file "+want.File+", line "+strconv.Itoa(want.Line)) {
+					t.Errorf("error text does not report source path and line %d:\n%s", want.Line, err)
+				}
+			}
+		})
 	}
 }
 

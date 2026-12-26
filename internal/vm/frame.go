@@ -5,6 +5,7 @@ import "github.com/sabtain05/engo/internal/code"
 type Frame struct {
 	fn           *code.Function
 	instructions code.Instruction
+	sources      code.SourceMap
 	ip           int
 	basePointer  int
 }

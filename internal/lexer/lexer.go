@@ -33,6 +33,7 @@ var phrases = func() []phrase {
 
 type Lexer struct {
 	input     string
+	source    string
 	pos       int
 	line      int
 	lineStart int
@@ -40,7 +41,11 @@ type Lexer struct {
 }
 
 func New(input string) *Lexer {
-	return &Lexer{input: input, line: 1, last: token.DELIMITER}
+	return NewWithSource(input, "")
+}
+
+func NewWithSource(input, source string) *Lexer {
+	return &Lexer{input: input, source: source, line: 1, last: token.DELIMITER}
 }
 
 func isLetter(ch byte) bool { return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') }
@@ -54,6 +59,7 @@ func (l *Lexer) tok(t token.Type, literal string, start int) token.Token {
 		Line:    l.line,
 		Col:     start - l.lineStart + 1,
 		Span:    token.Span{Start: start, End: l.pos},
+		Source:  l.source,
 	}
 }
 
@@ -260,6 +266,7 @@ func (l *Lexer) readString() token.Token {
 			Line:    startLine,
 			Col:     startCol,
 			Span:    token.Span{Start: start, End: l.pos},
+			Source:  l.source,
 		}
 	}
 	return token.Token{
@@ -268,5 +275,6 @@ func (l *Lexer) readString() token.Token {
 		Line:    startLine,
 		Col:     startCol,
 		Span:    token.Span{Start: start, End: l.pos},
+		Source:  l.source,
 	}
 }
