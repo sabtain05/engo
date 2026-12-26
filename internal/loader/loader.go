@@ -9,6 +9,7 @@ import (
 	"github.com/sabtain05/engo/internal/lexer"
 	"github.com/sabtain05/engo/internal/parser"
 	"github.com/sabtain05/engo/internal/stdlib"
+	"github.com/sabtain05/engo/internal/token"
 )
 
 type loaderState struct {
@@ -47,7 +48,7 @@ func (st *loaderState) resolveStatements(stmts []ast.Statement, baseDir string) 
 		}
 		if stdlib.IsStdlibModule(u.Path) {
 			if u.Alias != "" {
-				return nil, fmt.Errorf("line %d:%d: cannot alias built-in module '%s'", u.Token.Line, u.Token.Col, u.Path)
+				return nil, token.NewPositionError(u.Token, fmt.Sprintf("cannot alias built-in module '%s'", u.Path), nil)
 			}
 			continue
 		}
@@ -62,7 +63,7 @@ func (st *loaderState) resolveStatements(stmts []ast.Statement, baseDir string) 
 
 func (st *loaderState) loadFile(u *ast.UseStatement, baseDir string) ([]ast.Statement, error) {
 	if st.policy.DisableIO {
-		return nil, fmt.Errorf("line %d:%d: %w: cannot import file '%s' when file I/O is disabled", u.Token.Line, u.Token.Col, stdlib.ErrSecurityPolicy, u.Path)
+		return nil, token.NewPositionError(u.Token, fmt.Sprintf("%v: cannot import file '%s' when file I/O is disabled", stdlib.ErrSecurityPolicy, u.Path), stdlib.ErrSecurityPolicy)
 	}
 	target := u.Path
 	if !filepath.IsAbs(target) {
@@ -73,7 +74,7 @@ func (st *loaderState) loadFile(u *ast.UseStatement, baseDir string) ([]ast.Stat
 	}
 	exists, err := st.policy.FileExists(target)
 	if err != nil {
-		return nil, fmt.Errorf("line %d:%d: %w", u.Token.Line, u.Token.Col, err)
+		return nil, token.NewPositionError(u.Token, err.Error(), err)
 	}
 	if !exists && !strings.HasSuffix(target, ".eng") {
 		withExt := target + ".eng"
@@ -83,15 +84,15 @@ func (st *loaderState) loadFile(u *ast.UseStatement, baseDir string) ([]ast.Stat
 	}
 	resolvedPath, err := st.policy.ResolvePath(target)
 	if err != nil {
-		return nil, fmt.Errorf("line %d:%d: %w", u.Token.Line, u.Token.Col, err)
+		return nil, token.NewPositionError(u.Token, err.Error(), err)
 	}
 	abs, err := filepath.Abs(resolvedPath)
 	if err != nil {
-		return nil, fmt.Errorf("line %d:%d: could not resolve module '%s': %s", u.Token.Line, u.Token.Col, u.Path, err)
+		return nil, token.NewPositionError(u.Token, fmt.Sprintf("could not resolve module '%s': %s", u.Path, err), nil)
 	}
 	key := abs + "|" + u.Alias
 	if st.loading[abs] {
-		return nil, fmt.Errorf("line %d:%d: circular import detected for '%s'", u.Token.Line, u.Token.Col, u.Path)
+		return nil, token.NewPositionError(u.Token, fmt.Sprintf("circular import detected for '%s'", u.Path), nil)
 	}
 	if st.loaded[key] {
 		return nil, nil
@@ -99,7 +100,7 @@ func (st *loaderState) loadFile(u *ast.UseStatement, baseDir string) ([]ast.Stat
 
 	src, err := st.policy.ReadFile(abs)
 	if err != nil {
-		return nil, fmt.Errorf("line %d:%d: could not load module '%s': %w", u.Token.Line, u.Token.Col, u.Path, err)
+		return nil, token.NewPositionError(u.Token, fmt.Sprintf("could not load module '%s': %v", u.Path, err), err)
 	}
 
 	p := parser.New(lexer.New(src))

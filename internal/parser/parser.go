@@ -67,6 +67,7 @@ type Parser struct {
 	curToken   token.Token
 	peekToken  token.Token
 	Errors     []string
+	ErrorSpans []token.Span
 	Incomplete bool
 
 	depth           int
@@ -117,9 +118,11 @@ func (p *Parser) errorAt(tok token.Token, format string, args ...interface{}) {
 	}
 	if len(p.Errors) == maxErrors {
 		p.Errors = append(p.Errors, "too many errors; fix the ones above first")
+		p.ErrorSpans = append(p.ErrorSpans, tok.Span)
 		return
 	}
 	p.Errors = append(p.Errors, fmt.Sprintf("line %d:%d: %s", tok.Line, tok.Col, fmt.Sprintf(format, args...)))
+	p.ErrorSpans = append(p.ErrorSpans, tok.Span)
 }
 
 func describe(t token.Token) string {

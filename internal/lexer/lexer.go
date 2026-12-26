@@ -3,6 +3,7 @@ package lexer
 import (
 	"sort"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/sabtain05/engo/internal/token"
 )
@@ -47,7 +48,13 @@ func isDigit(ch byte) bool  { return ch >= '0' && ch <= '9' }
 func isWord(ch byte) bool   { return isLetter(ch) || isDigit(ch) || ch == '_' }
 
 func (l *Lexer) tok(t token.Type, literal string, start int) token.Token {
-	return token.Token{Type: t, Literal: literal, Line: l.line, Col: start - l.lineStart + 1}
+	return token.Token{
+		Type:    t,
+		Literal: literal,
+		Line:    l.line,
+		Col:     start - l.lineStart + 1,
+		Span:    token.Span{Start: start, End: l.pos},
+	}
 }
 
 func (l *Lexer) NextToken() token.Token {
@@ -74,6 +81,7 @@ func (l *Lexer) scan() token.Token {
 			continue
 		case '\n':
 			t := l.tok(token.DELIMITER, "\n", start)
+			t.Span.End = start + 1
 			l.pos++
 			l.line++
 			l.lineStart = l.pos
@@ -151,8 +159,9 @@ func (l *Lexer) scan() token.Token {
 			return l.tok(token.IDENT, word, start)
 		}
 
-		l.pos++
-		return l.tok(token.ILLEGAL, string(ch), start)
+		_, size := utf8.DecodeRuneInString(l.input[l.pos:])
+		l.pos += size
+		return l.tok(token.ILLEGAL, l.input[start:l.pos], start)
 	}
 }
 
@@ -207,6 +216,7 @@ func (l *Lexer) skipWhitespace() {
 }
 
 func (l *Lexer) readString() token.Token {
+	start := l.pos
 	startLine, startCol := l.line, l.pos-l.lineStart+1
 	l.pos++
 	var lit strings.Builder
@@ -244,7 +254,19 @@ func (l *Lexer) readString() token.Token {
 		l.pos++
 	}
 	if !closed {
-		return token.Token{Type: token.ILLEGAL, Literal: "unterminated string", Line: startLine, Col: startCol}
+		return token.Token{
+			Type:    token.ILLEGAL,
+			Literal: "unterminated string",
+			Line:    startLine,
+			Col:     startCol,
+			Span:    token.Span{Start: start, End: l.pos},
+		}
 	}
-	return token.Token{Type: token.STRING, Literal: lit.String(), Line: startLine, Col: startCol}
+	return token.Token{
+		Type:    token.STRING,
+		Literal: lit.String(),
+		Line:    startLine,
+		Col:     startCol,
+		Span:    token.Span{Start: start, End: l.pos},
+	}
 }

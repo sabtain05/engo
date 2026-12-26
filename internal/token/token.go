@@ -1,6 +1,14 @@
 package token
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
+
+type Span struct {
+	Start int
+	End   int
+}
 
 type Type string
 
@@ -68,6 +76,33 @@ type Token struct {
 	Literal string
 	Line    int
 	Col     int
+	Span    Span
+}
+
+type PositionError struct {
+	Line    int
+	Col     int
+	Span    Span
+	Message string
+	Cause   error
+}
+
+func NewPositionError(tok Token, message string, cause error) *PositionError {
+	return &PositionError{
+		Line:    tok.Line,
+		Col:     tok.Col,
+		Span:    tok.Span,
+		Message: message,
+		Cause:   cause,
+	}
+}
+
+func (e *PositionError) Error() string {
+	return fmt.Sprintf("line %d:%d: %s", e.Line, e.Col, e.Message)
+}
+
+func (e *PositionError) Unwrap() error {
+	return e.Cause
 }
 
 var Phrases = map[string]Type{

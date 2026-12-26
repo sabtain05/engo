@@ -86,7 +86,7 @@ func NewWithState(state *State) *Compiler {
 }
 
 func posErr(tok token.Token, format string, args ...interface{}) error {
-	return fmt.Errorf("line %d:%d: %s", tok.Line, tok.Col, fmt.Sprintf(format, args...))
+	return token.NewPositionError(tok, fmt.Sprintf(format, args...), nil)
 }
 
 func (c *Compiler) Compile(node ast.Node) error {
