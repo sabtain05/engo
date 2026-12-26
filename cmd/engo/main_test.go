@@ -222,4 +222,69 @@ end define.
 	if code == 0 || !strings.Contains(errBuf.String(), "invalid test pattern") {
 		t.Fatalf("expected invalid pattern error, got code=%d stderr=%q", code, errBuf.String())
 	}
+
+	out.Reset()
+	errBuf.Reset()
+	code = run([]string{"test", "--run=^test_add$", dir}, strings.NewReader(""), &out, &errBuf)
+	if code != 0 || !strings.Contains(out.String(), "test_add") || strings.Contains(out.String(), "test_subtract") {
+		t.Fatalf("expected --run= to filter tests, got code=%d out=%q err=%q", code, out.String(), errBuf.String())
+	}
+
+	out.Reset()
+	errBuf.Reset()
+	code = run([]string{"test", "--unknown-flag", dir}, strings.NewReader(""), &out, &errBuf)
+	if code != 2 || !strings.Contains(errBuf.String(), "unknown flag: --unknown-flag") {
+		t.Fatalf("expected exit 2 unknown flag error, got code=%d stderr=%q", code, errBuf.String())
+	}
+}
+
+func TestCLIMaxOutputHelpVersionAndMultiFileCheck(t *testing.T) {
+	dir := t.TempDir()
+	loud := filepath.Join(dir, "loud.eng")
+	if err := os.WriteFile(loud, []byte("show \"0123456789\".\nshow \"abcdefghij\".\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	var out, errBuf bytes.Buffer
+	code := run([]string{"run", "--max-output", "12", loud}, strings.NewReader(""), &out, &errBuf)
+	if code != 1 || !strings.Contains(errBuf.String(), "output exceeds maximum length") {
+		t.Fatalf("expected --max-output failure, got code=%d out=%q err=%q", code, out.String(), errBuf.String())
+	}
+
+	out.Reset()
+	errBuf.Reset()
+	code = run([]string{"run", "--max-output=0", loud}, strings.NewReader(""), &out, &errBuf)
+	if code != 2 || !strings.Contains(errBuf.String(), "invalid --max-output value") {
+		t.Fatalf("expected invalid --max-output error, got code=%d err=%q", code, errBuf.String())
+	}
+
+	for _, args := range [][]string{{"--help"}, {"-h"}, {"help"}} {
+		out.Reset()
+		errBuf.Reset()
+		if code := run(args, strings.NewReader(""), &out, &errBuf); code != 0 || !strings.Contains(out.String(), "--max-output") {
+			t.Fatalf("help args %v failed: code=%d out=%q err=%q", args, code, out.String(), errBuf.String())
+		}
+	}
+
+	for _, args := range [][]string{{"--version"}, {"-v"}} {
+		out.Reset()
+		errBuf.Reset()
+		if code := run(args, strings.NewReader(""), &out, &errBuf); code != 0 || strings.TrimSpace(out.String()) != "engo "+version.Version {
+			t.Fatalf("version args %v failed: code=%d out=%q err=%q", args, code, out.String(), errBuf.String())
+		}
+	}
+
+	good := filepath.Join(dir, "good.eng")
+	bad := filepath.Join(dir, "bad.eng")
+	if err := os.WriteFile(good, []byte("show 1.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(bad, []byte("show .\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	errBuf.Reset()
+	if code := run([]string{"check", good, bad}, strings.NewReader(""), &out, &errBuf); code != 1 {
+		t.Fatalf("expected multi-file check with bad file to fail with code 1, got code=%d out=%q err=%q", code, out.String(), errBuf.String())
+	}
 }
