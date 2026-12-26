@@ -1,4 +1,3 @@
-```markdown
 # Engo
 
 Engo is a dynamically typed, natural-English programming language written in Go, compiled to bytecode and executed on a fast stack-based VM.
@@ -12,7 +11,6 @@ create variable named people set to ["Ada", "Grace", "Linus"].
 for each person in people.
     show call greet with person.
 end each.
-
 ```
 
 ## Install & Build
@@ -20,17 +18,15 @@ end each.
 Requires Go 1.24+ (built and tested with Go 1.27):
 
 ```bash
-git clone [https://github.com/sabtain05/engo.git](https://github.com/sabtain05/engo.git)
+git clone https://github.com/sabtain05/engo.git
 cd engo
 go build -o engo ./cmd/engo
-
 ```
 
 On Windows:
 
 ```powershell
 go build -o engo.exe ./cmd/engo
-
 ```
 
 Prebuilt binaries for Windows, Linux, and macOS are attached to each [GitHub Release](https://github.com/sabtain05/engo/releases).
@@ -40,8 +36,7 @@ Prebuilt binaries for Windows, Linux, and macOS are attached to each [GitHub Rel
 Install the public Go package to run untrusted Engo scripts and business rules safely inside any Go application:
 
 ```bash
-go get [github.com/sabtain05/engo/pkg/engo](https://github.com/sabtain05/engo/pkg/engo)
-
+go get github.com/sabtain05/engo/pkg/engo
 ```
 
 ```go
@@ -49,7 +44,6 @@ res, err := engo.RunSandboxed(`
     create variable named total set to 6 times 7.
     show total.
 `)
-
 ```
 
 For repeated executions (such as per-request rule evaluation), compile once and run many times:
@@ -58,8 +52,9 @@ For repeated executions (such as per-request rule evaluation), compile once and 
 opts := engo.DefaultSandboxOptions()
 prog, err := engo.Compile(source, opts)
 res, err := prog.Run(opts)
-
 ```
+
+`DefaultSandboxOptions()` enforces step, timeout, collection, text, I/O, and output capture limits (default `MaxOutputBytes`: 1 MiB) while supporting incremental streaming to a custom `Stdout` writer.
 
 ## CLI Commands
 
@@ -67,23 +62,22 @@ res, err := prog.Run(opts)
 | --- | --- |
 | `engo repl` | Start the interactive REPL |
 | `engo run [flags] [file.eng] [args]` | Run an Engo program (default: `main.eng`) with optional forwarded CLI args |
-| `engo fmt [-w|-c] <file.eng>` | Format source code (`-w` writes in place, `-c` checks only) |
+| `engo fmt [-w|-c] <file.eng>` | Format source code (`-w` writes in place, `-c` checks only; preserves multiline string literals) |
 | `engo check [file.eng]` | Verify syntax, imports, and compilation without running |
-| `engo test [path]` | Discover `*_test.eng` files and run `test_*` functions |
+| `engo test [path] [-run pattern]` | Discover `*_test.eng` files and run matching `test_*` functions |
 | `engo build [file.eng] [-o out]` | Bundle bytecode and VM into a standalone executable |
 | `engo lsp` | Start the Language Server Protocol (JSON-RPC 2.0) server |
 | `engo version` | Print the Engo version |
 
 ## Sandbox & Security Flags
 
-Run untrusted scripts safely with uncatchable VM limits and file I/O restrictions:
+Run untrusted scripts safely with uncatchable VM limits, file I/O restrictions, and imported-module file paths in runtime stack traces:
 
 The Go API's `DefaultSandboxOptions()` also caps captured output at 1 MiB; set `MaxOutputBytes` to adjust that limit.
 
 ```bash
 engo run --max-steps 100000 --timeout 2s --max-collection 10000 --max-text 65536 --no-io script.eng
 engo run --allow-dir ./data --max-file-size 1048576 script.eng
-
 ```
 
 * `--max-steps N`: Stop execution after `N` VM instructions.
@@ -102,7 +96,7 @@ Real-world `.eng` programs and test suites under `examples/` can be run with `en
 engo test ./examples/rules_engine
 engo test ./examples/csv_analyzer
 engo test ./examples/algorithms
-
+engo test ./examples -run '^test_binary_search$'
 ```
 
 ## Benchmarks
@@ -118,10 +112,10 @@ Measured with `go test -bench=. -benchmem ./benchmarks` on Windows (`amd64`, Int
 
 ## Documentation & Editor Support
 
-* **Language Specification**: [`docs/LANGUAGE.md`](https://www.google.com/search?q=docs/LANGUAGE.md)
-* **Docs Site**: [`[invalid URL]`](https://www.sabtainali.me/engo)
-* **Language Server (`engo lsp`)**: Real-time diagnostics, hover docs for all 49 builtins and user-defined symbols, autocomplete, go-to-definition, and document symbols.
-* **Tree-sitter Grammar**: [`tree-sitter-engo/`](https://www.google.com/search?q=tree-sitter-engo/) (grammar and highlight queries for Zed, Neovim, Helix, and future GitHub Linguist support).
+* **Language Specification**: [`docs/LANGUAGE.md`](docs/LANGUAGE.md)
+* **Docs Site**: [sabtainali.me/engo](https://www.sabtainali.me/engo)
+* **Language Server (`engo lsp`)**: Structured UTF-16 diagnostic spans, AST-backed scope-aware symbols with last-valid caching, contextual completion filtering and ranking (including `math`/`text`/`time`/`sys` members), cross-module go-to-definition across relative/nested/aliased imports, hover docs for all 49 builtins and user symbols, and document outline symbols.
+* **Tree-sitter Grammar**: [`tree-sitter-engo/`](tree-sitter-engo/) (grammar and highlight queries for Zed, Neovim, Helix, and future GitHub Linguist support).
 * **VS Code Extension**: Search for **Engo Programming Language Support** (`sa-developers.engo-language`) on the Visual Studio Marketplace.
 
 ## License

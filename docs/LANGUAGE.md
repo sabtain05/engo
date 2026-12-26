@@ -1,4 +1,4 @@
-# The Engo Language Specification (1.1)
+# The Engo Language Specification (1.3)
 
 Engo is a dynamically typed programming language whose programs read like English sentences. Every statement ends with a period (followed by whitespace or end-of-file) or a line break. Keywords are case-insensitive; identifiers are case-sensitive.
 
@@ -69,9 +69,9 @@ Division or modulo by zero raises a runtime error.
 
 ## 5. Error Handling and Sandbox Security
 
-- Runtime errors include source line information and a call stack trace when raised inside functions.
+- Runtime errors include source line information, imported module file paths (including inside standalone bundles), and a call stack trace when raised inside functions.
 - `try. ... on error [as err]. ... end try.` catches ordinary runtime errors (including `raise`, division by zero, index bounds, and missing files).
-- **Uncatchable limits**: VM resource caps (`--max-steps`, `--timeout`, `--max-collection`, `--max-text`, stack/frame overflow) and security policy violations (`--no-io`, `--allow-dir` escapes) cannot be caught by `try ... on error`.
+- **Uncatchable limits**: VM resource caps (`--max-steps`, `--timeout`, `--max-collection`, `--max-text`, `MaxOutputBytes` in embedded `pkg/engo` sandboxes, stack/frame overflow) and security policy violations (`--no-io`, `--allow-dir` escapes) cannot be caught by `try ... on error`.
 - `--timeout` interrupts both busy loops and `time.sleep`.
 - **File I/O & Import policy**:
   - Default maximum file size is 10 MiB (`--max-file-size` overrides).
@@ -111,10 +111,11 @@ Division or modulo by zero raises a runtime error.
 
 - `engo repl` — interactive shell
 - `engo run [--max-steps N] [--timeout D] [--max-collection N] [--max-text N] [--no-io] [--allow-dir DIR] [--max-file-size B] [file.eng] [args...]`
-- `engo fmt [-w|-c] <file.eng>...` — format source files
+- `engo fmt [-w|-c] <file.eng>...` — format source files (preserving multiline string literals)
 - `engo check [file.eng]` — validate syntax, imports, and bytecode compilation
-- `engo test [path]` — discover `*_test.eng` files and execute zero-argument `test_*` functions
+- `engo test [path] [-run pattern]` — discover `*_test.eng` files and execute matching zero-argument `test_*` functions
 - `engo build [file.eng] [-o out]` — bundle compiled bytecode with the VM into one standalone executable
+- `engo lsp` — start the built-in JSON-RPC 2.0 Language Server over stdio
 - `engo version` — print version
 
 ## 9. Stability Guarantee
