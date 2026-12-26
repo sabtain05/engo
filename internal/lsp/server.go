@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/url"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -445,28 +446,114 @@ func (s *Server) handleCompletion(msg *rpcMessage) {
 		TextDocument struct {
 			URI string `json:"uri"`
 		} `json:"textDocument"`
+		Position position `json:"position"`
 	}
-	_ = json.Unmarshal(msg.Params, &p)
-	items := make([]completionItem, 0, len(builtinDocs)+len(keywordDocs)+16)
+	if json.Unmarshal(msg.Params, &p) != nil {
+		s.writeMessage(rpcMessage{ID: msg.ID, Result: []completionItem{}})
+		return
+	}
+	text := s.docs[p.TextDocument.URI]
+	offset := offsetAtPosition(text, p.Position)
+	prefix := completionPrefixAt(text, p.Position)
+	module := completionModuleContext(prefix)
+	type rankedItem struct {
+		item completionItem
+		rank int
+	}
+	items := make([]rankedItem, 0, len(builtinDocs)+len(keywordDocs)+16)
+	appendItem := func(item completionItem, rank int) {
+		if !strings.HasPrefix(item.Label, prefix) {
+			return
+		}
+		if module != "" && !strings.HasPrefix(item.Label, module+".") {
+			return
+		}
+		if item.Label == prefix {
+			rank = -1
+		}
+		items = append(items, rankedItem{item: item, rank: rank})
+	}
 	for name, doc := range builtinDocs {
-		items = append(items, completionItem{Label: name, Kind: 3, Detail: "builtin", Documentation: doc})
+		appendItem(completionItem{Label: name, Kind: 3, Detail: "builtin", Documentation: doc}, 1)
 	}
 	for kw, doc := range keywordDocs {
-		items = append(items, completionItem{Label: kw, Kind: 14, Detail: "keyword", Documentation: doc})
+		appendItem(completionItem{Label: kw, Kind: 14, Detail: "keyword", Documentation: doc}, 1)
 	}
-	seen := make(map[string]bool)
+	symbols := make(map[string]symbolDef)
+	table := s.symbols[p.TextDocument.URI]
 	for _, sym := range s.documentSymbols(p.TextDocument.URI) {
-		if seen[sym.name] {
+		selected, exists := symbols[sym.name]
+		if !exists {
+			symbols[sym.name] = sym
 			continue
 		}
-		seen[sym.name] = true
+		if table != nil {
+			resolved, ok := table.resolve(sym.name, offset)
+			if ok && resolved.offset == sym.offset && resolved.offset != selected.offset {
+				symbols[sym.name] = sym
+			}
+		}
+	}
+	for _, sym := range symbols {
 		kind := 6
 		if sym.kind == 12 {
 			kind = 3
 		}
-		items = append(items, completionItem{Label: sym.name, Kind: kind, Detail: sym.signature})
+		rank := 1
+		if table != nil {
+			if resolved, ok := table.resolve(sym.name, offset); ok && resolved.offset == sym.offset {
+				rank = 0
+			}
+		}
+		appendItem(completionItem{Label: sym.name, Kind: kind, Detail: sym.signature}, rank)
 	}
-	s.writeMessage(rpcMessage{ID: msg.ID, Result: items})
+	sort.Slice(items, func(i, j int) bool {
+		if items[i].rank != items[j].rank {
+			return items[i].rank < items[j].rank
+		}
+		if items[i].item.Label != items[j].item.Label {
+			return items[i].item.Label < items[j].item.Label
+		}
+		if items[i].item.Kind != items[j].item.Kind {
+			return items[i].item.Kind < items[j].item.Kind
+		}
+		if items[i].item.Detail != items[j].item.Detail {
+			return items[i].item.Detail < items[j].item.Detail
+		}
+		return items[i].item.Documentation < items[j].item.Documentation
+	})
+	result := make([]completionItem, 0, len(items))
+	for _, item := range items {
+		result = append(result, item.item)
+	}
+	s.writeMessage(rpcMessage{ID: msg.ID, Result: result})
+}
+
+func completionPrefixAt(text string, pos position) string {
+	offset := offsetAtPosition(text, pos)
+	lineStart := strings.LastIndex(text[:offset], "\n") + 1
+	start := offset
+	for start > lineStart {
+		b := text[start-1]
+		if !((b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_' || b == '.') {
+			break
+		}
+		start--
+	}
+	return text[start:offset]
+}
+
+func completionModuleContext(prefix string) string {
+	dot := strings.LastIndex(prefix, ".")
+	if dot < 0 {
+		return ""
+	}
+	switch prefix[:dot] {
+	case "math", "text", "time", "sys":
+		return prefix[:dot]
+	default:
+		return ""
+	}
 }
 
 func (s *Server) handleDefinition(msg *rpcMessage) {
