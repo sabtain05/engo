@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/sabtain05/engo/internal/version"
 )
 
 func TestCLIVersion(t *testing.T) {
@@ -14,8 +16,8 @@ func TestCLIVersion(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("expected exit 0, got %d (%s)", code, errBuf.String())
 	}
-	if strings.TrimSpace(out.String()) != "engo "+version {
-		t.Fatalf("expected %q, got %q", "engo "+version, out.String())
+	if strings.TrimSpace(out.String()) != "engo "+version.Version {
+		t.Fatalf("expected %q, got %q", "engo "+version.Version, out.String())
 	}
 }
 

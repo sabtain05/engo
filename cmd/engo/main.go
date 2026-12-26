@@ -17,10 +17,9 @@ import (
 	"github.com/sabtain05/engo/internal/pipeline"
 	"github.com/sabtain05/engo/internal/repl"
 	"github.com/sabtain05/engo/internal/runner"
+	"github.com/sabtain05/engo/internal/version"
 	"github.com/sabtain05/engo/internal/vm"
 )
-
-const version = "1.2.0"
 
 func main() {
 	if bc, ok, err := bundle.ReadSelf(); ok {
@@ -73,7 +72,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			}
 			return 0
 		case "version":
-			fmt.Fprintln(stdout, "engo", version)
+			fmt.Fprintln(stdout, "engo", version.Version)
 			return 0
 		}
 	}

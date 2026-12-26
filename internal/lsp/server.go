@@ -14,6 +14,7 @@ import (
 	"sync"
 
 	"github.com/sabtain05/engo/internal/pipeline"
+	"github.com/sabtain05/engo/internal/version"
 )
 
 type rpcMessage struct {
@@ -243,7 +244,7 @@ func (s *Server) handleMessage(msg *rpcMessage) bool {
 				},
 				"serverInfo": map[string]string{
 					"name":    "engo-lsp",
-					"version": "1.2.0",
+					"version": version.Version,
 				},
 			},
 		})

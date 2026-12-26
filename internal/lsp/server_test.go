@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/sabtain05/engo/internal/version"
 )
 
 func frame(payload string) string {
@@ -54,7 +56,20 @@ func TestLSPInitializeDiagnosticsHoverAndDefinition(t *testing.T) {
 	}
 
 	var sawErrorDiag, sawClearDiag, sawHover, sawDef bool
+	var serverVersion string
 	for _, m := range msgs {
+		if string(m.ID) == "1" {
+			b, _ := json.Marshal(m.Result)
+			var result struct {
+				ServerInfo struct {
+					Version string `json:"version"`
+				} `json:"serverInfo"`
+			}
+			if err := json.Unmarshal(b, &result); err != nil {
+				t.Fatalf("invalid initialize result: %v", err)
+			}
+			serverVersion = result.ServerInfo.Version
+		}
 		if m.Method == "textDocument/publishDiagnostics" {
 			var p struct {
 				Diagnostics []diagnostic `json:"diagnostics"`
@@ -80,6 +95,9 @@ func TestLSPInitializeDiagnosticsHoverAndDefinition(t *testing.T) {
 		}
 	}
 
+	if serverVersion != version.Version {
+		t.Fatalf("expected LSP version %q, got %q", version.Version, serverVersion)
+	}
 	if !sawErrorDiag || !sawClearDiag {
 		t.Fatalf("expected error diagnostic then clear diagnostic, got err=%v clear=%v", sawErrorDiag, sawClearDiag)
 	}
