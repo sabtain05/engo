@@ -20,6 +20,7 @@ type Options struct {
 	Timeout           time.Duration
 	MaxCollectionSize int
 	MaxTextLen        int
+	MaxOutputBytes    int
 	DisableIO         bool
 	AllowDir          string
 	MaxFileSize       int64
@@ -45,6 +46,7 @@ func DefaultSandboxOptions() Options {
 		Timeout:           2 * time.Second,
 		MaxCollectionSize: 10_000,
 		MaxTextLen:        1 << 20,
+		MaxOutputBytes:    1 << 20,
 		DisableIO:         true,
 	}
 }
@@ -63,6 +65,7 @@ func (o Options) toLimits() vm.Limits {
 		Timeout:           o.Timeout,
 		MaxCollectionSize: o.MaxCollectionSize,
 		MaxTextLen:        o.MaxTextLen,
+		MaxOutputBytes:    o.MaxOutputBytes,
 		IO:                o.toPolicy(),
 		Args:              append([]string(nil), o.Args...),
 	}
