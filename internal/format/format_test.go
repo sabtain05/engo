@@ -53,3 +53,14 @@ func TestFormatEmptyAndComments(t *testing.T) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
+
+func TestFormatPreservesMultilineStringWhitespaceAndNewlines(t *testing.T) {
+	in := "show \"first line\n    leading spaces\n\t\tleading tabs\n\n    trailing spaces  \nend\".\n"
+	got := Source(in)
+	if got != in {
+		t.Errorf("formatted source changed multiline string content:\ngot:  %q\nwant: %q", got, in)
+	}
+	if second := Source(got); second != got {
+		t.Errorf("formatter is not idempotent:\n%s", second)
+	}
+}
