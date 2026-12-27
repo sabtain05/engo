@@ -61,6 +61,9 @@ func Eval(node ast.Node, env *Environment) object.Object {
 		return object.Nothing
 
 	case *ast.GiveBackStatement:
+		if env.Root().callDepth == 0 {
+			return newError("'give back' can only be used inside a function")
+		}
 		if node.Value == nil {
 			return &ReturnValue{Value: object.Nothing}
 		}
@@ -357,6 +360,13 @@ func evalCall(node *ast.CallExpression, env *Environment) object.Object {
 				return v
 			}
 			args[i] = v
+		}
+		if b.Name == "sys.read_line" {
+			line, err := env.ReadLine()
+			if err != nil {
+				return newError("runtime error: could not read input: %s", err)
+			}
+			return &object.String{Value: line}
 		}
 		res, err := b.Fn(args...)
 		if err != nil {
