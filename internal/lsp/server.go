@@ -435,7 +435,22 @@ func (s *Server) handleHover(msg *rpcMessage) {
 			return
 		}
 	}
+	if source, ok := s.imports[p.TextDocument.URI][word]; ok {
+		pos := positionAtOffset(source.Source, source.Span.Start)
+		sig := importedSymbolSignature(source, word)
+		s.sendHover(msg.ID, fmt.Sprintf("`%s` (imported from %s:%d)", sig, filepath.Base(source.Path), pos.Line+1))
+		return
+	}
 	s.writeMessage(rpcMessage{ID: msg.ID, Result: nil})
+}
+
+func importedSymbolSignature(source loader.DefinitionSource, fallback string) string {
+	pos := positionAtOffset(source.Source, source.Span.Start)
+	line := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(sourceLine(source.Source, pos.Line+1)), "."))
+	if line != "" {
+		return line
+	}
+	return fallback
 }
 
 func (s *Server) sendHover(id json.RawMessage, md string) {
@@ -464,12 +479,13 @@ func (s *Server) handleCompletion(msg *rpcMessage) {
 	text := s.docs[p.TextDocument.URI]
 	offset := offsetAtPosition(text, p.Position)
 	prefix := completionPrefixAt(text, p.Position)
-	module := completionModuleContext(prefix)
+	imported := s.imports[p.TextDocument.URI]
+	module := completionModuleContext(prefix, imported)
 	type rankedItem struct {
 		item completionItem
 		rank int
 	}
-	items := make([]rankedItem, 0, len(builtinDocs)+len(keywordDocs)+16)
+	items := make([]rankedItem, 0, len(builtinDocs)+len(keywordDocs)+len(imported)+16)
 	appendItem := func(item completionItem, rank int) {
 		if !strings.HasPrefix(item.Label, prefix) {
 			return
@@ -483,10 +499,10 @@ func (s *Server) handleCompletion(msg *rpcMessage) {
 		items = append(items, rankedItem{item: item, rank: rank})
 	}
 	for name, doc := range builtinDocs {
-		appendItem(completionItem{Label: name, Kind: 3, Detail: "builtin", Documentation: doc}, 1)
+		appendItem(completionItem{Label: name, Kind: 3, Detail: "builtin", Documentation: doc}, 2)
 	}
 	for kw, doc := range keywordDocs {
-		appendItem(completionItem{Label: kw, Kind: 14, Detail: "keyword", Documentation: doc}, 1)
+		appendItem(completionItem{Label: kw, Kind: 14, Detail: "keyword", Documentation: doc}, 2)
 	}
 	symbols := make(map[string]symbolDef)
 	table := s.symbols[p.TextDocument.URI]
@@ -508,13 +524,28 @@ func (s *Server) handleCompletion(msg *rpcMessage) {
 		if sym.kind == 12 {
 			kind = 3
 		}
-		rank := 1
+		rank := 2
 		if table != nil {
 			if resolved, ok := table.resolve(sym.name, offset); ok && resolved.offset == sym.offset {
 				rank = 0
 			}
 		}
 		appendItem(completionItem{Label: sym.name, Kind: kind, Detail: sym.signature}, rank)
+	}
+	for name, source := range imported {
+		if _, shadowed := symbols[name]; shadowed {
+			continue
+		}
+		sig := importedSymbolSignature(source, name)
+		kind := 6
+		if strings.HasPrefix(strings.ToLower(sig), "define ") {
+			kind = 3
+		}
+		appendItem(completionItem{
+			Label:  name,
+			Kind:   kind,
+			Detail: fmt.Sprintf("%s (%s)", sig, filepath.Base(source.Path)),
+		}, 1)
 	}
 	sort.Slice(items, func(i, j int) bool {
 		if items[i].rank != items[j].rank {
@@ -552,17 +583,23 @@ func completionPrefixAt(text string, pos position) string {
 	return text[start:offset]
 }
 
-func completionModuleContext(prefix string) string {
+func completionModuleContext(prefix string, imported map[string]loader.DefinitionSource) string {
 	dot := strings.LastIndex(prefix, ".")
 	if dot < 0 {
 		return ""
 	}
-	switch prefix[:dot] {
+	mod := prefix[:dot]
+	switch mod {
 	case "math", "text", "time", "sys":
-		return prefix[:dot]
-	default:
-		return ""
+		return mod
 	}
+	wantPrefix := mod + "."
+	for name := range imported {
+		if strings.HasPrefix(name, wantPrefix) {
+			return mod
+		}
+	}
+	return ""
 }
 
 func (s *Server) handleDefinition(msg *rpcMessage) {

@@ -513,3 +513,80 @@ func TestImportedDefinitionFailuresReturnNoLocation(t *testing.T) {
 		})
 	}
 }
+
+func TestStopHereAndIfElseBlockScopes(t *testing.T) {
+	text := `create variable named value set to "outer".
+define helper with arg.
+    check if arg.
+        create variable named value set to "then".
+        show value.
+    otherwise.
+        show value.
+    stop here.
+    show arg.
+stop here.
+show value.
+`
+	server := NewServer(strings.NewReader(""), &bytes.Buffer{})
+	uri := "file:///scopes.eng"
+	server.docs[uri] = text
+	server.updateSymbols(uri, text)
+
+	thenUse := strings.Index(text, "        show value.") + len("        show ")
+	elseUse := strings.Index(text, "otherwise.\n        show value.") + len("otherwise.\n        show ")
+	argUse := strings.Index(text, "    show arg.") + len("    show ")
+	outerUse := strings.LastIndex(text, "show value.") + len("show ")
+
+	assertDefinitionLine(t, invokeSymbolHandler(t, server, uri, "textDocument/definition", positionAtOffset(text, thenUse)), 3)
+	// Inside otherwise., the variable declared in the check if consequent must not shadow outer.
+	assertDefinitionLine(t, invokeSymbolHandler(t, server, uri, "textDocument/definition", positionAtOffset(text, elseUse)), 0)
+	// Inside helper after inner stop here., parameter arg must still resolve inside helper.
+	assertDefinitionLine(t, invokeSymbolHandler(t, server, uri, "textDocument/definition", positionAtOffset(text, argUse)), 1)
+	// After helper's stop here., value resolves to outer line 0 and arg is out of scope.
+	assertDefinitionLine(t, invokeSymbolHandler(t, server, uri, "textDocument/definition", positionAtOffset(text, outerUse)), 0)
+	if got := invokeSymbolHandler(t, server, uri, "textDocument/definition", positionAtOffset(text, len(text))); got != nil {
+		t.Fatalf("expected nil definition at EOF, got %#v", got)
+	}
+}
+
+func TestImportedHoverAndCompletion(t *testing.T) {
+	dir := t.TempDir()
+	libSrc := "define double with n.\n    give back n times 2.\nend define.\ndefine triple with n.\n    give back n times 3.\nend define.\n"
+	sharedSrc := "create variable named factor set to 2.\n"
+	if err := os.WriteFile(filepath.Join(dir, "mathlib.eng"), []byte(libSrc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "shared.eng"), []byte(sharedSrc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	validText := "use \"mathlib.eng\" as m.\nuse \"shared.eng\".\nshow call m.double with factor.\n"
+	uri := fileURI(filepath.Join(dir, "main.eng"))
+	server := NewServer(strings.NewReader(""), &bytes.Buffer{})
+	server.docs[uri] = validText
+	server.updateSymbols(uri, validText)
+
+	hoverPos := positionAtOffset(validText, strings.Index(validText, "m.double")+len("m.dou"))
+	hover := invokeSymbolHandler(t, server, uri, "textDocument/hover", hoverPos)
+	encoded, err := json.Marshal(hover)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(encoded), "define double with n") || !strings.Contains(string(encoded), "mathlib.eng:1") {
+		t.Fatalf("unexpected imported hover payload: %s", encoded)
+	}
+
+	// Simulate typing an incomplete member access while keeping cached imports from last valid parse.
+	editingText := validText + "show call m."
+	server.docs[uri] = editingText
+	server.updateSymbols(uri, editingText)
+
+	items := completionItemsAt(t, server, uri, positionAtOffset(editingText, len(editingText)))
+	var labels []string
+	for _, item := range items {
+		labels = append(labels, item.Label)
+	}
+	if got, want := strings.Join(labels, ","), "m.double,m.triple"; got != want {
+		t.Fatalf("imported alias completions = %q, want %q", got, want)
+	}
+}
