@@ -71,12 +71,20 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 				return 1
 			}
 			return 0
-		case "version":
+		case "version", "--version", "-v":
 			fmt.Fprintln(stdout, "engo", version.Version)
+			return 0
+		case "help", "--help", "-h":
+			printUsage(stdout)
 			return 0
 		}
 	}
 
+	printUsage(stdout)
+	return 2
+}
+
+func printUsage(stdout io.Writer) {
 	fmt.Fprintln(stdout, "Usage:")
 	fmt.Fprintln(stdout, "  engo repl                           - Start the interactive shell")
 	fmt.Fprintln(stdout, "  engo run [flags] [file.eng] [args]  - Run a program (default: main.eng)")
@@ -84,16 +92,16 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fmt.Fprintln(stdout, "    --timeout DURATION                  Stop after duration (e.g. 500ms, 2s)")
 	fmt.Fprintln(stdout, "    --max-collection N                  Cap list and map size to N items")
 	fmt.Fprintln(stdout, "    --max-text N                        Cap text length to N bytes")
+	fmt.Fprintln(stdout, "    --max-output BYTES                  Cap output length to BYTES")
 	fmt.Fprintln(stdout, "    --no-io                             Disable file I/O and env access")
 	fmt.Fprintln(stdout, "    --allow-dir DIR                     Restrict file I/O and imports to DIR")
 	fmt.Fprintln(stdout, "    --max-file-size BYTES               Cap file read/write size in bytes")
 	fmt.Fprintln(stdout, "  engo fmt [-w|-c] <file.eng>         - Format Engo source code")
-	fmt.Fprintln(stdout, "  engo check [file.eng]               - Check syntax and imports without running")
+	fmt.Fprintln(stdout, "  engo check [file.eng...]            - Check syntax and imports without running")
 	fmt.Fprintln(stdout, "  engo test [path] [-run pattern]     - Run *_test.eng test suites")
 	fmt.Fprintln(stdout, "  engo build [file] [-o out]          - Bundle into a standalone executable")
 	fmt.Fprintln(stdout, "  engo lsp                            - Start the Language Server (LSP)")
 	fmt.Fprintln(stdout, "  engo version                        - Print the version")
-	return 2
 }
 
 func parseRunArgs(args []string) (string, vm.Limits, error) {
@@ -159,6 +167,23 @@ func parseRunArgs(args []string) (string, vm.Limits, error) {
 				return "", limits, fmt.Errorf("invalid --max-text value: %q", val)
 			}
 			limits.MaxTextLen = n
+		case arg == "--max-output":
+			if i+1 >= len(args) {
+				return "", limits, fmt.Errorf("--max-output requires a byte count")
+			}
+			i++
+			n, err := strconv.Atoi(args[i])
+			if err != nil || n <= 0 {
+				return "", limits, fmt.Errorf("invalid --max-output value: %q", args[i])
+			}
+			limits.MaxOutputBytes = n
+		case strings.HasPrefix(arg, "--max-output="):
+			val := strings.TrimPrefix(arg, "--max-output=")
+			n, err := strconv.Atoi(val)
+			if err != nil || n <= 0 {
+				return "", limits, fmt.Errorf("invalid --max-output value: %q", val)
+			}
+			limits.MaxOutputBytes = n
 		case arg == "--max-steps":
 			if i+1 >= len(args) {
 				return "", limits, fmt.Errorf("--max-steps requires a number")
@@ -333,17 +358,35 @@ func normalizeLineEndingsOutsideStrings(src string) string {
 }
 
 func checkCmd(args []string, stdout, stderr io.Writer) int {
-	path := "main.eng"
-	if len(args) > 0 {
-		path = args[0]
+	var paths []string
+	for _, arg := range args {
+		if strings.HasPrefix(arg, "-") {
+			fmt.Fprintf(stderr, "unknown flag: %s\n", arg)
+			return 2
+		}
+		paths = append(paths, arg)
 	}
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		fmt.Fprintln(stderr, "Error reading", path+":", err)
-		return 1
+	if len(paths) == 0 {
+		paths = []string{"main.eng"}
 	}
-	if _, err := pipeline.CompileSourceWithBaseDir(string(raw), filepath.Dir(path)); err != nil {
-		fmt.Fprintln(stderr, err)
+	failed := false
+	for _, path := range paths {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			fmt.Fprintln(stderr, "Error reading", path+":", err)
+			failed = true
+			continue
+		}
+		if _, err := pipeline.CompileSourceWithBaseDir(string(raw), filepath.Dir(path)); err != nil {
+			if len(paths) > 1 {
+				fmt.Fprintf(stderr, "%s: %v\n", path, err)
+			} else {
+				fmt.Fprintln(stderr, err)
+			}
+			failed = true
+		}
+	}
+	if failed {
 		return 1
 	}
 	fmt.Fprintln(stdout, "OK")
@@ -357,7 +400,7 @@ func testCmd(args []string, stdout, stderr io.Writer) int {
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
 		switch {
-		case arg == "-run":
+		case arg == "-run" || arg == "--run":
 			if i+1 >= len(args) || strings.HasPrefix(args[i+1], "-") {
 				fmt.Fprintln(stderr, "-run requires a pattern")
 				return 2
@@ -366,6 +409,11 @@ func testCmd(args []string, stdout, stderr io.Writer) int {
 			pattern = args[i]
 		case strings.HasPrefix(arg, "-run="):
 			pattern = strings.TrimPrefix(arg, "-run=")
+		case strings.HasPrefix(arg, "--run="):
+			pattern = strings.TrimPrefix(arg, "--run=")
+		case strings.HasPrefix(arg, "-"):
+			fmt.Fprintf(stderr, "unknown flag: %s\n", arg)
+			return 2
 		default:
 			if !rootSet {
 				root = arg
