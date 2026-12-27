@@ -103,12 +103,19 @@ func (o *Optimizer) foldExpression(expr ast.Expression) ast.Expression {
 
 	case *ast.PrefixExpression:
 		node.Right = o.foldExpression(node.Right)
-		if node.Operator == "-" {
-			if v, ok := literalValue(node.Right); ok {
+		v, ok := literalValue(node.Right)
+		if !ok {
+			return node
+		}
+		switch node.Operator {
+		case "-":
+			if isNumeric(v) {
 				if res, err := object.Negate(v); err == nil {
-					return literalFrom(res)
+					return literalFrom(res, node.Token)
 				}
 			}
+		case "not":
+			return literalFrom(object.Not(v), node.Token)
 		}
 		return node
 
@@ -125,19 +132,36 @@ func (o *Optimizer) foldExpression(expr ast.Expression) ast.Expression {
 			)
 			switch node.Operator {
 			case "+", "-", "*", "/", "%":
+				if !isNumeric(l) || !isNumeric(r) {
+					return node
+				}
 				res, err = object.Arith(node.Operator, l, r)
 			case "==", "!=", "<", ">", "<=", ">=":
 				res, err = object.Compare(node.Operator, l, r)
+			case "and":
+				res = object.FromBool(object.IsTruthy(l) && object.IsTruthy(r))
+			case "or":
+				res = object.FromBool(object.IsTruthy(l) || object.IsTruthy(r))
 			default:
 				return node
 			}
 			if err == nil {
-				return literalFrom(res)
+				if folded := literalFrom(res, node.Token); folded != nil {
+					return folded
+				}
 			}
 		}
 		return node
 	}
 	return expr
+}
+
+func isNumeric(o object.Object) bool {
+	switch o.(type) {
+	case *object.Integer, *object.Float:
+		return true
+	}
+	return false
 }
 
 func literalValue(e ast.Expression) (object.Object, bool) {
@@ -146,23 +170,41 @@ func literalValue(e ast.Expression) (object.Object, bool) {
 		return &object.Integer{Value: n.Value}, true
 	case *ast.FloatLiteral:
 		return &object.Float{Value: n.Value}, true
+	case *ast.BooleanLiteral:
+		return object.FromBool(n.Value), true
+	case *ast.StringLiteral:
+		return &object.String{Value: n.Value}, true
+	case *ast.NothingLiteral:
+		return object.Nothing, true
 	}
 	return nil, false
 }
 
-func literalFrom(o object.Object) ast.Expression {
+func literalFrom(o object.Object, origin token.Token) ast.Expression {
+	tok := token.Token{
+		Line:   origin.Line,
+		Col:    origin.Col,
+		Span:   origin.Span,
+		Source: origin.Source,
+	}
 	switch v := o.(type) {
 	case *object.Integer:
-		return &ast.IntegerLiteral{Token: token.Token{Type: token.NUMBER, Literal: strconv.FormatInt(v.Value, 10)}, Value: v.Value}
+		tok.Type = token.NUMBER
+		tok.Literal = strconv.FormatInt(v.Value, 10)
+		return &ast.IntegerLiteral{Token: tok, Value: v.Value}
 	case *object.Float:
-		return &ast.FloatLiteral{Token: token.Token{Type: token.FLOAT, Literal: v.Inspect()}, Value: v.Value}
+		tok.Type = token.FLOAT
+		tok.Literal = v.Inspect()
+		return &ast.FloatLiteral{Token: tok, Value: v.Value}
 	case *object.Boolean:
-		lit := "false"
-		tt := token.FALSE
 		if v.Value {
-			lit, tt = "true", token.TRUE
+			tok.Type = token.TRUE
+			tok.Literal = "true"
+		} else {
+			tok.Type = token.FALSE
+			tok.Literal = "false"
 		}
-		return &ast.BooleanLiteral{Token: token.Token{Type: tt, Literal: lit}, Value: v.Value}
+		return &ast.BooleanLiteral{Token: tok, Value: v.Value}
 	}
 	return nil
 }
