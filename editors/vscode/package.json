@@ -1,0 +1,118 @@
+{
+  "name": "engo-language",
+  "displayName": "Engo Programming Language Support",
+  "description": "Language Server (LSP), diagnostics, completions, hover docs, cross-module go-to-definition, formatting, and syntax highlighting for the Engo programming language",
+  "version": "1.3.0",
+  "publisher": "sa-developers",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sabtain05/engo.git"
+  },
+  "homepage": "https://www.sabtainali.me/engo-tutorial",
+  "bugs": {
+    "url": "https://github.com/sabtain05/engo/issues"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters",
+    "Linters"
+  ],
+  "keywords": [
+    "engo",
+    "natural-english",
+    "lsp",
+    "language-server",
+    "syntax-highlighting"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onLanguage:engo",
+    "onCommand:engo.runFile",
+    "onCommand:engo.runTests",
+    "onCommand:engo.checkFile",
+    "onCommand:engo.restartServer",
+    "onCommand:engo.installBinary"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "engo",
+        "aliases": [
+          "Engo",
+          "engo"
+        ],
+        "extensions": [
+          ".eng"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./engo-logo.svg",
+          "dark": "./engo-logo.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "engo",
+        "scopeName": "source.engo",
+        "path": "./syntaxes/engo.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "engo.runFile",
+        "title": "Engo: Run Current File",
+        "icon": "$(play)"
+      },
+      {
+        "command": "engo.runTests",
+        "title": "Engo: Run Tests"
+      },
+      {
+        "command": "engo.checkFile",
+        "title": "Engo: Check Current File"
+      },
+      {
+        "command": "engo.restartServer",
+        "title": "Engo: Restart Language Server"
+      },
+      {
+        "command": "engo.installBinary",
+        "title": "Engo: Download / Update Engo CLI"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "when": "resourceLangId == engo",
+          "command": "engo.runFile",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Engo",
+      "properties": {
+        "engo.executablePath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the engo CLI executable. Leave empty to auto-detect on PATH or use the extension-managed binary."
+        },
+        "engo.lsp.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable the Engo Language Server (`engo lsp`) for live diagnostics, completions, hover docs, go-to-definition, and document symbols."
+        },
+        "engo.autoPromptInstall": {
+          "type": "boolean",
+          "default": true,
+          "description": "Prompt to download the latest prebuilt Engo CLI from GitHub Releases when `engo` is not found on PATH."
+        }
+      }
+    }
+  }
+}

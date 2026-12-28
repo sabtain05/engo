@@ -1,0 +1,98 @@
+{
+  
+  "name": "Engo",
+  "scopeName": "source.engo",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#constants" },
+    { "include": "#functions" },
+    { "include": "#keywords" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.engo",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.engo",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.engo",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.float.engo",
+          "match": "\\b[0-9]+\\.[0-9]+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.engo",
+          "match": "\\b[0-9]+\\b"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.engo",
+          "match": "(?i)\\b(true|false|nothing)\\b"
+        }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "match": "(?i)\\b(define|call)\\s+([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)?)",
+          "captures": {
+            "1": { "name": "keyword.control.engo" },
+            "2": { "name": "entity.name.function.engo" }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.engo",
+          "match": "(?i)\\b(otherwise\\s+check\\s+if|check\\s+if|in\\s+case\\s+that|otherwise|repeat\\s+while|repeat\\s+until|for\\s+each|end\\s+check|end\\s+repeat|end\\s+each|end\\s+define|end\\s+try|stop\\s+here|give\\s+back|on\\s+error|try|raise|define|call|use|show|ask)\\b"
+        },
+        {
+          "name": "storage.type.engo",
+          "match": "(?i)\\b(create\\s+variable|make\\s+dynamic\\s+field)\\b"
+        },
+        {
+          "name": "keyword.other.engo",
+          "match": "(?i)\\b(is\\s+now|set\\s+to|named|called|please|with|in|as)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.engo",
+          "match": "(?i)\\b(is\\s+greater\\s+than\\s+or\\s+equal\\s+to|is\\s+less\\s+than\\s+or\\s+equal\\s+to|is\\s+greater\\s+than|is\\s+less\\s+than|is\\s+not\\s+equal\\s+to|is\\s+equal\\s+to|is\\s+at\\s+least|is\\s+at\\s+most|equals|multiplied\\s+by|subtracted\\s+by|divided\\s+by|added\\s+with|plus|minus|times|modulo|mod|and|or|not)\\b"
+        },
+        {
+          "name": "keyword.operator.arithmetic.engo",
+          "match": "[+\\-*/]"
+        }
+      ]
+    }
+  }
+}
