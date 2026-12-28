@@ -1,0 +1,32 @@
+{
+  "comments": {
+    "lineComment": "#"
+  },
+  "brackets": [
+    ["{", "}"],
+    ["[", "]"],
+    ["(", ")"]
+  ],
+  "autoClosingPairs": [
+    { "open": "{", "close": "}" },
+    { "open": "[", "close": "]" },
+    { "open": "(", "close": ")" },
+    { "open": "\"", "close": "\"", "notIn": ["string"] }
+  ],
+  "surroundingPairs": [
+    ["{", "}"],
+    ["[", "]"],
+    ["(", ")"],
+    ["\"", "\""]
+  ],
+  "folding": {
+    "markers": {
+      "start": "^\\s*(?i)(define\\b|check\\s+if\\b|in\\s+case\\s+that\\b|repeat\\s+(?:while|until)\\b|for\\s+each\\b|try\\.)",
+      "end": "^\\s*(?i)end\\s+(define|check|repeat|each|try)\\."
+    }
+  },
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*(?i)(define\\b|check\\s+if\\b|in\\s+case\\s+that\\b|otherwise\\b|repeat\\s+(?:while|until)\\b|for\\s+each\\b|try\\.|on\\s+error\\b).*$",
+    "decreaseIndentPattern": "^\\s*(?i)(end\\s+(define|check|repeat|each|try)\\.|otherwise\\b|on\\s+error\\b).*$"
+  }
+}
