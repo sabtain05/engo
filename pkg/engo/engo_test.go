@@ -2,6 +2,7 @@ package engo_test
 
 import (
 	"bytes"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -186,5 +187,134 @@ func TestCheckSyntax(t *testing.T) {
 	}
 	if err := engo.Check(`check if true. show "unclosed".`, engo.DefaultSandboxOptions()); err == nil {
 		t.Fatal("expected syntax error")
+	}
+}
+
+func TestRulesEngineGlobalsJSONAndDecode(t *testing.T) {
+	type Order struct {
+		Tier     string  `json:"tier"`
+		Subtotal float64 `json:"subtotal"`
+	}
+	type Decision struct {
+		Discount float64 `json:"discount"`
+		Approved bool    `json:"approved"`
+	}
+
+	rule := `
+		create variable named discount set to 0.
+		check if order["tier"] equals "vip" and order["subtotal"] is at least 100.
+			discount is now 25.
+		end check.
+		create variable named decision set to {"discount": discount, "approved": order["subtotal"] is greater than 0}.
+	`
+
+	baseOpts := engo.DefaultSandboxOptions().WithGlobal("order", Order{})
+	prog, err := engo.Compile(rule, baseOpts)
+	if err != nil {
+		t.Fatalf("compile failed: %v", err)
+	}
+
+	// Run 1: struct binding
+	res1, err := prog.Run(baseOpts.WithGlobal("order", Order{Tier: "vip", Subtotal: 250}))
+	if err != nil {
+		t.Fatalf("run 1 failed: %v", err)
+	}
+	var d1 Decision
+	if err := res1.Decode("decision", &d1); err != nil {
+		t.Fatalf("decode 1 failed: %v", err)
+	}
+	if d1.Discount != 25 || !d1.Approved {
+		t.Fatalf("unexpected decision 1: %+v", d1)
+	}
+
+	// Run 2: JSON binding on same compiled program
+	opts2, err := baseOpts.WithJSON("order", []byte(`{"tier":"standard","subtotal":50}`))
+	if err != nil {
+		t.Fatalf("WithJSON failed: %v", err)
+	}
+	res2, err := prog.Run(opts2)
+	if err != nil {
+		t.Fatalf("run 2 failed: %v", err)
+	}
+	var d2 Decision
+	if err := res2.Decode("decision", &d2); err != nil {
+		t.Fatalf("decode 2 failed: %v", err)
+	}
+	if d2.Discount != 0 || !d2.Approved {
+		t.Fatalf("unexpected decision 2: %+v", d2)
+	}
+}
+
+func TestHostFunctionsAndTryCatch(t *testing.T) {
+	src := `
+		create variable named rate set to call lookup_rate with "PK".
+		create variable named caught set to "".
+		try.
+			call fail_op with "boom".
+		on error as e.
+			caught is now e.
+		end try.
+		show rate.
+		show caught.
+	`
+	opts := engo.DefaultSandboxOptions().
+		WithFunc("lookup_rate", func(args ...any) (any, error) {
+			if len(args) != 1 {
+				return nil, fmt.Errorf("expected 1 arg")
+			}
+			if args[0] == "PK" {
+				return 18, nil
+			}
+			return 0, nil
+		}).
+		WithFunc("fail_op", func(args ...any) (any, error) {
+			return nil, fmt.Errorf("host rejected: %v", args[0])
+		})
+
+	res, err := engo.Run(src, opts)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	want := "18\nhost rejected: boom\n"
+	if res.Output != want {
+		t.Fatalf("got output %q, want %q", res.Output, want)
+	}
+	rateVal, ok := res.Value("rate")
+	if !ok || rateVal != int64(18) {
+		t.Fatalf("expected global rate=18, got %v (ok=%v)", rateVal, ok)
+	}
+}
+
+func TestVirtualFSAndVirtualEnv(t *testing.T) {
+	vfs := map[string]string{
+		"helpers.eng": "define double with n.\n  give back n times 2.\nend define.\n",
+		"notes.txt":   "hello",
+	}
+	src := `
+		use "helpers.eng".
+		use "sys".
+		create variable named content set to call read_file with "notes.txt".
+		call append_file with "notes.txt" and " world".
+		call write_file with "out.txt" and call to_text with call double with 21.
+		show content.
+		show call read_file with "notes.txt".
+		show call file_exists with "out.txt".
+		show call sys.env with "APP_MODE".
+	`
+	opts := engo.DefaultSandboxOptions().
+		WithVirtualFS(vfs).
+		WithEnv(map[string]string{"APP_MODE": "rules-prod"})
+	opts.DisableIO = false
+
+	res, err := engo.Run(src, opts)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	want := "hello\nhello world\ntrue\nrules-prod\n"
+	if res.Output != want {
+		t.Fatalf("got output %q, want %q", res.Output, want)
+	}
+	if vfs["out.txt"] != "42" {
+		t.Fatalf("expected vfs[out.txt]='42', got %q", vfs["out.txt"])
 	}
 }

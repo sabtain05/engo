@@ -38,7 +38,16 @@ func CompileSourceWithPolicy(src, baseDir string, policy stdlib.IOPolicy) (*code
 	return CompileSourceWithResolver(src, baseDir, loader.NewResolver(policy))
 }
 
+type CompileOptions struct {
+	Globals   []string
+	HostFuncs []string
+}
+
 func CompileSourceWithResolver(src, baseDir string, resolver *loader.Resolver) (*code.Bytecode, error) {
+	return CompileSourceWithOptions(src, baseDir, resolver, CompileOptions{})
+}
+
+func CompileSourceWithOptions(src, baseDir string, resolver *loader.Resolver, opts CompileOptions) (*code.Bytecode, error) {
 	p := parser.New(lexer.New(src))
 	program := p.ParseProgram()
 	if len(p.Errors) > 0 {
@@ -52,7 +61,10 @@ func CompileSourceWithResolver(src, baseDir string, resolver *loader.Resolver) (
 
 	program = optimizer.New().Optimize(program)
 
-	c := compiler.New()
+	state := compiler.NewState()
+	state.PredefineGlobals(opts.Globals)
+	state.RegisterHostFuncs(opts.HostFuncs)
+	c := compiler.NewWithState(state)
 	if err := c.Compile(program); err != nil {
 		return nil, err
 	}

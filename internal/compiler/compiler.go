@@ -3,6 +3,7 @@ package compiler
 import (
 	"fmt"
 	"math"
+	"sort"
 	"strings"
 
 	"github.com/sabtain05/engo/internal/ast"
@@ -32,41 +33,77 @@ func makeConstKey(obj object.Object) (constKey, bool) {
 }
 
 type State struct {
-	Symbols     *SymbolTable
-	Constants   []object.Object
-	constIndex  map[constKey]int
-	Functions   []*code.Function
-	funcIndex   map[string]int
-	Sources     []string
-	sourceIndex map[string]int
+	Symbols       *SymbolTable
+	Constants     []object.Object
+	constIndex    map[constKey]int
+	Functions     []*code.Function
+	funcIndex     map[string]int
+	HostFuncs     []string
+	hostFuncIndex map[string]int
+	Sources       []string
+	sourceIndex   map[string]int
 }
 
 func NewState() *State {
 	return &State{
-		Symbols:     NewSymbolTable(),
-		Constants:   []object.Object{},
-		constIndex:  map[constKey]int{},
-		funcIndex:   map[string]int{},
-		Sources:     []string{""},
-		sourceIndex: map[string]int{"": 0},
+		Symbols:       NewSymbolTable(),
+		Constants:     []object.Object{},
+		constIndex:    map[constKey]int{},
+		funcIndex:     map[string]int{},
+		hostFuncIndex: map[string]int{},
+		Sources:       []string{""},
+		sourceIndex:   map[string]int{"": 0},
+	}
+}
+
+func (s *State) PredefineGlobals(names []string) {
+	sorted := append([]string(nil), names...)
+	sort.Strings(sorted)
+	for _, name := range sorted {
+		if name == "" {
+			continue
+		}
+		if _, ok := s.Symbols.Resolve(name); !ok {
+			s.Symbols.Define(name)
+		}
+	}
+}
+
+func (s *State) RegisterHostFuncs(names []string) {
+	sorted := append([]string(nil), names...)
+	sort.Strings(sorted)
+	for _, name := range sorted {
+		if name == "" {
+			continue
+		}
+		if _, exists := s.hostFuncIndex[name]; exists {
+			continue
+		}
+		s.hostFuncIndex[name] = len(s.HostFuncs)
+		s.HostFuncs = append(s.HostFuncs, name)
 	}
 }
 
 func (s *State) Clone() *State {
 	c := &State{
-		Symbols:     s.Symbols.Clone(),
-		Constants:   append([]object.Object(nil), s.Constants...),
-		constIndex:  make(map[constKey]int, len(s.constIndex)),
-		Functions:   append([]*code.Function(nil), s.Functions...),
-		funcIndex:   make(map[string]int, len(s.funcIndex)),
-		Sources:     append([]string(nil), s.Sources...),
-		sourceIndex: make(map[string]int, len(s.sourceIndex)),
+		Symbols:       s.Symbols.Clone(),
+		Constants:     append([]object.Object(nil), s.Constants...),
+		constIndex:    make(map[constKey]int, len(s.constIndex)),
+		Functions:     append([]*code.Function(nil), s.Functions...),
+		funcIndex:     make(map[string]int, len(s.funcIndex)),
+		HostFuncs:     append([]string(nil), s.HostFuncs...),
+		hostFuncIndex: make(map[string]int, len(s.hostFuncIndex)),
+		Sources:       append([]string(nil), s.Sources...),
+		sourceIndex:   make(map[string]int, len(s.sourceIndex)),
 	}
 	for k, v := range s.constIndex {
 		c.constIndex[k] = v
 	}
 	for k, v := range s.funcIndex {
 		c.funcIndex[k] = v
+	}
+	for k, v := range s.hostFuncIndex {
+		c.hostFuncIndex[k] = v
 	}
 	for k, v := range s.sourceIndex {
 		c.sourceIndex[k] = v
@@ -387,6 +424,9 @@ func (c *Compiler) declareFunction(def *ast.FunctionDefinition) error {
 	if _, _, isBuiltin := stdlib.Lookup(def.Name); isBuiltin {
 		return posErr(def.Token, "'%s' is a built-in function and cannot be redefined", def.Name)
 	}
+	if _, isHost := c.state.hostFuncIndex[def.Name]; isHost {
+		return posErr(def.Token, "'%s' is a host function and cannot be redefined", def.Name)
+	}
 	if _, exists := c.state.funcIndex[def.Name]; exists {
 		return posErr(def.Token, "a function named '%s' already exists", def.Name)
 	}
@@ -463,6 +503,16 @@ func (c *Compiler) compileCall(node *ast.CallExpression) error {
 			}
 		}
 		c.emit(code.OpCallBuiltin, bIdx)
+		return nil
+	}
+
+	if hIdx, ok := c.state.hostFuncIndex[node.Name]; ok {
+		for _, arg := range node.Arguments {
+			if err := c.Compile(arg); err != nil {
+				return err
+			}
+		}
+		c.emit(code.OpCallHost, hIdx, len(node.Arguments))
 		return nil
 	}
 
@@ -677,6 +727,7 @@ func (c *Compiler) Bytecode() *code.Bytecode {
 		Constants:    c.state.Constants,
 		VarNames:     c.state.Symbols.Names(),
 		Functions:    c.state.Functions,
+		HostFuncs:    c.state.HostFuncs,
 		Lines:        c.lines,
 		SourceTable:  c.state.Sources,
 		Sources:      c.sources,

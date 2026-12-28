@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 
@@ -21,6 +22,34 @@ type IOPolicy struct {
 	DisableIO   bool
 	AllowDir    string
 	MaxFileSize int64
+	VirtualFS   map[string]string
+	Env         map[string]string
+}
+
+func cleanVirtualPath(rawPath string) (string, error) {
+	if rawPath == "" || strings.ContainsRune(rawPath, 0) {
+		return "", fmt.Errorf("invalid file path")
+	}
+	if hasUnsafeWindowsPath(rawPath) {
+		return "", fmt.Errorf("%w: path %q is not allowed", ErrSecurityPolicy, rawPath)
+	}
+	normalized := strings.ReplaceAll(rawPath, `\`, "/")
+	cleaned := path.Clean(normalized)
+	cleaned = strings.TrimPrefix(cleaned, "/")
+	if cleaned == "" || cleaned == "." || cleaned == ".." || strings.HasPrefix(cleaned, "../") {
+		return "", fmt.Errorf("%w: path %q is outside virtual filesystem", ErrSecurityPolicy, rawPath)
+	}
+	return cleaned, nil
+}
+
+func (p IOPolicy) LookupEnv(key string) (string, error) {
+	if p.DisableIO {
+		return "", fmt.Errorf("%w: environment access is disabled", ErrSecurityPolicy)
+	}
+	if p.Env != nil {
+		return p.Env[key], nil
+	}
+	return os.Getenv(key), nil
 }
 
 func (p IOPolicy) maxBytes() int64 {
@@ -63,6 +92,9 @@ func (p IOPolicy) ResolvePath(rawPath string) (string, error) {
 	}
 	if rawPath == "" || strings.ContainsRune(rawPath, 0) {
 		return "", fmt.Errorf("invalid file path")
+	}
+	if p.VirtualFS != nil {
+		return cleanVirtualPath(rawPath)
 	}
 	if p.AllowDir == "" {
 		return rawPath, nil
@@ -141,6 +173,16 @@ func (p IOPolicy) ReadFile(rawPath string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if p.VirtualFS != nil {
+		data, ok := p.VirtualFS[resolved]
+		if !ok {
+			return "", fmt.Errorf("could not read file %q: file does not exist", rawPath)
+		}
+		if limit := p.maxBytes(); int64(len(data)) > limit {
+			return "", fmt.Errorf("file %q exceeds maximum allowed size (%d bytes)", rawPath, limit)
+		}
+		return data, nil
+	}
 	f, err := os.Open(resolved)
 	if err != nil {
 		return "", fmt.Errorf("could not read file %q: %s", rawPath, err)
@@ -177,6 +219,10 @@ func (p IOPolicy) WriteFile(rawPath, content string) error {
 	if limit := p.maxBytes(); int64(len(content)) > limit {
 		return fmt.Errorf("write to %q exceeds maximum allowed size (%d bytes)", rawPath, limit)
 	}
+	if p.VirtualFS != nil {
+		p.VirtualFS[resolved] = content
+		return nil
+	}
 	if err := os.WriteFile(resolved, []byte(content), 0o644); err != nil {
 		return fmt.Errorf("could not write file %q: %s", rawPath, err)
 	}
@@ -191,6 +237,14 @@ func (p IOPolicy) AppendFile(rawPath, content string) error {
 	limit := p.maxBytes()
 	if int64(len(content)) > limit {
 		return fmt.Errorf("append to %q exceeds maximum allowed size (%d bytes)", rawPath, limit)
+	}
+	if p.VirtualFS != nil {
+		existing := p.VirtualFS[resolved]
+		if int64(len(existing))+int64(len(content)) > limit {
+			return fmt.Errorf("append to %q exceeds maximum allowed size (%d bytes)", rawPath, limit)
+		}
+		p.VirtualFS[resolved] = existing + content
+		return nil
 	}
 	if info, err := os.Stat(resolved); err == nil && info.Size()+int64(len(content)) > limit {
 		return fmt.Errorf("append to %q exceeds maximum allowed size (%d bytes)", rawPath, limit)
@@ -210,6 +264,10 @@ func (p IOPolicy) FileExists(rawPath string) (bool, error) {
 	resolved, err := p.ResolvePath(rawPath)
 	if err != nil {
 		return false, err
+	}
+	if p.VirtualFS != nil {
+		_, ok := p.VirtualFS[resolved]
+		return ok, nil
 	}
 	_, err = os.Stat(resolved)
 	return err == nil, nil
