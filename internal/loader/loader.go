@@ -115,6 +115,58 @@ func (st *loaderState) loadFile(u *ast.UseStatement, baseDir string) ([]ast.Stat
 	if st.policy.DisableIO {
 		return nil, token.NewPositionError(u.Token, fmt.Sprintf("%v: cannot import file '%s' when file I/O is disabled", stdlib.ErrSecurityPolicy, u.Path), stdlib.ErrSecurityPolicy)
 	}
+	if st.policy.VirtualFS != nil {
+		target := strings.ReplaceAll(u.Path, `\`, "/")
+		if baseDir != "" && baseDir != "." && !strings.HasPrefix(target, "/") {
+			target = strings.TrimPrefix(strings.ReplaceAll(baseDir, `\`, "/")+"/"+target, "./")
+		}
+		exists, err := st.policy.FileExists(target)
+		if err != nil {
+			return nil, token.NewPositionError(u.Token, err.Error(), err)
+		}
+		if !exists && !strings.HasSuffix(target, ".eng") {
+			withExt := target + ".eng"
+			if extExists, err2 := st.policy.FileExists(withExt); err2 == nil && extExists {
+				target = withExt
+			}
+		}
+		resolvedPath, err := st.policy.ResolvePath(target)
+		if err != nil {
+			return nil, token.NewPositionError(u.Token, err.Error(), err)
+		}
+		key := resolvedPath + "|" + u.Alias
+		if st.loading[resolvedPath] {
+			return nil, token.NewPositionError(u.Token, fmt.Sprintf("circular import detected for '%s'", u.Path), nil)
+		}
+		if st.loaded[key] {
+			return nil, nil
+		}
+		src, err := st.policy.ReadFile(resolvedPath)
+		if err != nil {
+			return nil, token.NewPositionError(u.Token, fmt.Sprintf("could not load module '%s': %v", u.Path, err), err)
+		}
+		p := parser.New(lexer.NewWithSource(src, resolvedPath))
+		modProg := p.ParseProgram()
+		if len(p.Errors) > 0 {
+			return nil, fmt.Errorf("syntax error in module '%s':\n  %s", u.Path, strings.Join(p.Errors, "\n  "))
+		}
+		st.recordSources(modProg.Statements, resolvedPath, src)
+		st.loading[resolvedPath] = true
+		nextBase := "."
+		if slash := strings.LastIndex(resolvedPath, "/"); slash > 0 {
+			nextBase = resolvedPath[:slash]
+		}
+		resolved, err := st.resolveStatements(modProg.Statements, nextBase)
+		delete(st.loading, resolvedPath)
+		if err != nil {
+			return nil, err
+		}
+		st.loaded[key] = true
+		if u.Alias != "" {
+			return namespaceStatements(resolved, u.Alias), nil
+		}
+		return resolved, nil
+	}
 	target := u.Path
 	if !filepath.IsAbs(target) {
 		if baseDir == "" {
@@ -178,6 +230,9 @@ func (st *loaderState) loadFile(u *ast.UseStatement, baseDir string) ([]ast.Stat
 }
 
 func (r *Resolver) readFile(path string) (string, error) {
+	if r.policy.VirtualFS != nil {
+		return r.policy.ReadFile(path)
+	}
 	info, statErr := os.Stat(path)
 	if statErr == nil && !info.IsDir() {
 		r.mu.Lock()

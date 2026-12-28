@@ -47,15 +47,18 @@ type handler struct {
 
 type vmError struct{ msg string }
 
+type HostFunc func(args ...object.Object) (object.Object, error)
+
 type VM struct {
-	constants   []object.Object
-	varNames    []string
-	functions   []*code.Function
-	lines       code.LineTable
-	sourceTable []string
-	stack       []object.Object
-	sp          int
-	globals     []object.Object
+	constants     []object.Object
+	varNames      []string
+	functions     []*code.Function
+	hostFuncNames []string
+	lines         code.LineTable
+	sourceTable   []string
+	stack         []object.Object
+	sp            int
+	globals       []object.Object
 
 	frames      []*Frame
 	framesIndex int
@@ -73,6 +76,7 @@ type VM struct {
 	outputBytes       int
 	IO                stdlib.IOPolicy
 	Args              []string
+	HostFuncs         map[string]HostFunc
 }
 
 func New(bytecode *code.Bytecode) *VM {
@@ -118,6 +122,7 @@ func (vm *VM) LoadProgram(bytecode *code.Bytecode) {
 	vm.constants = bytecode.Constants
 	vm.varNames = bytecode.VarNames
 	vm.functions = bytecode.Functions
+	vm.hostFuncNames = bytecode.HostFuncs
 	vm.lines = bytecode.Lines
 	vm.frames[0] = NewFrame(bytecode.Instructions, 0)
 	vm.frames[0].sources = bytecode.Sources
@@ -125,6 +130,27 @@ func (vm *VM) LoadProgram(bytecode *code.Bytecode) {
 	vm.framesIndex = 1
 	vm.sp = 0
 	vm.handlers = vm.handlers[:0]
+}
+
+func (vm *VM) SetGlobal(name string, val object.Object) bool {
+	for slot, vn := range vm.varNames {
+		if vn == name {
+			vm.ensureGlobal(slot)
+			vm.globals[slot] = val
+			return true
+		}
+	}
+	return false
+}
+
+func (vm *VM) Globals() map[string]object.Object {
+	out := make(map[string]object.Object, len(vm.varNames))
+	for slot, name := range vm.varNames {
+		if slot < len(vm.globals) && vm.globals[slot] != nil {
+			out[name] = vm.globals[slot]
+		}
+	}
+	return out
 }
 
 func (vm *VM) StackDepth() int { return vm.sp }
@@ -411,10 +437,16 @@ func (vm *VM) Run() (err error) {
 				}
 				res = &object.List{Elements: out}
 			case b.Name == "sys.env":
-				if vm.IO.DisableIO {
-					return vm.fail("%s: environment access is disabled", stdlib.ErrSecurityPolicy.Error())
+				key, ok := args[0].(*object.String)
+				if !ok {
+					err = fmt.Errorf("'sys.env' expects text, got %s", object.TypeName(args[0]))
+				} else {
+					val, lerr := vm.IO.LookupEnv(key.Value)
+					if lerr != nil {
+						return vm.fail("%s", lerr.Error())
+					}
+					res = &object.String{Value: val}
 				}
-				res, err = b.Fn(args...)
 			case b.Name == "sys.read_line":
 				line, rerr := vm.readLine()
 				if rerr != nil {
@@ -442,6 +474,45 @@ func (vm *VM) Run() (err error) {
 					return herr
 				}
 				continue
+			}
+			if cerr := vm.checkCollection(res); cerr != nil {
+				return cerr
+			}
+			if terr := vm.checkText(res); terr != nil {
+				return terr
+			}
+			vm.push(res)
+
+		case code.OpCallHost:
+			hIdx := int(binary.BigEndian.Uint32(ins[ip+1 : ip+5]))
+			nArgs := int(binary.BigEndian.Uint32(ins[ip+5 : ip+9]))
+			frame.ip += 8
+			if hIdx < 0 || hIdx >= len(vm.hostFuncNames) {
+				return vm.fail("call to unknown host function #%d (compiler bug)", hIdx)
+			}
+			hName := vm.hostFuncNames[hIdx]
+			if vm.sp < nArgs {
+				return vm.fail("missing call arguments (compiler bug)")
+			}
+			args := make([]object.Object, nArgs)
+			copy(args, vm.stack[vm.sp-nArgs:vm.sp])
+			vm.sp -= nArgs
+			fn := vm.HostFuncs[hName]
+			if fn == nil {
+				return vm.fail("host function '%s' is not bound at runtime", hName)
+			}
+			res, err := fn(args...)
+			if err != nil {
+				if errors.Is(err, stdlib.ErrSecurityPolicy) {
+					return vm.fail("%s", err.Error())
+				}
+				if herr := vm.handleError(err.Error()); herr != nil {
+					return herr
+				}
+				continue
+			}
+			if res == nil {
+				res = object.Nothing
 			}
 			if cerr := vm.checkCollection(res); cerr != nil {
 				return cerr

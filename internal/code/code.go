@@ -49,6 +49,7 @@ const (
 	OpPushHandler
 	OpPopHandler
 	OpRaise
+	OpCallHost
 )
 
 const MaxOperand = 0x7FFFFFFF
@@ -96,6 +97,7 @@ var definitions = map[Opcode]*Definition{
 	OpPushHandler: {"OpPushHandler", []int{4}},
 	OpPopHandler:  {"OpPopHandler", []int{}},
 	OpRaise:       {"OpRaise", []int{}},
+	OpCallHost:    {"OpCallHost", []int{4, 4}},
 }
 
 type LineEntry struct {
@@ -143,6 +145,7 @@ type Bytecode struct {
 	Constants    []object.Object
 	VarNames     []string
 	Functions    []*Function
+	HostFuncs    []string
 	Lines        LineTable
 	SourceTable  []string
 	Sources      SourceMap

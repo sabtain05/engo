@@ -1,3 +1,3 @@
 module github.com/sabtain05/engo
 
-go 1.27.0
+go 1.24
