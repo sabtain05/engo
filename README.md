@@ -132,9 +132,10 @@ Measured with `go test -bench=. -benchmem ./benchmarks` on Windows (`amd64`, Int
 
 * **Language Specification**: [`docs/LANGUAGE.md`](docs/LANGUAGE.md)
 * **Docs Site**: [sabtainali.me/engo](https://www.sabtainali.me/engo)
-* **Language Server (`engo lsp`)**: Structured UTF-16 diagnostic spans, AST-backed scope-aware symbols with last-valid caching, contextual completion filtering and ranking (including `math`/`text`/`time`/`sys` members), cross-module go-to-definition across relative/nested/aliased imports, hover docs for all 49 builtins and user symbols, and document outline symbols.
+* **Interactive WASM Tutorial & Playground**: [sabtainali.me/engo-tutorial](https://www.sabtainali.me/engo-tutorial) (powered by `cmd/engo-wasm`)
+* **Language Server (`engo lsp`)**: Structured UTF-16 diagnostic spans, AST-backed block-scoped symbols with last-valid caching, contextual completion filtering and ranking (including `math`/`text`/`time`/`sys` and imported module members), cross-module go-to-definition and hover docs across relative/nested/aliased imports, hover docs for all 49 builtins, and document outline symbols.
 * **Tree-sitter Grammar**: [`tree-sitter-engo/`](tree-sitter-engo/) (grammar and highlight queries for Zed, Neovim, Helix, and future GitHub Linguist support).
-* **VS Code Extension**: Search for **Engo Programming Language Support** (`sa-developers.engo-language`) on the Visual Studio Marketplace.
+* **VS Code Extension (`v1.3.0`)**: [Engo Programming Language Support](https://marketplace.visualstudio.com/items?itemName=sa-developers.engo-language) (`sa-developers.engo-language`, source in [`editors/vscode/`](editors/vscode/)) — zero-dependency LSP client wired into `engo lsp`, `engo fmt` document formatting, Run/Test/Check commands, block folding, and a 1-click SHA-256 verified CLI auto-installer.
 
 ## License
 

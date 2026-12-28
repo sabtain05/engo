@@ -31,14 +31,14 @@ end try.
 
 - **Uninitialized variables**: Reading a variable that has never been assigned a value raises a runtime error.
 - **Truthiness**: `nothing`, `false`, `0`, `0.0`, `""`, `[]`, and `{}` are false; all other values are true.
-- **Equality**: `equals` (`==`) and `is not equal to` (`!=`) compare lists and maps structurally (deep equality). Whole and decimal numbers with equal numeric value (`2` and `2.0`) are equal.
+- **Equality**: `equals` and `is not equal to` compare lists and maps structurally (deep equality). Whole and decimal numbers with equal numeric value (`2` and `2.0`) are equal.
 
 ## 3. Operators
 
 | Category | Forms |
 |---|---|
-| Arithmetic | `plus` (`+`), `minus` (`-`), `times` (`*`), `divided by` (`/`), `modulo` (`%`) |
-| Comparison | `equals` (`==`), `is not equal to` (`!=`), `is greater than` (`>`), `is less than` (`<`), `is at least` (`>=`), `is at most` (`<=`) |
+| Arithmetic | `plus` (`+`), `minus` (`-`), `times` (`*`), `divided by` (`/`), `modulo` |
+| Comparison | `equals`, `is not equal to`, `is greater than`, `is less than`, `is at least`, `is at most` |
 | Logical | `and`, `or`, `not` |
 | Unary | `-x`, `not x` |
 | Indexing | `list[i]`, `map[key]`, `text[i]` |
@@ -71,7 +71,7 @@ Division or modulo by zero raises a runtime error.
 
 - Runtime errors include source line information, imported module file paths (including inside standalone bundles), and a call stack trace when raised inside functions.
 - `try. ... on error [as err]. ... end try.` catches ordinary runtime errors (including `raise`, division by zero, index bounds, and missing files).
-- **Uncatchable limits**: VM resource caps (`--max-steps`, `--timeout`, `--max-collection`, `--max-text`, `MaxOutputBytes` in embedded `pkg/engo` sandboxes, stack/frame overflow) and security policy violations (`--no-io`, `--allow-dir` escapes) cannot be caught by `try ... on error`.
+- **Uncatchable limits**: VM resource caps (`--max-steps`, `--timeout`, `--max-collection`, `--max-text`, `--max-output` / `MaxOutputBytes` in embedded `pkg/engo` sandboxes, stack/frame overflow) and security policy violations (`--no-io`, `--allow-dir` escapes) cannot be caught by `try ... on error`.
 - `--timeout` interrupts both busy loops and `time.sleep`.
 - **File I/O & Import policy**:
   - Default maximum file size is 10 MiB (`--max-file-size` overrides).
@@ -109,14 +109,14 @@ Division or modulo by zero raises a runtime error.
 
 ## 8. CLI Reference
 
-- `engo repl` — interactive shell
-- `engo run [--max-steps N] [--timeout D] [--max-collection N] [--max-text N] [--no-io] [--allow-dir DIR] [--max-file-size B] [file.eng] [args...]`
+- `engo repl` — interactive shell (`help`, `reset`, `quit`/`exit`)
+- `engo run [--max-steps N] [--timeout D] [--max-collection N] [--max-text N] [--max-output B] [--no-io] [--allow-dir DIR] [--max-file-size B] [file.eng] [args...]`
 - `engo fmt [-w|-c] <file.eng>...` — format source files (preserving multiline string literals)
-- `engo check [file.eng]` — validate syntax, imports, and bytecode compilation
+- `engo check [file.eng ...]` — validate syntax, imports, and bytecode compilation across one or more files
 - `engo test [path] [-run pattern]` — discover `*_test.eng` files and execute matching zero-argument `test_*` functions
 - `engo build [file.eng] [-o out]` — bundle compiled bytecode with the VM into one standalone executable
 - `engo lsp` — start the built-in JSON-RPC 2.0 Language Server over stdio
-- `engo version` — print version
+- `engo version` — print version (`--version`, `-v`)
 
 ## 9. Stability Guarantee
 
