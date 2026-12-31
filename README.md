@@ -1,6 +1,19 @@
+<div align="center">
+
 # Engo
 
-Engo is a dynamically typed, natural-English programming language written in Go, compiled to bytecode and executed on a fast stack-based VM.
+**A natural-English programming language and sandboxed rules engine built in Go.**  
+Compiled to bytecode, executed on a fast stack-based VM, and embeddable in Go & WebAssembly.
+
+[![Latest Release](https://img.shields.io/github/v/release/sabtain05/engo?style=flat-square&color=blue)](https://github.com/sabtain05/engo/releases)
+[![Go Version](https://img.shields.io/github/go-mod/go-version/sabtain05/engo?style=flat-square)](go.mod)
+[![Go Reference](https://pkg.go.dev/badge/github.com/sabtain05/engo/pkg/engo.svg)](https://pkg.go.dev/github.com/sabtain05/engo/pkg/engo)
+[![VS Code Extension](https://img.shields.io/visual-studio-marketplace/v/sa-developers.engo-language?style=flat-square&label=VS%20Code)](https://marketplace.visualstudio.com/items?itemName=sa-developers.engo-language)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
+
+[Try the WASM Playground](https://www.sabtainali.me/engo-tutorial) · [Documentation](https://www.sabtainali.me/engo) · [Language Spec](docs/LANGUAGE.md) · [VS Code Extension](https://marketplace.visualstudio.com/items?itemName=sa-developers.engo-language)
+
+</div>
 
 ```engo
 define greet with name.
@@ -12,6 +25,13 @@ for each person in people.
     show call greet with person.
 end each.
 ```
+
+## Why Engo?
+
+* **Readable by engineers & domain teams alike:** Express pricing rules, feature flags, and validation pipelines in plain English without sacrificing structured control flow, functions, or modules.
+* **Safe to embed in Go (`pkg/engo`):** Compile once and run untrusted scripts in ~`0.37 ms/op` with uncatchable step, timeout, memory, output, and filesystem jail (`VirtualFS` / `--allow-dir`) limits.
+* **True bytecode VM + WebAssembly:** Compiles to compact bytecode on a stack VM — and compiles straight to `engo.wasm` with zero duplicate interpreter.
+* **Batteries-included toolchain:** Ships with a REPL, formatter (`engo fmt`), test runner (`engo test`), standalone binary bundler (`engo build`), full LSP server (`engo lsp`), Tree-sitter grammar, and VS Code extension.
 
 ## Install & Build
 
