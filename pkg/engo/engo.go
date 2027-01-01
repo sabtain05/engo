@@ -345,3 +345,6 @@ func ExitCode(err error) (int, bool) {
 	}
 	return 0, false
 }
+
+// Version returns the active Engo language and runtime version string.
+func Version() string { return version.Version }
