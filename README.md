@@ -8,7 +8,6 @@ Compiled to bytecode, executed on a fast stack-based VM, and embeddable in Go & 
 [![Latest Release](https://img.shields.io/github/v/release/sabtain05/engo?style=flat-square&color=blue)](https://github.com/sabtain05/engo/releases)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/sabtain05/engo?style=flat-square)](go.mod)
 [![Go Reference](https://pkg.go.dev/badge/github.com/sabtain05/engo/pkg/engo.svg)](https://pkg.go.dev/github.com/sabtain05/engo/pkg/engo)
-[![VS Code Extension](https://img.shields.io/visual-studio-marketplace/v/sa-developers.engo-language?style=flat-square&label=VS%20Code)](https://marketplace.visualstudio.com/items?itemName=sa-developers.engo-language)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
 
 [Try the WASM Playground](https://www.sabtainali.me/engo-tutorial) · [Documentation](https://www.sabtainali.me/engo) · [Language Spec](docs/LANGUAGE.md) · [VS Code Extension](https://marketplace.visualstudio.com/items?itemName=sa-developers.engo-language)
