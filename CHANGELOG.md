@@ -10,6 +10,7 @@ All notable changes to Engo are documented in this file.
 - **VS Code Extension `v1.3.0` (`editors/vscode/`)**: Added zero-dependency JSON-RPC 2.0 LSP client wired into `engo lsp`, `engo fmt` document formatting, Run/Test/Check commands, block folding, E2E test suite, and 1-click SHA-256 verified CLI auto-installer (#19).
 - **CLI & REPL upgrades**: Added `--max-output` CLI flag and strict flag validation (#16), REPL `help`/`reset` commands and stdin wiring (#15), and multi-file `engo check`.
 - **LSP & Optimizer upgrades**: Added block-scoped LSP symbols and imported hover/completion (#14), optimizer span preservation and constant folding (#13), and evaluator parity fixes (#17).
+- **Programmatic runtime version**: Exported `engo.Version()` in `pkg/engo` so Go hosts can inspect the active Engo runtime version.
 
 ## [1.3.0] - 2026-12-26
 
