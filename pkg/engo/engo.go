@@ -16,6 +16,7 @@ import (
 	"github.com/sabtain05/engo/internal/object"
 	"github.com/sabtain05/engo/internal/pipeline"
 	"github.com/sabtain05/engo/internal/stdlib"
+	"github.com/sabtain05/engo/internal/version"
 	"github.com/sabtain05/engo/internal/vm"
 )
 
