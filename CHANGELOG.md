@@ -2,7 +2,7 @@
 
 All notable changes to Engo are documented in this file.
 
-## [Unreleased]
+## [1.4.0] - 2027-01-01
 
 ### Added
 - **Embeddable Go Rules Engine (`pkg/engo`)**: Added `WithGlobal`, `WithGlobals`, `WithJSON`, `WithFunc`, `WithFuncs`, `WithVirtualFS`, `WithEnv`, `Result.Globals`, `Result.Value`, `Result.JSON`, and `Result.Decode`, backed by a dedicated `OpCallHost` VM opcode, plus three runnable embedding examples under `examples/embedding/` (`pricing_rules`, `feature_flags`, `validation_pipeline`) (#18).
