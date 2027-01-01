@@ -12,6 +12,9 @@ All notable changes to Engo are documented in this file.
 - **LSP & Optimizer upgrades**: Added block-scoped LSP symbols and imported hover/completion (#14), optimizer span preservation and constant folding (#13), and evaluator parity fixes (#17).
 - **Programmatic runtime version**: Exported `engo.Version()` in `pkg/engo` so Go hosts can inspect the active Engo runtime version.
 
+### Changed
+- Bumped CLI, LSP server, language specification, and Tree-sitter package versions to `1.4.0` and synchronized `README.md`, `docs/LANGUAGE.md`, and `docs/index.html` (#20, #21).
+
 ## [1.3.0] - 2026-12-26
 
 ### Added
