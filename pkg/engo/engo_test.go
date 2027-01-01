@@ -321,4 +321,7 @@ func TestVirtualFSAndVirtualEnv(t *testing.T) {
 
 func TestVersion(t *testing.T) {
 	v := engo.Version()
+	if v == "" || !strings.Contains(v, ".") {
+		t.Fatalf("expected semver version string, got %q", v)
+	}
 }
