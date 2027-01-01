@@ -15,6 +15,9 @@ All notable changes to Engo are documented in this file.
 ### Changed
 - Bumped CLI, LSP server, language specification, and Tree-sitter package versions to `1.4.0` and synchronized `README.md`, `docs/LANGUAGE.md`, and `docs/index.html` (#20, #21).
 
+### Fixed
+- Aligned Operators and Equality tables in `docs/LANGUAGE.md` and `docs/index.html` with the actual lexer (`+`, `-`, `*`, `/` symbols; word-form `modulo` and comparisons) (#20).
+
 ## [1.3.0] - 2026-12-26
 
 ### Added
