@@ -58,7 +58,7 @@ Prebuilt binaries for Windows, Linux, and macOS are attached to each [GitHub Rel
 Install the public Go package to run untrusted Engo scripts and business rules safely inside any Go application:
 
 ```bash
-go get github.com/sabtain05/engo/pkg/engo
+go get github.com/sabtain05/engo/pkg/engo@latest
 ```
 
 ```go
