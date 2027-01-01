@@ -1,4 +1,4 @@
-# The Engo Language Specification (1.3)
+# The Engo Language Specification (1.4)
 
 Engo is a dynamically typed programming language whose programs read like English sentences. Every statement ends with a period (followed by whitespace or end-of-file) or a line break. Keywords are case-insensitive; identifiers are case-sensitive.
 
