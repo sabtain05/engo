@@ -318,3 +318,7 @@ func TestVirtualFSAndVirtualEnv(t *testing.T) {
 		t.Fatalf("expected vfs[out.txt]='42', got %q", vfs["out.txt"])
 	}
 }
+
+func TestVersion(t *testing.T) {
+	v := engo.Version()
+}
