@@ -335,3 +335,5 @@ func TestJSONStdlibSandboxed(t *testing.T) {
 	`
 	res, err := engo.RunSandboxed(src)
 	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
