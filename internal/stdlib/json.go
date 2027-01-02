@@ -84,3 +84,5 @@ func fnJSONStringify(args ...object.Object) (object.Object, error) {
 		return nil, err
 	}
 	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
