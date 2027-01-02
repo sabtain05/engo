@@ -322,3 +322,5 @@ func (d *browserDOM) SetEventDispatcher(fn stdlib.DOMEventHandler) {
 
 func (d *browserDOM) Close() {
 	d.mu.Lock()
+	defer d.mu.Unlock()
+	for _, l := range d.listeners {
