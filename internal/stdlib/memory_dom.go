@@ -352,3 +352,5 @@ func (d *MemoryDOM) On(el, event, handler string) error {
 	if err != nil {
 		return err
 	}
+	n.listeners[event] = append(n.listeners[event], handler)
+	return nil
