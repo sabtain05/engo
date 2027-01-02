@@ -86,3 +86,4 @@ func (d *MemoryDOM) resolve(ref string) (*memoryNode, error) {
 		return nil, fmt.Errorf("DOM element %q not found", ref)
 	}
 	return matches[0], nil
+}
