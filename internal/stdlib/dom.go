@@ -432,3 +432,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 			return "", err
 		}
 		return id, nil
+	default:
+		return "", fmt.Errorf("'dom.render' expects an element map, list, or text, got %s", object.TypeName(spec))
