@@ -170,3 +170,5 @@ func (a *App) Close() {
 	}
 	a.closed = true
 	if a.dom != nil {
+		a.dom.Close()
+	}
