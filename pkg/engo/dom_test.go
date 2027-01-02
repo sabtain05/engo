@@ -16,3 +16,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 		call dom.add_class with box and "card".
 		call dom.add_class with box and "active".
 		call dom.remove_class with box and "active".
+		create variable named toggled set to call dom.toggle_class with box and "highlight".
+		call dom.set_style with box and "color" and "green".
