@@ -326,3 +326,5 @@ func (d *browserDOM) Close() {
 	for _, l := range d.listeners {
 		l.el.Call("removeEventListener", l.event, l.fn)
 		l.fn.Release()
+	}
+	d.listeners = nil
