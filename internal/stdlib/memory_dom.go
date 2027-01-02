@@ -434,3 +434,5 @@ func writeNodeHTML(b *strings.Builder, n *memoryNode) {
 	}
 	if len(n.attrs) > 0 {
 		keys := make([]string, 0, len(n.attrs))
+		for k := range n.attrs {
+			keys = append(keys, k)
