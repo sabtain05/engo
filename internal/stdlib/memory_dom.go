@@ -362,3 +362,5 @@ func (d *MemoryDOM) SetTitle(title string) error {
 	d.title = title
 	return nil
 }
+
+func (d *MemoryDOM) Title() string {
