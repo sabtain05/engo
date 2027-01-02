@@ -262,3 +262,5 @@ func (d *browserDOM) ToggleClass(el, name string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	return node.Get("classList").Call("toggle", name).Bool(), nil
+}
