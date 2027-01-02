@@ -96,3 +96,5 @@ func (d *browserDOM) Create(tag string) (string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	doc, err := d.document()
+	if err != nil {
+		return "", err
