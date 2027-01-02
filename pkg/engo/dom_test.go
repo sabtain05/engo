@@ -104,3 +104,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 	if app.Globals()["last_event"] != "input:Ada" {
 		t.Fatalf("got last_event %v, want input:Ada", app.Globals()["last_event"])
 	}
+	ret, err := app.Call("add_delta", 4)
+	if err != nil {
