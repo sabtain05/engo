@@ -298,3 +298,5 @@ func mapLookup(m *object.Map, key string) (object.Object, bool) {
 		return nil, false
 	}
 	return pair.Value, true
+}
+
