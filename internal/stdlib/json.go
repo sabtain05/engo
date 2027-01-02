@@ -34,3 +34,5 @@ func fnJSONParse(args ...object.Object) (object.Object, error) {
 func jsonToObject(v any, depth int) (object.Object, error) {
 	if depth > maxJSONDepth {
 		return nil, fmt.Errorf("'json.parse' nesting depth exceeds %d", maxJSONDepth)
+	}
+	switch val := v.(type) {
