@@ -124,3 +124,5 @@ func (d *MemoryDOM) Select(selector string) (string, bool, error) {
 	matches := d.matchAll(d.root, strings.TrimSpace(selector))
 	if len(matches) == 0 {
 		return "", false, nil
+	}
+	return matches[0].id, true, nil
