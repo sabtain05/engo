@@ -76,3 +76,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 		machine: machine,
 		buf:     &buf,
 		dom:     opts.DOM,
+	}
+	opts.DOM.SetEventDispatcher(app.dispatchEvent)
