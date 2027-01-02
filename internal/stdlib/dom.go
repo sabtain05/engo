@@ -20,3 +20,5 @@ type DOMBridge interface {
 	Append(parent, child string) error
 	Remove(el string) error
 	Clear(el string) error
+	SetText(el, text string) error
+	GetText(el string) (string, error)
