@@ -66,3 +66,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 		for k, item := range val {
 			ko := &object.String{Value: k}
 			mk, _ := object.MakeMapKey(ko)
+			vo, err := jsonToObject(item, depth+1)
+			if err != nil {
