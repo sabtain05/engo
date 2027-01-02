@@ -50,3 +50,5 @@ func (d *MemoryDOM) allocNode(tag string) *memoryNode {
 		id:        id,
 		tag:       strings.ToLower(tag),
 		attrs:     make(map[string]string),
+		styles:    make(map[string]string),
+		listeners: make(map[string][]string),
