@@ -222,3 +222,5 @@ func collectNodeText(n *memoryNode) string {
 	b.WriteString(n.text)
 	for _, c := range n.children {
 		b.WriteString(collectNodeText(c))
+	}
+	return b.String()
