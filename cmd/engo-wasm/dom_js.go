@@ -250,3 +250,5 @@ func (d *browserDOM) RemoveClass(el, name string) error {
 	node, err := d.resolve(el)
 	if err != nil {
 		return err
+	}
+	node.Get("classList").Call("remove", name)
