@@ -157,6 +157,8 @@ var builtinDocs = map[string]string{
 	"dom.select_all":   "`call dom.select_all with selector.` — Returns list of matching DOM element handles.",
 	"dom.create":       "`call dom.create with tag.` — Creates a new DOM element and returns its handle.",
 	"dom.append":       "`call dom.append with parent and child.` — Appends child element to parent element or selector.",
+	"dom.remove":       "`call dom.remove with el.` — Removes a DOM element from its parent.",
+	"dom.clear":        "`call dom.clear with el.` — Clears all child nodes and text inside an element.",
 }
 
 var keywordDocs = map[string]string{
