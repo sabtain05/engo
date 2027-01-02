@@ -72,3 +72,5 @@ func (d *MemoryDOM) detachNode(n *memoryNode) {
 		if c == n {
 			p.children = append(p.children[:i], p.children[i+1:]...)
 			break
+		}
+	}
