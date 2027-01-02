@@ -32,3 +32,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 		opts.DOM = NewMemoryDOM()
 	}
 	var buf bytes.Buffer
+	var out io.Writer = &buf
+	if opts.Stdout != nil {
