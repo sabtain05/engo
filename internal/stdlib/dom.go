@@ -356,3 +356,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 		id, err := bridge.Create(tag)
 		if err != nil {
 			return "", err
+		}
+		if v, ok := mapLookup(node, "id"); ok {
