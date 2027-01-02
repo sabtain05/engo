@@ -58,3 +58,5 @@ func TestJSONErrorsAndDepth(t *testing.T) {
 	}
 	if !IsStdlibModule("json") {
 		t.Fatal("expected json to be recognized as stdlib module")
+	}
+}
