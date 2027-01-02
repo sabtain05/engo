@@ -140,3 +140,5 @@ func (d *MemoryDOM) SelectAll(selector string) ([]string, error) {
 }
 
 func (d *MemoryDOM) Create(tag string) (string, error) {
+	tag = strings.TrimSpace(tag)
+	if tag == "" {
