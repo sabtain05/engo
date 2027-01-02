@@ -34,3 +34,5 @@ func newBrowserDOM() *browserDOM {
 
 func (d *browserDOM) document() (js.Value, error) {
 	doc := js.Global().Get("document")
+	if doc.IsUndefined() || doc.IsNull() {
+		return js.Undefined(), fmt.Errorf("browser document is unavailable in this environment")
