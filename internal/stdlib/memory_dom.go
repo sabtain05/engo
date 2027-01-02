@@ -342,3 +342,5 @@ func (d *MemoryDOM) ToggleClass(el, name string) (bool, error) {
 		}
 	}
 	n.classes = append(n.classes, name)
+	return true, nil
+}
