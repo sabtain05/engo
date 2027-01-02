@@ -270,3 +270,5 @@ func (d *browserDOM) On(el, event, handler string) error {
 	defer d.mu.Unlock()
 	node, err := d.resolve(el)
 	if err != nil {
+		return err
+	}
