@@ -124,3 +124,5 @@ func (a *App) Call(name string, args ...any) (any, error) {
 	ret, err := a.machine.CallFunction(name, objArgs...)
 	if err != nil {
 		return nil, err
+	}
+	return fromObject(ret), nil
