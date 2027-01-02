@@ -288,3 +288,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		return nil, fmt.Errorf("unknown DOM builtin '%s'", name)
 	}
 }
+
+const maxDOMDepth = 64
