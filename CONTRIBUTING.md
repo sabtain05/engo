@@ -24,3 +24,5 @@ go build -o engo ./cmd/engo
 - `examples/` — Standalone `.eng` programs and Go embedding examples
 
 ## Before Opening a Pull Request
+
+1. Run `gofmt -w .` and verify `go vet ./...` passes cleanly.
