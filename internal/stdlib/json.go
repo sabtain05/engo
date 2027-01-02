@@ -50,3 +50,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 		if err != nil {
 			return nil, fmt.Errorf("'json.parse' invalid number %q", val)
 		}
+		return &object.Float{Value: f}, nil
+	case []any:
