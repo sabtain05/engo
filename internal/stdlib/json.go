@@ -60,3 +60,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 			}
 			elems[i] = elem
 		}
+		return &object.List{Elements: elems}, nil
+	case map[string]any:
