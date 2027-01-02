@@ -26,3 +26,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 		create variable named got_txt set to call dom.get_text with p.
 		call dom.append with box and p.
 		call dom.append with box and inp.
+		call dom.append with "#app" and box.
+		create variable named found set to call dom.select with "#panel".
