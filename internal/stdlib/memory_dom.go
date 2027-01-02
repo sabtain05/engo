@@ -126,3 +126,4 @@ func (d *MemoryDOM) Select(selector string) (string, bool, error) {
 		return "", false, nil
 	}
 	return matches[0].id, true, nil
+}
