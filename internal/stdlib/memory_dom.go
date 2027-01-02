@@ -130,3 +130,5 @@ func (d *MemoryDOM) Select(selector string) (string, bool, error) {
 
 func (d *MemoryDOM) SelectAll(selector string) ([]string, error) {
 	d.mu.Lock()
+	defer d.mu.Unlock()
+	matches := d.matchAll(d.root, strings.TrimSpace(selector))
