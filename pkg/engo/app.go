@@ -36,3 +36,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 	if opts.Stdout != nil {
 		out = io.MultiWriter(&buf, opts.Stdout)
 	}
+	in := opts.Stdin
+	if in == nil {
