@@ -146,3 +146,5 @@ func (d *MemoryDOM) Create(tag string) (string, error) {
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	return d.allocNode(tag).id, nil
+}
