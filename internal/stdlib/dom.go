@@ -282,3 +282,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		target, err := expectString("dom.render", args[0])
 		if err != nil {
 			return nil, err
+		}
+		return renderDOMTree(bridge, target, args[1])
