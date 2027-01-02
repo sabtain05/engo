@@ -140,3 +140,4 @@ func (a *App) Output() string {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	return a.buf.String()
+}
