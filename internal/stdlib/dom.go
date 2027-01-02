@@ -10,3 +10,5 @@ import (
 
 	"github.com/sabtain05/engo/internal/object"
 )
+
+type DOMEventHandler func(handlerName string, event map[string]any) error
