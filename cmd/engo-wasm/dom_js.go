@@ -68,3 +68,5 @@ func (d *browserDOM) Select(selector string) (string, bool, error) {
 	doc, err := d.document()
 	if err != nil {
 		return "", false, err
+	}
+	el := doc.Call("querySelector", selector)
