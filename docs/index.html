@@ -534,6 +534,8 @@ err = res.Decode("quote", &amp;quote)</code></pre>
     <p><code>json.parse(s)</code>, <code>json.stringify(v)</code> — parses JSON text into native Engo maps, lists, numbers, booleans, text, or <code>nothing</code> and serializes Engo values back to compact JSON (safe under <code>--no-io</code>, nesting depth capped at 64).</p>
     <pre><code>use "json".
 create variable named cfg set to call json.parse with "{\"env\":\"prod\",\"retries\":3}".
+show cfg["env"].
+show call json.stringify with {"ok": true, "retries": cfg["retries"]}.</code></pre>
   </section>
 
   <section id="security">
