@@ -86,3 +86,5 @@ func (d *browserDOM) SelectAll(selector string) ([]string, error) {
 	nodes := doc.Call("querySelectorAll", selector)
 	n := nodes.Length()
 	ids := make([]string, n)
+	for i := 0; i < n; i++ {
+		ids[i] = d.register(nodes.Index(i))
