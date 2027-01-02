@@ -40,3 +40,5 @@ type DOMBridge interface {
 func IsDOMBuiltin(name string) bool {
 	return strings.HasPrefix(name, "dom.")
 }
+
+func fnDOMPlaceholder(args ...object.Object) (object.Object, error) {
