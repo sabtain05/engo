@@ -412,3 +412,5 @@ func (d *MemoryDOM) HTML() string {
 
 func writeNodeHTML(b *strings.Builder, n *memoryNode) {
 	b.WriteByte('<')
+	b.WriteString(n.tag)
+	if len(n.classes) > 0 {
