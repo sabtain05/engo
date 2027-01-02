@@ -264,3 +264,5 @@ func (d *browserDOM) ToggleClass(el, name string) (bool, error) {
 	}
 	return node.Get("classList").Call("toggle", name).Bool(), nil
 }
+
+func (d *browserDOM) On(el, event, handler string) error {
