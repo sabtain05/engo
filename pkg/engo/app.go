@@ -86,3 +86,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 }
 
 func (a *App) dispatchEvent(handlerName string, event map[string]any) error {
+	a.mu.Lock()
+	defer a.mu.Unlock()
