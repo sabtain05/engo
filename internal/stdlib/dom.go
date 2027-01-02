@@ -70,3 +70,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		}
 		ids, err := bridge.SelectAll(sel)
 		if err != nil {
+			return nil, err
+		}
