@@ -292,3 +292,5 @@ func (d *browserDOM) On(el, event, handler string) error {
 		dispatcher := d.dispatcher
 		d.mu.Unlock()
 		if dispatcher != nil {
+			if derr := dispatcher(handler, payload); derr != nil {
+				js.Global().Get("console").Call("error", "Engo DOM handler error:", derr.Error())
