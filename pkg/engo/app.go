@@ -104,3 +104,5 @@ func (a *App) dispatchEvent(handlerName string, event map[string]any) error {
 		return err
 	}
 	_, err = a.machine.CallFunction(handlerName, evObj)
+	return err
+}
