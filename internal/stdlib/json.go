@@ -40,3 +40,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 		return object.Nothing, nil
 	case bool:
 		return object.FromBool(val), nil
+	case string:
+		return &object.String{Value: val}, nil
