@@ -8,3 +8,5 @@ import (
 	"math"
 	"strings"
 
+	"github.com/sabtain05/engo/internal/object"
+)
