@@ -252,3 +252,5 @@ func (d *MemoryDOM) GetValue(el string) (string, error) {
 func (d *MemoryDOM) SetValue(el, value string) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	n, err := d.resolve(el)
+	if err != nil {
