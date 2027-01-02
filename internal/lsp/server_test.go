@@ -591,3 +591,131 @@ func TestImportedHoverAndCompletion(t *testing.T) {
 		t.Fatalf("imported alias completions = %q, want %q", got, want)
 	}
 }
+
+func formattingEdits(t *testing.T, server *Server, uri string) []textEdit {
+	t.Helper()
+	output := &bytes.Buffer{}
+	server.out = output
+	msg := &rpcMessage{
+		ID:     json.RawMessage("100"),
+		Method: "textDocument/formatting",
+		Params: mustMarshal(map[string]any{
+			"textDocument": map[string]string{"uri": uri},
+			"options":      map[string]any{"tabSize": 4, "insertSpaces": true},
+		}),
+	}
+	server.handleFormatting(msg)
+	responses := readAllResponses(t, output.Bytes())
+	if len(responses) != 1 {
+		t.Fatalf("got %d formatting responses, want 1", len(responses))
+	}
+	encoded, err := json.Marshal(responses[0].Result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var edits []textEdit
+	if err := json.Unmarshal(encoded, &edits); err != nil {
+		t.Fatalf("formatting result %s is not a TextEdit array: %v", encoded, err)
+	}
+	if edits == nil {
+		t.Fatalf("formatting result = %s, want a JSON array (possibly empty), not null", encoded)
+	}
+	return edits
+}
+
+func TestFormattingReturnsFullDocumentEdit(t *testing.T) {
+	text := "define greet with name.\nshow name.\nend define.\nshow call greet with \"world\"."
+	server := NewServer(strings.NewReader(""), &bytes.Buffer{})
+	uri := "file:///format.eng"
+	server.docs[uri] = text
+
+	edits := formattingEdits(t, server, uri)
+	if len(edits) != 1 {
+		t.Fatalf("got %d edits, want 1 full-document edit: %#v", len(edits), edits)
+	}
+	wantRange := lspRange{
+		Start: position{Line: 0, Character: 0},
+		End:   positionAtOffset(text, len(text)),
+	}
+	if edits[0].Range != wantRange {
+		t.Errorf("edit range = %#v, want %#v", edits[0].Range, wantRange)
+	}
+	wantText := "define greet with name.\n    show name.\nend define.\nshow call greet with \"world\".\n"
+	if edits[0].NewText != wantText {
+		t.Errorf("formatted text = %q, want %q", edits[0].NewText, wantText)
+	}
+}
+
+func TestFormattingRangeEndUsesUTF16Columns(t *testing.T) {
+	text := "show 1.\r\nshow \"😀\"."
+	server := NewServer(strings.NewReader(""), &bytes.Buffer{})
+	uri := "file:///format-unicode.eng"
+	server.docs[uri] = text
+
+	edits := formattingEdits(t, server, uri)
+	if len(edits) != 1 {
+		t.Fatalf("got %d edits, want 1: %#v", len(edits), edits)
+	}
+	// The emoji occupies two UTF-16 code units, so the last line is
+	// 10 characters wide in LSP coordinates.
+	wantEnd := position{Line: 1, Character: 10}
+	if edits[0].Range.End != wantEnd {
+		t.Errorf("edit range end = %#v, want %#v", edits[0].Range.End, wantEnd)
+	}
+}
+
+func TestFormattingAlreadyFormattedReturnsNoEdits(t *testing.T) {
+	server := NewServer(strings.NewReader(""), &bytes.Buffer{})
+	uri := "file:///formatted.eng"
+	server.docs[uri] = "define greet with name.\n    show name.\nend define.\n"
+
+	if edits := formattingEdits(t, server, uri); len(edits) != 0 {
+		t.Fatalf("got %d edits for an already-formatted document, want 0: %#v", len(edits), edits)
+	}
+}
+
+func TestFormattingInvalidSyntaxReturnsNoEdits(t *testing.T) {
+	server := NewServer(strings.NewReader(""), &bytes.Buffer{})
+	uri := "file:///invalid.eng"
+	// Unindented and missing its closing "end check." — formatting must
+	// not rewrite a document that does not parse.
+	server.docs[uri] = "check if true.\nshow \"still typing\".\n"
+
+	if edits := formattingEdits(t, server, uri); len(edits) != 0 {
+		t.Fatalf("got %d edits for invalid syntax, want 0: %#v", len(edits), edits)
+	}
+}
+
+func TestFormattingUnknownDocumentReturnsNoEdits(t *testing.T) {
+	server := NewServer(strings.NewReader(""), &bytes.Buffer{})
+
+	if edits := formattingEdits(t, server, "file:///never-opened.eng"); len(edits) != 0 {
+		t.Fatalf("got %d edits for an unknown document, want 0: %#v", len(edits), edits)
+	}
+}
+
+func TestInitializeAdvertisesDocumentFormatting(t *testing.T) {
+	output := &bytes.Buffer{}
+	server := NewServer(strings.NewReader(""), output)
+	server.handleMessage(&rpcMessage{ID: json.RawMessage("1"), Method: "initialize"})
+
+	responses := readAllResponses(t, output.Bytes())
+	if len(responses) != 1 {
+		t.Fatalf("got %d initialize responses, want 1", len(responses))
+	}
+	encoded, err := json.Marshal(responses[0].Result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var result struct {
+		Capabilities struct {
+			DocumentFormattingProvider bool `json:"documentFormattingProvider"`
+		} `json:"capabilities"`
+	}
+	if err := json.Unmarshal(encoded, &result); err != nil {
+		t.Fatal(err)
+	}
+	if !result.Capabilities.DocumentFormattingProvider {
+		t.Fatalf("initialize result %s does not advertise documentFormattingProvider", encoded)
+	}
+}

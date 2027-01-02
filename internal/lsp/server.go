@@ -16,6 +16,7 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
+	"github.com/sabtain05/engo/internal/format"
 	"github.com/sabtain05/engo/internal/lexer"
 	"github.com/sabtain05/engo/internal/loader"
 	"github.com/sabtain05/engo/internal/parser"
@@ -66,6 +67,11 @@ type completionItem struct {
 	Kind          int    `json:"kind"`
 	Detail        string `json:"detail,omitempty"`
 	Documentation string `json:"documentation,omitempty"`
+}
+
+type textEdit struct {
+	Range   lspRange `json:"range"`
+	NewText string   `json:"newText"`
 }
 
 type documentSymbol struct {
@@ -251,8 +257,9 @@ func (s *Server) handleMessage(msg *rpcMessage) bool {
 					"completionProvider": map[string]any{
 						"triggerCharacters": []string{".", " "},
 					},
-					"definitionProvider":     true,
-					"documentSymbolProvider": true,
+					"definitionProvider":         true,
+					"documentSymbolProvider":     true,
+					"documentFormattingProvider": true,
 				},
 				"serverInfo": map[string]string{
 					"name":    "engo-lsp",
@@ -321,6 +328,8 @@ func (s *Server) handleMessage(msg *rpcMessage) bool {
 		s.handleDefinition(msg)
 	case "textDocument/documentSymbol":
 		s.handleDocumentSymbol(msg)
+	case "textDocument/formatting":
+		s.handleFormatting(msg)
 	}
 	return false
 }
@@ -673,6 +682,48 @@ func (s *Server) handleDocumentSymbol(msg *rpcMessage) {
 		})
 	}
 	s.writeMessage(rpcMessage{ID: msg.ID, Result: out})
+}
+
+func (s *Server) handleFormatting(msg *rpcMessage) {
+	var p struct {
+		TextDocument struct {
+			URI string `json:"uri"`
+		} `json:"textDocument"`
+	}
+	if json.Unmarshal(msg.Params, &p) != nil {
+		s.writeMessage(rpcMessage{ID: msg.ID, Result: []textEdit{}})
+		return
+	}
+	text, ok := s.docs[p.TextDocument.URI]
+	if !ok {
+		s.writeMessage(rpcMessage{ID: msg.ID, Result: []textEdit{}})
+		return
+	}
+	// Never rewrite a document that does not parse: the formatter is
+	// line-based, so formatting invalid syntax could move code the user
+	// is still typing. Diagnostics already explain the error; returning
+	// no edits leaves the document untouched.
+	parsed := parser.New(lexer.New(text))
+	parsed.ParseProgram()
+	if len(parsed.Errors) != 0 {
+		s.writeMessage(rpcMessage{ID: msg.ID, Result: []textEdit{}})
+		return
+	}
+	formatted := format.Source(text)
+	if formatted == text {
+		s.writeMessage(rpcMessage{ID: msg.ID, Result: []textEdit{}})
+		return
+	}
+	s.writeMessage(rpcMessage{
+		ID: msg.ID,
+		Result: []textEdit{{
+			Range: lspRange{
+				Start: position{Line: 0, Character: 0},
+				End:   positionAtOffset(text, len(text)),
+			},
+			NewText: formatted,
+		}},
+	})
 }
 
 func wordAt(text string, pos position) string {

@@ -119,7 +119,7 @@ Division or modulo by zero raises a runtime error.
 - `engo check [file.eng ...]` — validate syntax, imports, and bytecode compilation across one or more files
 - `engo test [path] [-run pattern]` — discover `*_test.eng` files and execute matching zero-argument `test_*` functions
 - `engo build [file.eng] [-o out]` — bundle compiled bytecode with the VM into one standalone executable
-- `engo lsp` — start the built-in JSON-RPC 2.0 Language Server over stdio
+- `engo lsp` — start the built-in JSON-RPC 2.0 Language Server over stdio (diagnostics, hover, completion, go-to-definition, document symbols, and native `textDocument/formatting`)
 - `engo version` — print version (`--version`, `-v`)
 
 ## 9. Stability Guarantee
