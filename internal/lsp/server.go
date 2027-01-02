@@ -169,6 +169,8 @@ var builtinDocs = map[string]string{
 	"dom.set_style":    "`call dom.set_style with el and prop and value.` — Sets an inline CSS style property.",
 	"dom.add_class":    "`call dom.add_class with el and name.` — Adds a CSS class to an element.",
 	"dom.remove_class": "`call dom.remove_class with el and name.` — Removes a CSS class from an element.",
+	"dom.toggle_class": "`call dom.toggle_class with el and name.` — Toggles a CSS class and returns active state.",
+	"dom.on":           "`call dom.on with el and event and handler.` — Binds a DOM event listener to an Engo function.",
 }
 
 var keywordDocs = map[string]string{
