@@ -182,6 +182,8 @@ func (o Options) WithEnv(env map[string]string) Options {
 
 func (o Options) WithDOM(dom DOMBridge) Options {
 	o.DOM = dom
+	return o
+}
 
 func (o Options) toPolicy() stdlib.IOPolicy {
 	return stdlib.IOPolicy{
