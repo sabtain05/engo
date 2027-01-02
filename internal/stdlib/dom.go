@@ -304,3 +304,5 @@ func renderDOMTree(bridge DOMBridge, target string, spec object.Object) (object.
 	if err := bridge.Clear(target); err != nil {
 		return nil, err
 	}
+	if list, ok := spec.(*object.List); ok {
+		ids := make([]object.Object, 0, len(list.Elements))
