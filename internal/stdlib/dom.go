@@ -32,3 +32,5 @@ type DOMBridge interface {
 	RemoveClass(el, name string) error
 	ToggleClass(el, name string) (bool, error)
 	On(el, event, handler string) error
+	SetTitle(title string) error
+	SetEventDispatcher(fn DOMEventHandler)
