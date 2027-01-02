@@ -100,9 +100,13 @@ Division or modulo by zero raises a runtime error.
 `sys.args()`, `sys.env(key)`, `sys.read_line()`, `sys.exit(code)`
 (`sys.env` is disabled under `--no-io`; `sys.exit` accepts `0` to `255` and terminates immediately with that exit code.)
 
+### `json`
+`json.parse(s)`, `json.stringify(v)`
+(Parses JSON text into native Engo values and serializes Engo values to compact JSON with nesting depth capped at 64; available under `--no-io`.)
+
 ## 7. Modules
 
-- `use "math".`, `use "text".`, `use "time".`, and `use "sys".` declare standard library modules.
+- `use "math".`, `use "text".`, `use "time".`, `use "sys".`, and `use "json".` declare standard library modules.
 - `use "helpers.eng".` loads a local file relative to the importing file into the current namespace (enforcing `--no-io` and `--allow-dir`).
 - `use "helpers.eng" as h.` prefixes imported functions as `h.<name>`.
 - Circular imports are rejected; duplicate imports of the same file are loaded once.
