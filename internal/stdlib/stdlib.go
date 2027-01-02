@@ -72,6 +72,9 @@ var All = []*Builtin{
 	{Name: "sys.env", Params: []string{"key"}, Fn: fnSysEnv},
 	{Name: "sys.read_line", Params: nil, Fn: fnSysReadLine},
 	{Name: "sys.exit", Params: []string{"code"}, Fn: fnSysExit},
+
+	{Name: "json.parse", Params: []string{"s"}, Fn: fnJSONParse},
+	{Name: "json.stringify", Params: []string{"value"}, Fn: fnJSONStringify},
 }
 
 var byName = func() map[string]int {
