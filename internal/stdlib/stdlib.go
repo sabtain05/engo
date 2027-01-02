@@ -82,6 +82,8 @@ var All = []*Builtin{
 	{Name: "dom.append", Params: []string{"parent", "child"}, Fn: fnDOMPlaceholder},
 	{Name: "dom.remove", Params: []string{"element"}, Fn: fnDOMPlaceholder},
 	{Name: "dom.clear", Params: []string{"element"}, Fn: fnDOMPlaceholder},
+	{Name: "dom.set_text", Params: []string{"element", "text"}, Fn: fnDOMPlaceholder},
+	{Name: "dom.get_text", Params: []string{"element"}, Fn: fnDOMPlaceholder},
 }
 
 var byName = func() map[string]int {
