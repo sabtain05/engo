@@ -34,3 +34,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 		call dom.set_html with badge and "<b>ok</b>".
 		call dom.append with box and badge.
 		call dom.remove with inp.
+		show call to_text with toggled plus "|" plus got_val plus "|" plus got_txt plus "|" plus attr_id plus "|" plus call to_text with call length with all_p.
+	`
