@@ -280,3 +280,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		return object.Nothing, nil
 	case "dom.render":
 		target, err := expectString("dom.render", args[0])
+		if err != nil {
+			return nil, err
