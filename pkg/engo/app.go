@@ -126,3 +126,4 @@ func (a *App) Call(name string, args ...any) (any, error) {
 		return nil, err
 	}
 	return fromObject(ret), nil
+}
