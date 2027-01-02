@@ -130,3 +130,5 @@ func (d *browserDOM) Remove(el string) error {
 }
 
 func (d *browserDOM) Clear(el string) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
