@@ -384,3 +384,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 			styles, err := expectMap("dom.render", v)
 			if err != nil {
 				return "", err
+			}
+			for _, pair := range styles.Pairs {
