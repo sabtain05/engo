@@ -409,3 +409,6 @@ func (d *MemoryDOM) HTML() string {
 	}
 	return b.String()
 }
+
+func writeNodeHTML(b *strings.Builder, n *memoryNode) {
+	b.WriteByte('<')
