@@ -136,3 +136,5 @@ func (d *browserDOM) Clear(el string) error {
 	if err != nil {
 		return err
 	}
+	node.Set("innerHTML", "")
+	return nil
