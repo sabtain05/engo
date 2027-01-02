@@ -324,3 +324,5 @@ func (d *MemoryDOM) RemoveClass(el, name string) error {
 			n.classes = append(n.classes[:i], n.classes[i+1:]...)
 			return nil
 		}
+	}
+	return nil
