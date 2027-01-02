@@ -332,3 +332,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 		return "", fmt.Errorf("'dom.render' nesting depth exceeds %d", maxDOMDepth)
 	}
 	switch node := spec.(type) {
+	case *object.String:
+		span, err := bridge.Create("span")
