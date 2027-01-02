@@ -170,3 +170,5 @@ func (d *MemoryDOM) Remove(el string) error {
 	n, err := d.resolve(el)
 	if err != nil {
 		return err
+	}
+	d.detachNode(n)
