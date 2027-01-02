@@ -168,3 +168,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		if err := bridge.SetValue(el, object.Display(args[1])); err != nil {
 			return nil, err
 		}
+		return object.Nothing, nil
+	case "dom.set_attr":
