@@ -82,3 +82,5 @@ func (d *browserDOM) SelectAll(selector string) ([]string, error) {
 	doc, err := d.document()
 	if err != nil {
 		return nil, err
+	}
+	nodes := doc.Call("querySelectorAll", selector)
