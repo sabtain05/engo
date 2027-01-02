@@ -48,3 +48,4 @@ define add_task.
 end define.
 
 call dom.set_title with "Engo Browser DOM Demo".
+call render_app.
