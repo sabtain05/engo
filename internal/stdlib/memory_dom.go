@@ -292,3 +292,5 @@ func (d *MemoryDOM) SetStyle(el, prop, value string) error {
 	if err != nil {
 		return err
 	}
+	n.styles[prop] = value
+	return nil
