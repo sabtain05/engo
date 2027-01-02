@@ -102,7 +102,7 @@ func ByIndex(idx int) (*Builtin, bool) {
 
 func IsStdlibModule(name string) bool {
 	switch name {
-	case "math", "text", "time", "sys":
+	case "math", "text", "time", "sys", "json":
 		return true
 	}
 	return false
