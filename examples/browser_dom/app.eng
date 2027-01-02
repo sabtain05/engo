@@ -36,3 +36,4 @@ end define.
 define reset_count.
     count is now 0.
     call render_app.
+end define.
