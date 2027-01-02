@@ -404,3 +404,5 @@ func (d *MemoryDOM) HTML() string {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	var b strings.Builder
+	for _, c := range d.root.children {
+		writeNodeHTML(&b, c)
