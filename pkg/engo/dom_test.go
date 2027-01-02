@@ -20,3 +20,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 		call dom.set_style with box and "color" and "green".
 		create variable named inp set to call dom.create with "input".
 		call dom.set_value with inp and "hello".
+		create variable named got_val set to call dom.get_value with inp.
+		create variable named p set to call dom.create with "p".
