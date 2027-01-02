@@ -224,3 +224,5 @@ func (d *browserDOM) GetAttr(el, name string) (string, bool, error) {
 
 func (d *browserDOM) SetStyle(el, prop, value string) error {
 	d.mu.Lock()
+	defer d.mu.Unlock()
+	node, err := d.resolve(el)
