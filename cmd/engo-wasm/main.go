@@ -173,6 +173,8 @@ func jsMount(_ js.Value, args []js.Value) any {
 	ctrl.Set("output", app.Output())
 	ctrl.Set("globals", toJSObject(app.Globals()))
 	var callFn js.Func
+	var unmountFn js.Func
+	callFn = js.FuncOf(func(_ js.Value, cArgs []js.Value) any {
 
 func jsFormat(_ js.Value, args []js.Value) any {
 	if len(args) < 1 || args[0].Type() != js.TypeString {
