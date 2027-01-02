@@ -12,3 +12,5 @@ import (
 )
 
 type DOMEventHandler func(handlerName string, event map[string]any) error
+
+type DOMBridge interface {
