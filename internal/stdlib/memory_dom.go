@@ -454,3 +454,5 @@ func writeNodeHTML(b *strings.Builder, n *memoryNode) {
 		for _, c := range n.children {
 			writeNodeHTML(b, c)
 		}
+	}
+	b.WriteString("</")
