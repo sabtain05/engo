@@ -164,3 +164,5 @@ func (a *App) HTML() string {
 
 func (a *App) Close() {
 	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.closed {
