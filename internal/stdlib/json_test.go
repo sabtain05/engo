@@ -20,3 +20,5 @@ func TestJSONParseAndStringify(t *testing.T) {
 	parsed, err := parseFn.Fn(&object.String{Value: payload})
 	if err != nil {
 		t.Fatalf("unexpected parse error: %v", err)
+	}
+	m, ok := parsed.(*object.Map)
