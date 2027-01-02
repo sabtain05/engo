@@ -191,6 +191,8 @@ func jsMount(_ js.Value, args []js.Value) any {
 		}
 		return toJSObject(map[string]any{"ok": true, "value": val, "output": app.Output(), "globals": app.Globals()})
 	})
+	unmountFn = js.FuncOf(func(_ js.Value, _ []js.Value) any {
+		app.Close()
 
 func jsFormat(_ js.Value, args []js.Value) any {
 	if len(args) < 1 || args[0].Type() != js.TypeString {
