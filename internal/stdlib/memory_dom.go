@@ -278,3 +278,5 @@ func (d *MemoryDOM) GetAttr(el, name string) (string, bool, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	n, err := d.resolve(el)
+	if err != nil {
+		return "", false, err
