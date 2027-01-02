@@ -181,6 +181,8 @@ func jsMount(_ js.Value, args []js.Value) any {
 		goArgs := make([]any, len(cArgs)-1)
 		for i := 1; i < len(cArgs); i++ {
 			raw := js.Global().Get("JSON").Call("stringify", cArgs[i]).String()
+			var v any
+			_ = json.Unmarshal([]byte(raw), &v)
 
 func jsFormat(_ js.Value, args []js.Value) any {
 	if len(args) < 1 || args[0].Type() != js.TypeString {
