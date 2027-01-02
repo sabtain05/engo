@@ -110,6 +110,9 @@ func buildOptions(req runRequest) (engo.Options, map[string]string) {
 	if len(req.Globals) > 0 {
 		opts.Globals = req.Globals
 	}
+	if req.DOM {
+		opts.DOM = newBrowserDOM()
+	}
 	return opts, vfs
 }
 
