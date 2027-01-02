@@ -117,3 +117,6 @@ func (d *browserDOM) Append(parent, child string) error {
 	p.Call("appendChild", c)
 	return nil
 }
+
+func (d *browserDOM) Remove(el string) error {
+	d.mu.Lock()
