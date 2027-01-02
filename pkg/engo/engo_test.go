@@ -329,3 +329,5 @@ func TestVersion(t *testing.T) {
 func TestJSONStdlibSandboxed(t *testing.T) {
 	src := `
 		use "json".
+		create variable named user set to call json.parse with "{\"name\":\"Ada\",\"score\":99}".
+		show user["name"].
