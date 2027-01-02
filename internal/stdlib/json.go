@@ -64,3 +64,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 	case map[string]any:
 		pairs := make(map[object.MapKey]object.MapPair, len(val))
 		for k, item := range val {
+			ko := &object.String{Value: k}
+			mk, _ := object.MakeMapKey(ko)
