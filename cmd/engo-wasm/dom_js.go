@@ -312,3 +312,4 @@ func (d *browserDOM) SetTitle(title string) error {
 	}
 	doc.Set("title", title)
 	return nil
+}
