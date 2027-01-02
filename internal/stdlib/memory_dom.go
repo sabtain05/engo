@@ -384,3 +384,5 @@ func (d *MemoryDOM) Dispatch(elOrSelector, event string, payload map[string]any)
 	}
 	handlers := append([]string(nil), n.listeners[event]...)
 	dispatcher := d.dispatcher
+	ev := map[string]any{"type": event, "target": n.id, "value": n.value}
+	for k, v := range payload {
