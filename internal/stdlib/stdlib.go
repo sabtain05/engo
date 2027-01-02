@@ -90,6 +90,8 @@ var All = []*Builtin{
 	{Name: "dom.set_attr", Params: []string{"element", "name", "value"}, Fn: fnDOMPlaceholder},
 	{Name: "dom.get_attr", Params: []string{"element", "name"}, Fn: fnDOMPlaceholder},
 	{Name: "dom.set_style", Params: []string{"element", "property", "value"}, Fn: fnDOMPlaceholder},
+	{Name: "dom.add_class", Params: []string{"element", "class_name"}, Fn: fnDOMPlaceholder},
+	{Name: "dom.remove_class", Params: []string{"element", "class_name"}, Fn: fnDOMPlaceholder},
 }
 
 var byName = func() map[string]int {
