@@ -194,3 +194,5 @@ func (d *browserDOM) SetValue(el, value string) error {
 		return err
 	}
 	node.Set("value", value)
+	return nil
+}
