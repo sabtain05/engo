@@ -12,3 +12,5 @@ import (
 )
 
 type App struct {
+	mu      sync.Mutex
+	machine *vm.VM
