@@ -112,3 +112,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 	case "dom.clear":
 		el, err := expectString("dom.clear", args[0])
 		if err != nil {
+			return nil, err
+		}
