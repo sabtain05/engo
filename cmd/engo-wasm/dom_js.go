@@ -228,3 +228,5 @@ func (d *browserDOM) SetStyle(el, prop, value string) error {
 	node, err := d.resolve(el)
 	if err != nil {
 		return err
+	}
+	node.Get("style").Call("setProperty", prop, value)
