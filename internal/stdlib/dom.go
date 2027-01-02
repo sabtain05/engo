@@ -420,3 +420,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 		if v, ok := mapLookup(node, "children"); ok {
 			children, err := expectList("dom.render", v)
 			if err != nil {
+				return "", err
+			}
