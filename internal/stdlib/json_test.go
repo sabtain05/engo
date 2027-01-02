@@ -36,3 +36,5 @@ func TestJSONParseAndStringify(t *testing.T) {
 	if out.(*object.String).Value != want {
 		t.Fatalf("got %s, want %s", out.(*object.String).Value, want)
 	}
+}
+
