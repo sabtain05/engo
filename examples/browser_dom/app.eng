@@ -42,3 +42,5 @@ define add_task.
     create variable named raw set to call dom.get_value with "#task-input".
     create variable named item set to call text.trim with raw.
     check if item is not equal to "".
+        call push with tasks and item.
+        call render_app.
