@@ -108,3 +108,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 	if err != nil {
 		t.Fatalf("App.Call failed: %v", err)
 	}
+	if ret != int64(5) || !strings.Contains(app.HTML(), "Count: 5") {
+		t.Fatalf("got ret=%v html=%s", ret, app.HTML())
