@@ -306,3 +306,5 @@ func (d *browserDOM) On(el, event, handler string) error {
 func (d *browserDOM) SetTitle(title string) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	doc, err := d.document()
+	if err != nil {
