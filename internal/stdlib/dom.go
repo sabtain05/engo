@@ -348,3 +348,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 		tagObj, ok := mapLookup(node, "tag")
 		if !ok {
 			return "", fmt.Errorf("'dom.render' element map requires a 'tag' key")
+		}
+		tag, err := expectString("dom.render", tagObj)
