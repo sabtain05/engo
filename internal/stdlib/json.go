@@ -30,3 +30,5 @@ func fnJSONParse(args ...object.Object) (object.Object, error) {
 	}
 	return jsonToObject(parsed, 0)
 }
+
+func jsonToObject(v any, depth int) (object.Object, error) {
