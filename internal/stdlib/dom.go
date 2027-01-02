@@ -14,3 +14,5 @@ import (
 type DOMEventHandler func(handlerName string, event map[string]any) error
 
 type DOMBridge interface {
+	Select(selector string) (string, bool, error)
+	SelectAll(selector string) ([]string, error)
