@@ -12,3 +12,5 @@ cd engo
 go test -race ./...
 go build -o engo ./cmd/engo
 ```
+
+## Repository Layout
