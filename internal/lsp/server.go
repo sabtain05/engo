@@ -155,6 +155,8 @@ var builtinDocs = map[string]string{
 	"json.stringify":   "`call json.stringify with v.` — Serializes an Engo value into compact JSON text.",
 	"dom.select":       "`call dom.select with selector.` — Selects first matching DOM element handle or nothing.",
 	"dom.select_all":   "`call dom.select_all with selector.` — Returns list of matching DOM element handles.",
+	"dom.create":       "`call dom.create with tag.` — Creates a new DOM element and returns its handle.",
+	"dom.append":       "`call dom.append with parent and child.` — Appends child element to parent element or selector.",
 }
 
 var keywordDocs = map[string]string{
