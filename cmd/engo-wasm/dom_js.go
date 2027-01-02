@@ -28,3 +28,5 @@ type browserDOM struct {
 
 func newBrowserDOM() *browserDOM {
 	return &browserDOM{
+		handles: make(map[string]js.Value),
+	}
