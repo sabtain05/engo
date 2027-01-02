@@ -701,6 +701,8 @@ document.querySelectorAll("pre").forEach(function (pre) {
       toggle.setAttribute("aria-expanded", String(open));
     });
     links.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function () { links.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); });
+    });
 </script>
 </body>
 </html>
