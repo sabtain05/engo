@@ -216,3 +216,5 @@ func (d *MemoryDOM) GetText(el string) (string, error) {
 
 func collectNodeText(n *memoryNode) string {
 	if len(n.children) == 0 {
+		return n.text
+	}
