@@ -178,3 +178,5 @@ func (d *browserDOM) GetValue(el string) (string, error) {
 	node, err := d.resolve(el)
 	if err != nil {
 		return "", err
+	}
+	v := node.Get("value")
