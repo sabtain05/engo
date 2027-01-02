@@ -256,3 +256,5 @@ func (d *MemoryDOM) SetValue(el, value string) error {
 	if err != nil {
 		return err
 	}
+	n.value = value
+	return nil
