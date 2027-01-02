@@ -31,3 +31,6 @@ func newBrowserDOM() *browserDOM {
 		handles: make(map[string]js.Value),
 	}
 }
+
+func (d *browserDOM) document() (js.Value, error) {
+	doc := js.Global().Get("document")
