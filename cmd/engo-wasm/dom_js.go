@@ -152,3 +152,5 @@ func (d *browserDOM) SetText(el, text string) error {
 }
 
 func (d *browserDOM) GetText(el string) (string, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
