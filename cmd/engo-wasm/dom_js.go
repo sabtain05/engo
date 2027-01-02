@@ -166,3 +166,5 @@ func (d *browserDOM) SetHTML(el, markup string) error {
 	defer d.mu.Unlock()
 	node, err := d.resolve(el)
 	if err != nil {
+		return err
+	}
