@@ -120,3 +120,5 @@ func (d *browserDOM) Append(parent, child string) error {
 
 func (d *browserDOM) Remove(el string) error {
 	d.mu.Lock()
+	defer d.mu.Unlock()
+	node, err := d.resolve(el)
