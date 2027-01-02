@@ -296,3 +296,5 @@ func (d *browserDOM) On(el, event, handler string) error {
 				js.Global().Get("console").Call("error", "Engo DOM handler error:", derr.Error())
 			}
 		}
+		return nil
+	})
