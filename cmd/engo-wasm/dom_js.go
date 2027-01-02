@@ -230,3 +230,5 @@ func (d *browserDOM) SetStyle(el, prop, value string) error {
 		return err
 	}
 	node.Get("style").Call("setProperty", prop, value)
+	return nil
+}
