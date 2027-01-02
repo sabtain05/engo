@@ -270,3 +270,5 @@ func (d *MemoryDOM) SetAttr(el, name, value string) error {
 	n.attrs[name] = value
 	if name == "value" {
 		n.value = value
+	}
+	return nil
