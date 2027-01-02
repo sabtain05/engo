@@ -208,3 +208,5 @@ func (d *MemoryDOM) GetText(el string) (string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	n, err := d.resolve(el)
+	if err != nil {
+		return "", err
