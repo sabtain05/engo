@@ -288,3 +288,5 @@ func (d *browserDOM) On(el, event, handler string) error {
 				}
 			}
 		}
+		d.mu.Lock()
+		dispatcher := d.dispatcher
