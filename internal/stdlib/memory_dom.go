@@ -200,3 +200,5 @@ func (d *MemoryDOM) SetText(el, text string) error {
 	}
 	n.text = text
 	n.rawHTML = ""
+	n.children = nil
+	return nil
