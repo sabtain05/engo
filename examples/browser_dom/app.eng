@@ -37,3 +37,6 @@ define reset_count.
     count is now 0.
     call render_app.
 end define.
+
+define add_task.
+    create variable named raw set to call dom.get_value with "#task-input".
