@@ -12,3 +12,5 @@ define render_app.
     call dom.render with "#app" and {
         "tag": "div",
         "class": "card",
+        "children": [
+            {"tag": "h1", "text": "Engo Browser DOM App"},
