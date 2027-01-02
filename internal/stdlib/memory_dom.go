@@ -38,3 +38,5 @@ func NewMemoryDOM() *MemoryDOM {
 	}
 	d.root = d.allocNode("body")
 	app := d.allocNode("div")
+	app.attrs["id"] = "app"
+	d.appendNode(d.root, app)
