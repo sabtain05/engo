@@ -327,3 +327,5 @@ func TestVersion(t *testing.T) {
 }
 
 func TestJSONStdlibSandboxed(t *testing.T) {
+	src := `
+		use "json".
