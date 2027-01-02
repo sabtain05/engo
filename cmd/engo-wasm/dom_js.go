@@ -210,3 +210,5 @@ func (d *browserDOM) SetAttr(el, name, value string) error {
 
 func (d *browserDOM) GetAttr(el, name string) (string, bool, error) {
 	d.mu.Lock()
+	defer d.mu.Unlock()
+	node, err := d.resolve(el)
