@@ -185,3 +185,6 @@ func (d *browserDOM) GetValue(el string) (string, error) {
 	}
 	return v.String(), nil
 }
+
+func (d *browserDOM) SetValue(el, value string) error {
+	d.mu.Lock()
