@@ -184,3 +184,4 @@ func (d *browserDOM) GetValue(el string) (string, error) {
 		return "", nil
 	}
 	return v.String(), nil
+}
