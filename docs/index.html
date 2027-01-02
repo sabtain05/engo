@@ -693,6 +693,8 @@ document.querySelectorAll("pre").forEach(function (pre) {
   var y = new Date().getFullYear();
   var el = document.getElementById("engo-year");
   if (el) el.textContent = y > 2026 ? "2026\u2013" + y : String(y);
+  var toggle = document.querySelector(".nav-toggle");
+  var links = document.getElementById("nav-links");
 </script>
 </body>
 </html>
