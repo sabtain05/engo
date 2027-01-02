@@ -112,3 +112,5 @@ func matchesSelector(n *memoryNode, sel string) bool {
 			if c == want {
 				return true
 			}
+		}
+		return false
