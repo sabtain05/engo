@@ -54,3 +54,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		sel, err := expectString("dom.select", args[0])
 		if err != nil {
 			return nil, err
+		}
+		id, ok, err := bridge.Select(sel)
