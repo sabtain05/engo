@@ -304,3 +304,5 @@ func (d *MemoryDOM) AddClass(el, name string) error {
 		return err
 	}
 	for _, c := range n.classes {
+		if c == name {
+			return nil
