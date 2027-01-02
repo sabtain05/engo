@@ -414,3 +414,5 @@ func writeNodeHTML(b *strings.Builder, n *memoryNode) {
 	b.WriteByte('<')
 	b.WriteString(n.tag)
 	if len(n.classes) > 0 {
+		b.WriteString(` class="`)
+		b.WriteString(html.EscapeString(strings.Join(n.classes, " ")))
