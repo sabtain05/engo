@@ -180,6 +180,9 @@ func (o Options) WithEnv(env map[string]string) Options {
 	return o
 }
 
+func (o Options) WithDOM(dom DOMBridge) Options {
+	o.DOM = dom
+
 func (o Options) toPolicy() stdlib.IOPolicy {
 	return stdlib.IOPolicy{
 		DisableIO:   o.DisableIO,
