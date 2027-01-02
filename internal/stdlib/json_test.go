@@ -38,3 +38,5 @@ func TestJSONParseAndStringify(t *testing.T) {
 	}
 }
 
+func TestJSONErrorsAndDepth(t *testing.T) {
+	parseFn, _, _ := Lookup("json.parse")
