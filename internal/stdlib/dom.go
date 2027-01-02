@@ -224,3 +224,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		if err := bridge.AddClass(el, cls); err != nil {
 			return nil, err
 		}
+		return object.Nothing, nil
+	case "dom.remove_class":
