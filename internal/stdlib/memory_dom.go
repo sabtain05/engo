@@ -408,3 +408,4 @@ func (d *MemoryDOM) HTML() string {
 		writeNodeHTML(&b, c)
 	}
 	return b.String()
+}
