@@ -338,3 +338,5 @@ func (d *MemoryDOM) ToggleClass(el, name string) (bool, error) {
 	for i, c := range n.classes {
 		if c == name {
 			n.classes = append(n.classes[:i], n.classes[i+1:]...)
+			return false, nil
+		}
