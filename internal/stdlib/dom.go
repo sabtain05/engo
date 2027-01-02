@@ -322,3 +322,5 @@ func renderDOMTree(bridge DOMBridge, target string, spec object.Object) (object.
 		return nil, err
 	}
 	if id == "" {
+		return object.Nothing, nil
+	}
