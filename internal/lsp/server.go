@@ -153,6 +153,8 @@ var builtinDocs = map[string]string{
 	"sys.exit":         "`call sys.exit with code.` — Exits process immediately with code 0–255.",
 	"json.parse":       "`call json.parse with s.` — Parses JSON text into Engo maps, lists, numbers, booleans, text, or nothing.",
 	"json.stringify":   "`call json.stringify with v.` — Serializes an Engo value into compact JSON text.",
+	"dom.select":       "`call dom.select with selector.` — Selects first matching DOM element handle or nothing.",
+	"dom.select_all":   "`call dom.select_all with selector.` — Returns list of matching DOM element handles.",
 }
 
 var keywordDocs = map[string]string{
