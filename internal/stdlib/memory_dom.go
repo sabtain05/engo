@@ -116,3 +116,4 @@ func matchesSelector(n *memoryNode, sel string) bool {
 		return false
 	}
 	return n.tag == strings.ToLower(sel)
+}
