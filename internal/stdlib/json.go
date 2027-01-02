@@ -100,3 +100,5 @@ func objectToJSON(o object.Object, depth int) (any, error) {
 	case nil, *object.Null:
 		return nil, nil
 	case *object.Boolean:
+		return v.Value, nil
+	case *object.Integer:
