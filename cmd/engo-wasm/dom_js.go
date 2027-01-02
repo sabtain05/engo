@@ -160,3 +160,5 @@ func (d *browserDOM) GetText(el string) (string, error) {
 	}
 	return node.Get("textContent").String(), nil
 }
+
+func (d *browserDOM) SetHTML(el, markup string) error {
