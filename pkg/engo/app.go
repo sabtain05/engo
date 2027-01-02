@@ -70,3 +70,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 				return toObject(ret)
 			}
 		}
+		machine.HostFuncs = hostFuncs
+	}
