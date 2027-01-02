@@ -88,3 +88,5 @@ func fnJSONStringify(args ...object.Object) (object.Object, error) {
 	enc.SetEscapeHTML(false)
 	if err := enc.Encode(val); err != nil {
 		return nil, fmt.Errorf("'json.stringify' failed: %v", err)
+	}
+	return &object.String{Value: strings.TrimSuffix(buf.String(), "\n")}, nil
