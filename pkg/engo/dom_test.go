@@ -82,3 +82,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 			call render_ui.
 			give back count.
 		end define.
+		call render_ui.
+	`
