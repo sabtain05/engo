@@ -260,3 +260,5 @@ func (d *browserDOM) ToggleClass(el, name string) (bool, error) {
 	defer d.mu.Unlock()
 	node, err := d.resolve(el)
 	if err != nil {
+		return false, err
+	}
