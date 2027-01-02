@@ -32,3 +32,5 @@ define increment.
     count is now count plus 1.
     call render_app.
 end define.
+
+define reset_count.
