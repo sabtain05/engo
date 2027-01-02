@@ -27,6 +27,8 @@ type HostFunc func(args ...any) (any, error)
 type DOMBridge = stdlib.DOMBridge
 type MemoryDOM = stdlib.MemoryDOM
 
+func NewMemoryDOM() *MemoryDOM { return stdlib.NewMemoryDOM() }
+
 type Options struct {
 	MaxSteps          int64
 	Timeout           time.Duration
