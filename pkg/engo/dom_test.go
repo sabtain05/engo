@@ -57,3 +57,6 @@ func TestDOMImperativeAPIs(t *testing.T) {
 		t.Fatalf("unexpected content in SSR markup: %s", markup)
 	}
 }
+
+func TestDOMReactiveRenderAndEvents(t *testing.T) {
+	src := `
