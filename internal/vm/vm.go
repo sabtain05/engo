@@ -159,6 +159,8 @@ func (vm *VM) Globals() map[string]object.Object {
 func (vm *VM) StackDepth() int { return vm.sp }
 
 func (vm *VM) FunctionArity(name string) (int, bool) {
+	for _, fn := range vm.functions {
+		if fn.Name == name {
 
 func (vm *VM) ensureGlobal(slot int) {
 	if slot < len(vm.globals) {
