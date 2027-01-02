@@ -210,3 +210,5 @@ func (d *MemoryDOM) GetText(el string) (string, error) {
 	n, err := d.resolve(el)
 	if err != nil {
 		return "", err
+	}
+	return collectNodeText(n), nil
