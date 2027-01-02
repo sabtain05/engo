@@ -414,3 +414,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 			for _, pair := range events.Pairs {
 				if err := bridge.On(id, object.Display(pair.Key), object.Display(pair.Value)); err != nil {
 					return "", err
+				}
+			}
