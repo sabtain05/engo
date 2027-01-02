@@ -18,3 +18,5 @@ go build -o engo ./cmd/engo
 - `cmd/engo/` — CLI entrypoint (`run`, `repl`, `fmt`, `check`, `test`, `build`, `lsp`)
 - `cmd/engo-wasm/` — WebAssembly build target for browsers and Node.js
 - `pkg/engo/` — Public embeddable Go rules engine API
+- `internal/` — Lexer, parser, compiler, optimizer, bytecode VM, stdlib, and LSP server
+- `editors/vscode/` — Official zero-dependency VS Code extension
