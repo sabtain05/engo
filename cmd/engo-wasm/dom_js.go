@@ -243,3 +243,6 @@ func (d *browserDOM) AddClass(el, name string) error {
 	node.Get("classList").Call("add", name)
 	return nil
 }
+
+func (d *browserDOM) RemoveClass(el, name string) error {
+	d.mu.Lock()
