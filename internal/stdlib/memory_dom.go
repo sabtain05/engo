@@ -74,3 +74,5 @@ func (d *MemoryDOM) detachNode(n *memoryNode) {
 			break
 		}
 	}
+	n.parent = nil
+}
