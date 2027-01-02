@@ -138,3 +138,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		}
 		return &object.String{Value: txt}, nil
 	case "dom.set_html":
+		el, err := expectString("dom.set_html", args[0])
+		if err != nil {
