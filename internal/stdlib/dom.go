@@ -324,3 +324,5 @@ func renderDOMTree(bridge DOMBridge, target string, spec object.Object) (object.
 	if id == "" {
 		return object.Nothing, nil
 	}
+	return &object.String{Value: id}, nil
+}
