@@ -262,3 +262,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 			return nil, err
 		}
 		handler, err := expectString("dom.on", args[2])
+		if err != nil {
+			return nil, err
