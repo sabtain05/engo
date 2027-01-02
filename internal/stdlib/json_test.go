@@ -56,3 +56,5 @@ func TestJSONErrorsAndDepth(t *testing.T) {
 	if _, err := stringifyFn.Fn(cyclic); err == nil {
 		t.Fatal("expected error for cyclic list stringify")
 	}
+	if !IsStdlibModule("json") {
+		t.Fatal("expected json to be recognized as stdlib module")
