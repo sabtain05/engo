@@ -38,3 +38,4 @@ func (d *browserDOM) document() (js.Value, error) {
 		return js.Undefined(), fmt.Errorf("browser document is unavailable in this environment")
 	}
 	return doc, nil
+}
