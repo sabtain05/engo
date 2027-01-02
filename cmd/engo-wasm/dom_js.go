@@ -94,3 +94,5 @@ func (d *browserDOM) SelectAll(selector string) ([]string, error) {
 
 func (d *browserDOM) Create(tag string) (string, error) {
 	d.mu.Lock()
+	defer d.mu.Unlock()
+	doc, err := d.document()
