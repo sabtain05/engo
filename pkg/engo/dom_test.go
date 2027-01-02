@@ -10,3 +10,5 @@ import (
 func TestDOMImperativeAPIs(t *testing.T) {
 	src := `
 		use "dom".
+		call dom.set_title with "Engo UI".
+		create variable named box set to call dom.create with "section".
