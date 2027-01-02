@@ -426,3 +426,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 				if _, err := mountDOMNode(bridge, id, child, depth+1); err != nil {
 					return "", err
 				}
+			}
+		}
