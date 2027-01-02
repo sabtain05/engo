@@ -378,3 +378,5 @@ func (d *MemoryDOM) SetEventDispatcher(fn DOMEventHandler) {
 func (d *MemoryDOM) Dispatch(elOrSelector, event string, payload map[string]any) error {
 	d.mu.Lock()
 	n, err := d.resolve(elOrSelector)
+	if err != nil {
+		d.mu.Unlock()
