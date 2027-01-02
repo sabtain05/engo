@@ -187,6 +187,7 @@ func (o Options) WithDOM(dom DOMBridge) Options {
 
 func (o Options) WithMemoryDOM() Options {
 	return o.WithDOM(NewMemoryDOM())
+}
 
 func (o Options) toPolicy() stdlib.IOPolicy {
 	return stdlib.IOPolicy{
