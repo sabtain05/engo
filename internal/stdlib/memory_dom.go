@@ -117,3 +117,6 @@ func matchesSelector(n *memoryNode, sel string) bool {
 	}
 	return n.tag == strings.ToLower(sel)
 }
+
+func (d *MemoryDOM) Select(selector string) (string, bool, error) {
+	d.mu.Lock()
