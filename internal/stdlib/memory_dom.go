@@ -122,3 +122,5 @@ func (d *MemoryDOM) Select(selector string) (string, bool, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	matches := d.matchAll(d.root, strings.TrimSpace(selector))
+	if len(matches) == 0 {
+		return "", false, nil
