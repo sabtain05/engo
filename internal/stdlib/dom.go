@@ -122,3 +122,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		el, err := expectString("dom.set_text", args[0])
 		if err != nil {
 			return nil, err
+		}
+		if err := bridge.SetText(el, object.Display(args[1])); err != nil {
