@@ -280,3 +280,5 @@ func (d *browserDOM) On(el, event, handler string) error {
 				ev.Call("preventDefault")
 			}
 			if k := ev.Get("key"); k.Type() == js.TypeString {
+				payload["key"] = k.String()
+			}
