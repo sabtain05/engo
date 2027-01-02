@@ -84,3 +84,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 	}
 	return app, nil
 }
+
+func (a *App) dispatchEvent(handlerName string, event map[string]any) error {
