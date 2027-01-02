@@ -3,3 +3,6 @@ use "text".
 
 create variable named count set to 0.
 create variable named tasks set to ["Try Engo WASM", "Build DOM UI"].
+
+define render_app.
+    create variable named list_items set to [].
