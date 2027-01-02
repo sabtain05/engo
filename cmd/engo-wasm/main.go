@@ -157,6 +157,9 @@ func jsCheck(_ js.Value, args []js.Value) any {
 	return toJSObject(map[string]any{"ok": true})
 }
 
+func jsMount(_ js.Value, args []js.Value) any {
+	source, req, err := parseRequest(args)
+
 func jsFormat(_ js.Value, args []js.Value) any {
 	if len(args) < 1 || args[0].Type() != js.TypeString {
 		return toJSObject(map[string]any{"ok": false, "error": "expected Engo source string"})
