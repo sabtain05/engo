@@ -189,6 +189,8 @@ func (vm *VM) CallFunction(name string, args ...object.Object) (object.Object, e
 	vm.framesIndex = 1
 	if err := vm.runFrom(len(args)); err != nil {
 		return nil, err
+	}
+	if vm.sp > 0 {
 
 func (vm *VM) ensureGlobal(slot int) {
 	if slot < len(vm.globals) {
