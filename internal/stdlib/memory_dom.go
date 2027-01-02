@@ -16,3 +16,5 @@ type memoryNode struct {
 	rawHTML   string
 	value     string
 	attrs     map[string]string
+	styles    map[string]string
+	classes   []string
