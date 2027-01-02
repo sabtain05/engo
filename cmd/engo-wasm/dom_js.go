@@ -48,3 +48,5 @@ func (d *browserDOM) register(el js.Value) string {
 }
 
 func (d *browserDOM) resolve(ref string) (js.Value, error) {
+	if el, ok := d.handles[ref]; ok {
+		return el, nil
