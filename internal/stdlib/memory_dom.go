@@ -318,3 +318,5 @@ func (d *MemoryDOM) RemoveClass(el, name string) error {
 	n, err := d.resolve(el)
 	if err != nil {
 		return err
+	}
+	for i, c := range n.classes {
