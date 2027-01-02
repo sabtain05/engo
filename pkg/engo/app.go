@@ -150,3 +150,5 @@ func (a *App) Globals() map[string]any {
 	for k, v := range raw {
 		out[k] = fromObject(v)
 	}
+	return out
+}
