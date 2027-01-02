@@ -130,3 +130,5 @@ func objectToJSON(o object.Object, depth int) (any, error) {
 			out[object.Display(pair.Key)] = conv
 		}
 		return out, nil
+	default:
+		return nil, fmt.Errorf("'json.stringify' cannot encode %s", object.TypeName(o))
