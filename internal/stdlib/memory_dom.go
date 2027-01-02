@@ -450,3 +450,5 @@ func writeNodeHTML(b *strings.Builder, n *memoryNode) {
 	if n.rawHTML != "" {
 		b.WriteString(n.rawHTML)
 	} else {
+		b.WriteString(html.EscapeString(n.text))
+		for _, c := range n.children {
