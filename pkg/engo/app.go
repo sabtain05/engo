@@ -127,3 +127,6 @@ func (a *App) Call(name string, args ...any) (any, error) {
 	}
 	return fromObject(ret), nil
 }
+
+func (a *App) Dispatch(elOrSelector, event string, payload map[string]any) error {
+	mem, ok := a.dom.(*MemoryDOM)
