@@ -302,3 +302,5 @@ func (d *browserDOM) On(el, event, handler string) error {
 	d.listeners = append(d.listeners, boundListener{el: node, event: event, fn: cb})
 	return nil
 }
+
+func (d *browserDOM) SetTitle(title string) error {
