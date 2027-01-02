@@ -392,3 +392,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 			}
 		}
 		if v, ok := mapLookup(node, "text"); ok {
+			if err := bridge.SetText(id, object.Display(v)); err != nil {
+				return "", err
