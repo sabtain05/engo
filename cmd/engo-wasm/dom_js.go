@@ -39,3 +39,6 @@ func (d *browserDOM) document() (js.Value, error) {
 	}
 	return doc, nil
 }
+
+func (d *browserDOM) register(el js.Value) string {
+	d.nextID++
