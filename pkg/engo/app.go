@@ -98,3 +98,5 @@ func (a *App) dispatchEvent(handlerName string, event map[string]any) error {
 	if arity == 0 {
 		_, err := a.machine.CallFunction(handlerName)
 		return err
+	}
+	evObj, err := toObject(event)
