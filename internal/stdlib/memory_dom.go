@@ -416,3 +416,5 @@ func writeNodeHTML(b *strings.Builder, n *memoryNode) {
 	if len(n.classes) > 0 {
 		b.WriteString(` class="`)
 		b.WriteString(html.EscapeString(strings.Join(n.classes, " ")))
+		b.WriteByte('"')
+	}
