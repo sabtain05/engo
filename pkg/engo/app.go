@@ -10,3 +10,5 @@ import (
 	"github.com/sabtain05/engo/internal/object"
 	"github.com/sabtain05/engo/internal/vm"
 )
+
+type App struct {
