@@ -34,3 +34,5 @@ type MemoryDOM struct {
 
 func NewMemoryDOM() *MemoryDOM {
 	d := &MemoryDOM{
+		byID: make(map[string]*memoryNode),
+	}
