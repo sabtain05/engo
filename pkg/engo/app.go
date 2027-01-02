@@ -161,3 +161,6 @@ func (a *App) HTML() string {
 	}
 	return ""
 }
+
+func (a *App) Close() {
+	a.mu.Lock()
