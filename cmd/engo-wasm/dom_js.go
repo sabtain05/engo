@@ -6,3 +6,5 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"sync"
+	"syscall/js"
