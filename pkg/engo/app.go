@@ -64,3 +64,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 					goArgs[i] = fromObject(a)
 				}
 				ret, err := fn(goArgs...)
+				if err != nil {
+					return nil, err
