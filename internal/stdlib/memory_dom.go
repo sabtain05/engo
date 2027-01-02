@@ -372,3 +372,5 @@ func (d *MemoryDOM) Title() string {
 func (d *MemoryDOM) SetEventDispatcher(fn DOMEventHandler) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	d.dispatcher = fn
+}
