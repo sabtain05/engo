@@ -126,3 +126,5 @@ func objectToJSON(o object.Object, depth int) (any, error) {
 			conv, err := objectToJSON(pair.Value, depth+1)
 			if err != nil {
 				return nil, err
+			}
+			out[object.Display(pair.Key)] = conv
