@@ -330,3 +330,5 @@ func (d *MemoryDOM) RemoveClass(el, name string) error {
 
 func (d *MemoryDOM) ToggleClass(el, name string) (bool, error) {
 	d.mu.Lock()
+	defer d.mu.Unlock()
+	n, err := d.resolve(el)
