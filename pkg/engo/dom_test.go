@@ -72,3 +72,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 		end define.
 		define increment.
 			count is now count plus 1.
+			call render_ui.
+		end define.
