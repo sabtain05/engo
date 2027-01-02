@@ -50,3 +50,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 			return nil, fmt.Errorf("engo: global %q: %w", name, err)
 		}
 		machine.SetGlobal(name, obj)
+	}
+	if len(opts.Funcs) > 0 {
