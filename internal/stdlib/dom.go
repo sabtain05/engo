@@ -108,3 +108,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		if err := bridge.Remove(el); err != nil {
 			return nil, err
 		}
+		return object.Nothing, nil
+	case "dom.clear":
