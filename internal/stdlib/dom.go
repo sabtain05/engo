@@ -72,3 +72,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		if err != nil {
 			return nil, err
 		}
+		elems := make([]object.Object, len(ids))
+		for i, id := range ids {
