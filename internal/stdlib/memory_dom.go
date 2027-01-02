@@ -136,3 +136,5 @@ func (d *MemoryDOM) SelectAll(selector string) ([]string, error) {
 	for i, m := range matches {
 		ids[i] = m.id
 	}
+	return ids, nil
+}
