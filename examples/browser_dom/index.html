@@ -20,3 +20,5 @@ input { flex: 1; background: #0b1015; color: #e6edf3; border: 1px solid #26323f;
   const go = new Go();
   const wasm = await WebAssembly.instantiateStreaming(fetch("engo.wasm"), go.importObject);
   go.run(wasm.instance);
+  const src = await (await fetch("app.eng")).text();
+  window.engoApp = EngoWasm.mount(src);
