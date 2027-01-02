@@ -74,3 +74,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 	}
 	app := &App{
 		machine: machine,
+		buf:     &buf,
+		dom:     opts.DOM,
