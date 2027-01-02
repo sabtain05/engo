@@ -295,3 +295,6 @@ func (d *MemoryDOM) SetStyle(el, prop, value string) error {
 	n.styles[prop] = value
 	return nil
 }
+
+func (d *MemoryDOM) AddClass(el, name string) error {
+	d.mu.Lock()
