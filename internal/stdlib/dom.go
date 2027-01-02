@@ -316,3 +316,5 @@ func renderDOMTree(bridge DOMBridge, target string, spec object.Object) (object.
 			}
 		}
 		return &object.List{Elements: ids}, nil
+	}
+	id, err := mountDOMNode(bridge, target, spec, 0)
