@@ -70,3 +70,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 				{"tag": "input", "id": "name", "on": {"input": "on_name"}}
 			]}.
 		end define.
+		define increment.
+			count is now count plus 1.
