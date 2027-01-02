@@ -312,3 +312,5 @@ func renderDOMTree(bridge DOMBridge, target string, spec object.Object) (object.
 				return nil, err
 			}
 			if id != "" {
+				ids = append(ids, &object.String{Value: id})
+			}
