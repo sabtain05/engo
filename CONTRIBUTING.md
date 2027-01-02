@@ -22,3 +22,5 @@ go build -o engo ./cmd/engo
 - `editors/vscode/` — Official zero-dependency VS Code extension
 - `docs/` — Language specification (`LANGUAGE.md`) and static documentation site
 - `examples/` — Standalone `.eng` programs and Go embedding examples
+
+## Before Opening a Pull Request
