@@ -464,3 +464,4 @@ func (d *MemoryDOM) Close() {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	d.dispatcher = nil
+}
