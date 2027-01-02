@@ -328,3 +328,5 @@ func renderDOMTree(bridge DOMBridge, target string, spec object.Object) (object.
 }
 
 func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int) (string, error) {
+	if depth > maxDOMDepth {
+		return "", fmt.Errorf("'dom.render' nesting depth exceeds %d", maxDOMDepth)
