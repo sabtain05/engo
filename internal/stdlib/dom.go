@@ -344,3 +344,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 			return "", err
 		}
 		return span, nil
+	case *object.Map:
+		tagObj, ok := mapLookup(node, "tag")
