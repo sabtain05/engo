@@ -322,3 +322,5 @@ func (d *MemoryDOM) RemoveClass(el, name string) error {
 	for i, c := range n.classes {
 		if c == name {
 			n.classes = append(n.classes[:i], n.classes[i+1:]...)
+			return nil
+		}
