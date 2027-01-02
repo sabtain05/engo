@@ -160,3 +160,4 @@ func (a *App) HTML() string {
 		return mem.HTML()
 	}
 	return ""
+}
