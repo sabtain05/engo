@@ -202,3 +202,5 @@ func (d *browserDOM) SetAttr(el, name, value string) error {
 	defer d.mu.Unlock()
 	node, err := d.resolve(el)
 	if err != nil {
+		return err
+	}
