@@ -72,3 +72,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 		}
 		machine.HostFuncs = hostFuncs
 	}
+	app := &App{
+		machine: machine,
