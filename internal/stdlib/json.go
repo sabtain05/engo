@@ -92,3 +92,5 @@ func fnJSONStringify(args ...object.Object) (object.Object, error) {
 	return &object.String{Value: strings.TrimSuffix(buf.String(), "\n")}, nil
 }
 
+func objectToJSON(o object.Object, depth int) (any, error) {
+	if depth > maxJSONDepth {
