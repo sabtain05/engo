@@ -50,3 +50,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		return nil, fmt.Errorf("'%s' requires a browser WASM host or DOM bridge", name)
 	}
 	switch name {
+	case "dom.select":
+		sel, err := expectString("dom.select", args[0])
