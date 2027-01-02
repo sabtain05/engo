@@ -191,6 +191,10 @@ func (vm *VM) CallFunction(name string, args ...object.Object) (object.Object, e
 		return nil, err
 	}
 	if vm.sp > 0 {
+		return vm.pop(), nil
+	}
+	return object.Nothing, nil
+}
 
 func (vm *VM) ensureGlobal(slot int) {
 	if slot < len(vm.globals) {
