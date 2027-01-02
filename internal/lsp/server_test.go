@@ -290,6 +290,7 @@ func TestCompletionUsesModuleMemberContext(t *testing.T) {
 		{module: "time", member: "time.now"},
 		{module: "sys", member: "sys.args"},
 		{module: "json", member: "json.parse"},
+		{module: "dom", member: "dom.render"},
 	}
 	for _, test := range tests {
 		t.Run(test.module, func(t *testing.T) {
