@@ -62,3 +62,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 	src := `
 		use "dom".
 		create variable named count set to 0.
+		create variable named last_event set to "".
+		define render_ui.
