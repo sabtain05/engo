@@ -171,3 +171,6 @@ func (d *browserDOM) SetHTML(el, markup string) error {
 	node.Set("innerHTML", markup)
 	return nil
 }
+
+func (d *browserDOM) GetValue(el string) (string, error) {
+	d.mu.Lock()
