@@ -120,3 +120,5 @@ func (a *App) Call(name string, args ...any) (any, error) {
 			return nil, err
 		}
 		objArgs[i] = o
+	}
+	ret, err := a.machine.CallFunction(name, objArgs...)
