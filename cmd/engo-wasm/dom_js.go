@@ -98,3 +98,5 @@ func (d *browserDOM) Create(tag string) (string, error) {
 	doc, err := d.document()
 	if err != nil {
 		return "", err
+	}
+	el := doc.Call("createElement", strings.TrimSpace(tag))
