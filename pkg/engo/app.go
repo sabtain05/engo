@@ -148,3 +148,5 @@ func (a *App) Globals() map[string]any {
 	raw := a.machine.Globals()
 	out := make(map[string]any, len(raw))
 	for k, v := range raw {
+		out[k] = fromObject(v)
+	}
