@@ -699,6 +699,8 @@ document.querySelectorAll("pre").forEach(function (pre) {
     toggle.addEventListener("click", function () {
       var open = links.classList.toggle("open");
       toggle.setAttribute("aria-expanded", String(open));
+    });
+    links.querySelectorAll("a").forEach(function (a) {
 </script>
 </body>
 </html>
