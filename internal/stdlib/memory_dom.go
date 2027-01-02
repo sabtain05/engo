@@ -302,3 +302,5 @@ func (d *MemoryDOM) AddClass(el, name string) error {
 	n, err := d.resolve(el)
 	if err != nil {
 		return err
+	}
+	for _, c := range n.classes {
