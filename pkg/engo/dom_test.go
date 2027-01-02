@@ -22,3 +22,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 		call dom.set_value with inp and "hello".
 		create variable named got_val set to call dom.get_value with inp.
 		create variable named p set to call dom.create with "p".
+		call dom.set_text with p and "Hi <Engo>".
+		create variable named got_txt set to call dom.get_text with p.
