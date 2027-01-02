@@ -208,3 +208,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		if err != nil {
 			return nil, err
 		}
+		if err := bridge.SetStyle(el, prop, object.Display(args[2])); err != nil {
+			return nil, err
