@@ -144,3 +144,5 @@ func (d *MemoryDOM) Create(tag string) (string, error) {
 	if tag == "" {
 		return "", fmt.Errorf("DOM element tag cannot be empty")
 	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
