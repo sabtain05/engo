@@ -86,3 +86,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 	`
 	app, err := engo.Mount(src, engo.DefaultSandboxOptions().WithMemoryDOM())
 	if err != nil {
+		t.Fatalf("mount failed: %v", err)
+	}
