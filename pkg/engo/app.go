@@ -130,3 +130,5 @@ func (a *App) Call(name string, args ...any) (any, error) {
 
 func (a *App) Dispatch(elOrSelector, event string, payload map[string]any) error {
 	mem, ok := a.dom.(*MemoryDOM)
+	if !ok {
+		return fmt.Errorf("engo: Dispatch requires MemoryDOM")
