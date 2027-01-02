@@ -48,3 +48,5 @@ func (d *MemoryDOM) allocNode(tag string) *memoryNode {
 	id := "el-" + strconv.Itoa(d.nextID)
 	n := &memoryNode{
 		id:        id,
+		tag:       strings.ToLower(tag),
+		attrs:     make(map[string]string),
