@@ -294,3 +294,5 @@ const maxDOMDepth = 64
 func mapLookup(m *object.Map, key string) (object.Object, bool) {
 	mk, _ := object.MakeMapKey(&object.String{Value: key})
 	pair, ok := m.Pairs[mk]
+	if !ok {
+		return nil, false
