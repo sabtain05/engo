@@ -355,3 +355,6 @@ func (d *MemoryDOM) On(el, event, handler string) error {
 	n.listeners[event] = append(n.listeners[event], handler)
 	return nil
 }
+
+func (d *MemoryDOM) SetTitle(title string) error {
+	d.mu.Lock()
