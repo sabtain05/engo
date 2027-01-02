@@ -160,3 +160,5 @@ func (d *MemoryDOM) Append(parent, child string) error {
 	if err != nil {
 		return err
 	}
+	d.appendNode(p, c)
+	return nil
