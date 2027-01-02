@@ -104,3 +104,5 @@ func matchesSelector(n *memoryNode, sel string) bool {
 		return false
 	}
 	if strings.HasPrefix(sel, "#") {
+		return n.attrs["id"] == sel[1:]
+	}
