@@ -16,3 +16,5 @@ type App struct {
 	machine *vm.VM
 	buf     *bytes.Buffer
 	dom     DOMBridge
+	closed  bool
+}
