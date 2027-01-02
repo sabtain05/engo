@@ -100,3 +100,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 	}
 	if err := app.Dispatch("#name", "input", map[string]any{"value": "Ada"}); err != nil {
 		t.Fatalf("input dispatch failed: %v", err)
+	}
+	if app.Globals()["last_event"] != "input:Ada" {
