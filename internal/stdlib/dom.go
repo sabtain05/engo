@@ -336,3 +336,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 		span, err := bridge.Create("span")
 		if err != nil {
 			return "", err
+		}
+		if err := bridge.SetText(span, node.Value); err != nil {
