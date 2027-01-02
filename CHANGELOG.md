@@ -2,6 +2,14 @@
 
 All notable changes to Engo are documented in this file.
 
+## [Unreleased]
+
+### Added
+- **Browser DOM & Interactive UI Framework (`use "dom".`)**: Added 20 DOM built-ins (`dom.select`, `dom.select_all`, `dom.create`, `dom.append`, `dom.remove`, `dom.clear`, `dom.set_text`, `dom.get_text`, `dom.set_html`, `dom.get_value`, `dom.set_value`, `dom.set_attr`, `dom.get_attr`, `dom.set_style`, `dom.add_class`, `dom.remove_class`, `dom.toggle_class`, `dom.on`, `dom.set_title`, `dom.render`), VM `CallFunction` callback execution, `engo.Mount` + `MemoryDOM` SSR engine, real WASM browser DOM bridge (`EngoWasm.mount`), LSP hover/completion for all 71 built-ins, and `examples/browser_dom/`.
+
+### Changed
+- Upgraded `docs/index.html` with a mobile three-bar hamburger navigation menu, automatic current-year footer script, removal of the green hero pill, and promotion of Browser DOM & UI Apps into Great Fit Today.
+
 ## [1.5.0] - 2027-01-02
 
 ### Added
