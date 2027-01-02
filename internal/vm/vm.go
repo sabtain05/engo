@@ -163,6 +163,9 @@ func (vm *VM) FunctionArity(name string) (int, bool) {
 		if fn.Name == name {
 			return len(fn.Params), true
 		}
+	}
+	return 0, false
+}
 
 func (vm *VM) ensureGlobal(slot int) {
 	if slot < len(vm.globals) {
