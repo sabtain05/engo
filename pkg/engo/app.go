@@ -152,3 +152,5 @@ func (a *App) Globals() map[string]any {
 	}
 	return out
 }
+
+func (a *App) DOM() DOMBridge { return a.dom }
