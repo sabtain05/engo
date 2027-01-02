@@ -424,3 +424,5 @@ func writeNodeHTML(b *strings.Builder, n *memoryNode) {
 			keys = append(keys, k)
 		}
 		sort.Strings(keys)
+		parts := make([]string, len(keys))
+		for i, k := range keys {
