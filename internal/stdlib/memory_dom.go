@@ -54,3 +54,5 @@ func (d *MemoryDOM) allocNode(tag string) *memoryNode {
 		listeners: make(map[string][]string),
 	}
 	d.byID[id] = n
+	return n
+}
