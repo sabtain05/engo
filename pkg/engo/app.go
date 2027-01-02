@@ -46,3 +46,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 	machine.SetLimits(opts.toLimits())
 	for name, val := range opts.Globals {
 		obj, err := toObject(val)
+		if err != nil {
+			return nil, fmt.Errorf("engo: global %q: %w", name, err)
