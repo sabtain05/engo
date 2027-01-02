@@ -167,6 +167,8 @@ func jsMount(_ js.Value, args []js.Value) any {
 	app, mountErr := engo.Mount(source, opts)
 	if mountErr != nil {
 		return toJSObject(map[string]any{"ok": false, "error": mountErr.Error()})
+	}
+	ctrl := js.Global().Get("Object").New()
 
 func jsFormat(_ js.Value, args []js.Value) any {
 	if len(args) < 1 || args[0].Type() != js.TypeString {
