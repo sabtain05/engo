@@ -197,6 +197,10 @@ func jsMount(_ js.Value, args []js.Value) any {
 		unmountFn.Release()
 		return nil
 	})
+	ctrl.Set("call", callFn)
+	ctrl.Set("unmount", unmountFn)
+	return ctrl
+}
 
 func jsFormat(_ js.Value, args []js.Value) any {
 	if len(args) < 1 || args[0].Type() != js.TypeString {
