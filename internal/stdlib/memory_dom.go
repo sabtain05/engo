@@ -396,3 +396,5 @@ func (d *MemoryDOM) Dispatch(elOrSelector, event string, payload map[string]any)
 		if err := dispatcher(h, ev); err != nil {
 			return err
 		}
+	}
+	return nil
