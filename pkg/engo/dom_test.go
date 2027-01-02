@@ -30,3 +30,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 		create variable named found set to call dom.select with "#panel".
 		create variable named all_p set to call dom.select_all with "p".
 		create variable named attr_id set to call dom.get_attr with found and "id".
+		create variable named badge set to call dom.create with "span".
+		call dom.set_html with badge and "<b>ok</b>".
