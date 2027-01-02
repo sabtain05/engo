@@ -300,3 +300,5 @@ func (d *browserDOM) On(el, event, handler string) error {
 	})
 	node.Call("addEventListener", event, cb)
 	d.listeners = append(d.listeners, boundListener{el: node, event: event, fn: cb})
+	return nil
+}
