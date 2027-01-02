@@ -74,3 +74,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 			count is now count plus 1.
 			call render_ui.
 		end define.
+		define on_name with ev.
+			last_event is now ev["type"] plus ":" plus ev["value"].
