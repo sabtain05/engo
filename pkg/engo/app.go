@@ -38,3 +38,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 	}
 	in := opts.Stdin
 	if in == nil {
+		in = strings.NewReader("")
+	}
