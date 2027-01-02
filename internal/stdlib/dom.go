@@ -410,3 +410,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 			events, err := expectMap("dom.render", v)
 			if err != nil {
 				return "", err
+			}
+			for _, pair := range events.Pairs {
