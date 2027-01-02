@@ -87,3 +87,6 @@ func (d *MemoryDOM) resolve(ref string) (*memoryNode, error) {
 	}
 	return matches[0], nil
 }
+
+func (d *MemoryDOM) matchAll(cur *memoryNode, sel string) []*memoryNode {
+	var out []*memoryNode
