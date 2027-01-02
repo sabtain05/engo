@@ -259,7 +259,11 @@ func (vm *VM) writeOutput(output string) error {
 	return nil
 }
 
-func (vm *VM) Run() (err error) {
+func (vm *VM) Run() error {
+	return vm.runFrom(0)
+}
+
+func (vm *VM) runFrom(initialSP int) (err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			if ve, ok := r.(vmError); ok {
