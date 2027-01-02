@@ -146,3 +146,5 @@ func (a *App) Globals() map[string]any {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	raw := a.machine.Globals()
+	out := make(map[string]any, len(raw))
+	for k, v := range raw {
