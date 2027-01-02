@@ -159,6 +159,8 @@ func jsCheck(_ js.Value, args []js.Value) any {
 
 func jsMount(_ js.Value, args []js.Value) any {
 	source, req, err := parseRequest(args)
+	if err != nil {
+		return toJSObject(map[string]any{"ok": false, "error": err.Error()})
 
 func jsFormat(_ js.Value, args []js.Value) any {
 	if len(args) < 1 || args[0].Type() != js.TypeString {
