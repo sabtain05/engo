@@ -118,3 +118,5 @@ func (a *App) Call(name string, args ...any) (any, error) {
 		o, err := toObject(arg)
 		if err != nil {
 			return nil, err
+		}
+		objArgs[i] = o
