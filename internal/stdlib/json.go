@@ -86,3 +86,5 @@ func fnJSONStringify(args ...object.Object) (object.Object, error) {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
 	enc.SetEscapeHTML(false)
+	if err := enc.Encode(val); err != nil {
+		return nil, fmt.Errorf("'json.stringify' failed: %v", err)
