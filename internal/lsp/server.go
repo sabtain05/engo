@@ -163,6 +163,8 @@ var builtinDocs = map[string]string{
 	"dom.get_text":     "`call dom.get_text with el.` — Reads textContent of an element.",
 	"dom.set_html":     "`call dom.set_html with el and html.` — Sets innerHTML markup on an element.",
 	"dom.get_value":    "`call dom.get_value with el.` — Reads value of a form input or textarea.",
+	"dom.set_value":    "`call dom.set_value with el and value.` — Sets value on a form input or textarea.",
+	"dom.set_attr":     "`call dom.set_attr with el and name and value.` — Sets an HTML attribute on an element.",
 }
 
 var keywordDocs = map[string]string{
