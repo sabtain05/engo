@@ -212,3 +212,4 @@ func (d *MemoryDOM) GetText(el string) (string, error) {
 		return "", err
 	}
 	return collectNodeText(n), nil
+}
