@@ -338,3 +338,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 			return "", err
 		}
 		if err := bridge.SetText(span, node.Value); err != nil {
+			return "", err
+		}
