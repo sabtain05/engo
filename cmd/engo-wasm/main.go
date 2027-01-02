@@ -193,6 +193,8 @@ func jsMount(_ js.Value, args []js.Value) any {
 	})
 	unmountFn = js.FuncOf(func(_ js.Value, _ []js.Value) any {
 		app.Close()
+		callFn.Release()
+		unmountFn.Release()
 
 func jsFormat(_ js.Value, args []js.Value) any {
 	if len(args) < 1 || args[0].Type() != js.TypeString {
