@@ -76,3 +76,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 		end define.
 		define on_name with ev.
 			last_event is now ev["type"] plus ":" plus ev["value"].
+		end define.
+		define add_delta with n.
