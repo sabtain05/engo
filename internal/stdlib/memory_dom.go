@@ -388,3 +388,5 @@ func (d *MemoryDOM) Dispatch(elOrSelector, event string, payload map[string]any)
 	for k, v := range payload {
 		ev[k] = v
 	}
+	d.mu.Unlock()
+	if dispatcher == nil {
