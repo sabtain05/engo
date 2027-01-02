@@ -26,3 +26,5 @@ func Mount(source string, opts Options) (*App, error) {
 	}
 	return prog.Mount(opts)
 }
+
+func (p *Program) Mount(opts Options) (*App, error) {
