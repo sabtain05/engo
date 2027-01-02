@@ -10,3 +10,4 @@ import (
 	"syscall/js"
 
 	"github.com/sabtain05/engo/internal/stdlib"
+)
