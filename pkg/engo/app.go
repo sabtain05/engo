@@ -144,3 +144,5 @@ func (a *App) Output() string {
 
 func (a *App) Globals() map[string]any {
 	a.mu.Lock()
+	defer a.mu.Unlock()
+	raw := a.machine.Globals()
