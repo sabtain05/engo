@@ -24,3 +24,5 @@ func Mount(source string, opts Options) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
+	return prog.Mount(opts)
+}
