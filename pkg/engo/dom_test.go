@@ -6,3 +6,5 @@ import (
 
 	"github.com/sabtain05/engo/pkg/engo"
 )
+
+func TestDOMImperativeAPIs(t *testing.T) {
