@@ -334,3 +334,5 @@ func (d *MemoryDOM) ToggleClass(el, name string) (bool, error) {
 	n, err := d.resolve(el)
 	if err != nil {
 		return false, err
+	}
+	for i, c := range n.classes {
