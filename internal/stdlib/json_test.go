@@ -4,3 +4,5 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sabtain05/engo/internal/object"
+)
