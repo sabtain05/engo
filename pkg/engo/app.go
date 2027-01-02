@@ -92,3 +92,5 @@ func (a *App) dispatchEvent(handlerName string, event map[string]any) error {
 		return fmt.Errorf("engo: app is closed")
 	}
 	arity, ok := a.machine.FunctionArity(handlerName)
+	if !ok {
+		return fmt.Errorf("engo: event handler %q not found", handlerName)
