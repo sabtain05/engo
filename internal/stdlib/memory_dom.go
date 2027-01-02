@@ -203,3 +203,6 @@ func (d *MemoryDOM) SetText(el, text string) error {
 	n.children = nil
 	return nil
 }
+
+func (d *MemoryDOM) GetText(el string) (string, error) {
+	d.mu.Lock()
