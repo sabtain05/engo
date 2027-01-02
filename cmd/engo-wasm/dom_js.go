@@ -134,3 +134,5 @@ func (d *browserDOM) Clear(el string) error {
 	defer d.mu.Unlock()
 	node, err := d.resolve(el)
 	if err != nil {
+		return err
+	}
