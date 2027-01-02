@@ -46,6 +46,7 @@ type Options struct {
 	Funcs             map[string]HostFunc
 	VirtualFS         map[string]string
 	Env               map[string]string
+	DOM               DOMBridge
 }
 
 type Result struct {
