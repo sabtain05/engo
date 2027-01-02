@@ -18,3 +18,5 @@ type DOMBridge interface {
 	SelectAll(selector string) ([]string, error)
 	Create(tag string) (string, error)
 	Append(parent, child string) error
+	Remove(el string) error
+	Clear(el string) error
