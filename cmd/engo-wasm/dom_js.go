@@ -148,3 +148,5 @@ func (d *browserDOM) SetText(el, text string) error {
 		return err
 	}
 	node.Set("textContent", text)
+	return nil
+}
