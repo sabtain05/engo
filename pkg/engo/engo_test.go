@@ -333,3 +333,5 @@ func TestJSONStdlibSandboxed(t *testing.T) {
 		show user["name"].
 		show call json.stringify with {"ok": true, "score": user["score"]}.
 	`
+	res, err := engo.RunSandboxed(src)
+	if err != nil {
