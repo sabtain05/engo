@@ -54,3 +54,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 	case []any:
 		elems := make([]object.Object, len(val))
 		for i, item := range val {
+			elem, err := jsonToObject(item, depth+1)
+			if err != nil {
