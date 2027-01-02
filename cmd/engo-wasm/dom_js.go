@@ -221,3 +221,6 @@ func (d *browserDOM) GetAttr(el, name string) (string, bool, error) {
 	}
 	return v.String(), true, nil
 }
+
+func (d *browserDOM) SetStyle(el, prop, value string) error {
+	d.mu.Lock()
