@@ -282,3 +282,5 @@ func (d *MemoryDOM) GetAttr(el, name string) (string, bool, error) {
 		return "", false, err
 	}
 	v, ok := n.attrs[name]
+	return v, ok, nil
+}
