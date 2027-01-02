@@ -592,7 +592,7 @@ func completionModuleContext(prefix string, imported map[string]loader.Definitio
 	}
 	mod := prefix[:dot]
 	switch mod {
-	case "math", "text", "time", "sys":
+	case "math", "text", "time", "sys", "json":
 		return mod
 	}
 	wantPrefix := mod + "."
