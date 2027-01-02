@@ -100,3 +100,5 @@ func (d *MemoryDOM) matchAll(cur *memoryNode, sel string) []*memoryNode {
 }
 
 func matchesSelector(n *memoryNode, sel string) bool {
+	if sel == "" {
+		return false
