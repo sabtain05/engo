@@ -118,3 +118,5 @@ func objectToJSON(o object.Object, depth int) (any, error) {
 				return nil, err
 			}
 			out[i] = conv
+		}
+		return out, nil
