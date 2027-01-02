@@ -16,3 +16,5 @@ const maxJSONDepth = 64
 func fnJSONParse(args ...object.Object) (object.Object, error) {
 	raw, err := expectString("json.parse", args[0])
 	if err != nil {
+		return nil, err
+	}
