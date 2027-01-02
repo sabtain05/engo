@@ -48,3 +48,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 		obj, err := toObject(val)
 		if err != nil {
 			return nil, fmt.Errorf("engo: global %q: %w", name, err)
+		}
+		machine.SetGlobal(name, obj)
