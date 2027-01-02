@@ -26,6 +26,7 @@ type runRequest struct {
 	MaxCollection  int               `json:"maxCollection"`
 	MaxOutputBytes int               `json:"maxOutputBytes"`
 	DisableIO      *bool             `json:"disableIO"`
+	DOM            bool              `json:"dom"`
 }
 
 type runResponse struct {
