@@ -68,3 +68,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 					return nil, err
 				}
 				return toObject(ret)
+			}
+		}
