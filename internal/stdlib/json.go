@@ -112,3 +112,5 @@ func objectToJSON(o object.Object, depth int) (any, error) {
 		return v.Value, nil
 	case *object.List:
 		out := make([]any, len(v.Elements))
+		for i, el := range v.Elements {
+			conv, err := objectToJSON(el, depth+1)
