@@ -26,3 +26,5 @@ go build -o engo ./cmd/engo
 ## Before Opening a Pull Request
 
 1. Run `gofmt -w .` and verify `go vet ./...` passes cleanly.
+2. Run `go test -race ./...` and add unit tests covering your change.
+3. If you touch runtime/stdlib behavior, also verify the WebAssembly build: `GOOS=js GOARCH=wasm go build ./cmd/engo-wasm`.
