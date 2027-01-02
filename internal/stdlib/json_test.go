@@ -16,3 +16,5 @@ func TestJSONParseAndStringify(t *testing.T) {
 	if !ok {
 		t.Fatal("json.stringify builtin not registered")
 	}
+	payload := `{"age":42,"ok":true,"price":9.5,"tags":["a","b"],"empty":null,"html":"<a>&b"}`
+	parsed, err := parseFn.Fn(&object.String{Value: payload})
