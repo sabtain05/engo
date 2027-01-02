@@ -416,6 +416,7 @@ err = res.Decode("quote", &amp;quote)</code></pre>
         <ul>
           <li>Running untrusted business rules, pricing logic, and feature flags inside Go backends via <code>pkg/engo</code></li>
           <li>CLI tools, utilities, and single-binary terminal apps via <code>engo build</code></li>
+          <li>Browser DOM and reactive client-side UI apps via <code>use "dom".</code> and <code>EngoWasm.mount</code> (plus Go SSR via <code>WithMemoryDOM</code>)</li>
           <li>Browser and Node.js playgrounds or client-side rule evaluators via <code>cmd/engo-wasm</code></li>
           <li>Local automation scripts, CSV/text/log processing, and teaching programming fundamentals</li>
         </ul>
