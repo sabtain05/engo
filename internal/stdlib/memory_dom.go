@@ -284,3 +284,5 @@ func (d *MemoryDOM) GetAttr(el, name string) (string, bool, error) {
 	v, ok := n.attrs[name]
 	return v, ok, nil
 }
+
+func (d *MemoryDOM) SetStyle(el, prop, value string) error {
