@@ -82,3 +82,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 		app.Close()
 		return nil, err
 	}
+	return app, nil
+}
