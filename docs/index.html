@@ -381,6 +381,8 @@ err = res.Decode("quote", &amp;quote)</code></pre>
     <p>The live interactive playground at <a class="ext" href="https://www.sabtainali.me/engo-tutorial" target="_blank" rel="noopener">sabtainali.me/engo-tutorial</a> runs directly on <code>engo.wasm</code>, including live source formatting via <code>engo fmt</code>.</p>
     <h3 class="sub">Exported JavaScript API (<code>globalThis.EngoWasm</code>)</h3>
     <ul>
+      <li><code>EngoWasm.run(source, options?)</code> — runs sandboxed Engo source and returns <code>{ ok, output, error, exitCode, durationMs, globals }</code></li>
+      <li><code>EngoWasm.check(source)</code> — validates syntax, imports, and bytecode compilation without running</li>
   </section>
 
   <section id="use-cases">
