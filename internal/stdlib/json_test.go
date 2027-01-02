@@ -52,3 +52,5 @@ func TestJSONErrorsAndDepth(t *testing.T) {
 		t.Fatal("expected error for excessive JSON nesting depth")
 	}
 	cyclic := &object.List{}
+	cyclic.Elements = []object.Object{cyclic}
+	if _, err := stringifyFn.Fn(cyclic); err == nil {
