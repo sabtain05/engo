@@ -64,3 +64,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 		create variable named count set to 0.
 		create variable named last_event set to "".
 		define render_ui.
+			call dom.render with "#app" and {"tag": "div", "class": "counter", "children": [
+				{"tag": "h2", "id": "count", "text": "Count: " plus call to_text with count},
