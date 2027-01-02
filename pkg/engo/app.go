@@ -44,3 +44,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 	machine.In = in
 	machine.Out = out
 	machine.SetLimits(opts.toLimits())
+	for name, val := range opts.Globals {
+		obj, err := toObject(val)
