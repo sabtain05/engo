@@ -171,6 +171,8 @@ func (vm *VM) CallFunction(name string, args ...object.Object) (object.Object, e
 	fnIdx := -1
 	for i, fn := range vm.functions {
 		if fn.Name == name {
+			fnIdx = i
+			break
 
 func (vm *VM) ensureGlobal(slot int) {
 	if slot < len(vm.globals) {
