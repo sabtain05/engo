@@ -14,3 +14,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 		create variable named box set to call dom.create with "section".
 		call dom.set_attr with box and "id" and "panel".
 		call dom.add_class with box and "card".
+		call dom.add_class with box and "active".
+		call dom.remove_class with box and "active".
