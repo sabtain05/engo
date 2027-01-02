@@ -48,3 +48,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 	wantOut := "true|hello|Hi <Engo>|panel|1\n"
 	if app.Output() != wantOut {
 		t.Fatalf("got output %q, want %q", app.Output(), wantOut)
+	}
+	markup := app.HTML()
