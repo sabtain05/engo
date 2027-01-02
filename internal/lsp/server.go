@@ -161,6 +161,8 @@ var builtinDocs = map[string]string{
 	"dom.clear":        "`call dom.clear with el.` — Clears all child nodes and text inside an element.",
 	"dom.set_text":     "`call dom.set_text with el and text.` — Sets textContent of an element safely.",
 	"dom.get_text":     "`call dom.get_text with el.` — Reads textContent of an element.",
+	"dom.set_html":     "`call dom.set_html with el and html.` — Sets innerHTML markup on an element.",
+	"dom.get_value":    "`call dom.get_value with el.` — Reads value of a form input or textarea.",
 }
 
 var keywordDocs = map[string]string{
