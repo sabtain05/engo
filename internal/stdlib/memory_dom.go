@@ -459,3 +459,6 @@ func writeNodeHTML(b *strings.Builder, n *memoryNode) {
 	b.WriteString(n.tag)
 	b.WriteByte('>')
 }
+
+func (d *MemoryDOM) Close() {
+	d.mu.Lock()
