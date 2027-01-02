@@ -54,3 +54,5 @@ func (d *browserDOM) resolve(ref string) (js.Value, error) {
 	doc, err := d.document()
 	if err != nil {
 		return js.Undefined(), err
+	}
+	el := doc.Call("querySelector", ref)
