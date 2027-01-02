@@ -16,3 +16,5 @@ go build -o engo ./cmd/engo
 ## Repository Layout
 
 - `cmd/engo/` — CLI entrypoint (`run`, `repl`, `fmt`, `check`, `test`, `build`, `lsp`)
+- `cmd/engo-wasm/` — WebAssembly build target for browsers and Node.js
+- `pkg/engo/` — Public embeddable Go rules engine API
