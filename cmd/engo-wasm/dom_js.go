@@ -128,3 +128,5 @@ func (d *browserDOM) Remove(el string) error {
 	node.Call("remove")
 	return nil
 }
+
+func (d *browserDOM) Clear(el string) error {
