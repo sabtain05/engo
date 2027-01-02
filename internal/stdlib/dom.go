@@ -34,3 +34,5 @@ type DOMBridge interface {
 	On(el, event, handler string) error
 	SetTitle(title string) error
 	SetEventDispatcher(fn DOMEventHandler)
+	Close()
+}
