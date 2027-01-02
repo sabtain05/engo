@@ -182,3 +182,5 @@ func (d *browserDOM) GetValue(el string) (string, error) {
 	v := node.Get("value")
 	if v.IsUndefined() || v.IsNull() {
 		return "", nil
+	}
+	return v.String(), nil
