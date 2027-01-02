@@ -163,3 +163,6 @@ func (d *MemoryDOM) Append(parent, child string) error {
 	d.appendNode(p, c)
 	return nil
 }
+
+func (d *MemoryDOM) Remove(el string) error {
+	d.mu.Lock()
