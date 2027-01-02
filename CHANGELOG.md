@@ -6,6 +6,7 @@ All notable changes to Engo are documented in this file.
 
 ### Added
 - **Built-in `json` standard library module**: Added `use "json".` with `json.parse(s)` and `json.stringify(v)` (preserving 64-bit integers, enforcing max nesting depth, rejecting trailing data, and wired into `engo lsp` completions and hover docs).
+- **Contributor guide & 1-line install**: Added `CONTRIBUTING.md` and `go install github.com/sabtain05/engo/cmd/engo@latest` quickstart instructions.
 
 ## [1.4.0] - 2027-01-01
 
