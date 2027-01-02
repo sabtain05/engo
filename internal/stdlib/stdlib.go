@@ -94,6 +94,8 @@ var All = []*Builtin{
 	{Name: "dom.remove_class", Params: []string{"element", "class_name"}, Fn: fnDOMPlaceholder},
 	{Name: "dom.toggle_class", Params: []string{"element", "class_name"}, Fn: fnDOMPlaceholder},
 	{Name: "dom.on", Params: []string{"element", "event", "handler"}, Fn: fnDOMPlaceholder},
+	{Name: "dom.set_title", Params: []string{"title"}, Fn: fnDOMPlaceholder},
+	{Name: "dom.render", Params: []string{"target", "spec"}, Fn: fnDOMPlaceholder},
 }
 
 var byName = func() map[string]int {
