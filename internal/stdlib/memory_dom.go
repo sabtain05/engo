@@ -232,3 +232,5 @@ func (d *MemoryDOM) SetHTML(el, markup string) error {
 	n, err := d.resolve(el)
 	if err != nil {
 		return err
+	}
+	n.rawHTML = markup
