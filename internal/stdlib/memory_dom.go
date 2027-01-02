@@ -290,3 +290,5 @@ func (d *MemoryDOM) SetStyle(el, prop, value string) error {
 	defer d.mu.Unlock()
 	n, err := d.resolve(el)
 	if err != nil {
+		return err
+	}
