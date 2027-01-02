@@ -12,3 +12,5 @@ import (
 )
 
 const maxJSONDepth = 64
+
+func fnJSONParse(args ...object.Object) (object.Object, error) {
