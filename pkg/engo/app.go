@@ -62,3 +62,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 				goArgs := make([]any, len(args))
 				for i, a := range args {
 					goArgs[i] = fromObject(a)
+				}
+				ret, err := fn(goArgs...)
