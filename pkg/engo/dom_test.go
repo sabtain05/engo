@@ -80,3 +80,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 		define add_delta with n.
 			count is now count plus n.
 			call render_ui.
+			give back count.
+		end define.
