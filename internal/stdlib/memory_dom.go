@@ -76,3 +76,5 @@ func (d *MemoryDOM) detachNode(n *memoryNode) {
 	}
 	n.parent = nil
 }
+
+func (d *MemoryDOM) resolve(ref string) (*memoryNode, error) {
