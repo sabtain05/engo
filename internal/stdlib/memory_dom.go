@@ -132,3 +132,5 @@ func (d *MemoryDOM) SelectAll(selector string) ([]string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	matches := d.matchAll(d.root, strings.TrimSpace(selector))
+	ids := make([]string, len(matches))
+	for i, m := range matches {
