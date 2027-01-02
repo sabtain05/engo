@@ -16,3 +16,4 @@ type boundListener struct {
 	el    js.Value
 	event string
 	fn    js.Func
+}
