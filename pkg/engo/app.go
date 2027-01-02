@@ -158,3 +158,5 @@ func (a *App) DOM() DOMBridge { return a.dom }
 func (a *App) HTML() string {
 	if mem, ok := a.dom.(*MemoryDOM); ok {
 		return mem.HTML()
+	}
+	return ""
