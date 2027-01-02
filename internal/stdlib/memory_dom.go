@@ -98,3 +98,5 @@ func (d *MemoryDOM) matchAll(cur *memoryNode, sel string) []*memoryNode {
 	}
 	return out
 }
+
+func matchesSelector(n *memoryNode, sel string) bool {
