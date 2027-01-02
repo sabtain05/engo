@@ -179,6 +179,8 @@ func jsMount(_ js.Value, args []js.Value) any {
 			return toJSObject(map[string]any{"ok": false, "error": "expected function name"})
 		}
 		goArgs := make([]any, len(cArgs)-1)
+		for i := 1; i < len(cArgs); i++ {
+			raw := js.Global().Get("JSON").Call("stringify", cArgs[i]).String()
 
 func jsFormat(_ js.Value, args []js.Value) any {
 	if len(args) < 1 || args[0].Type() != js.TypeString {
