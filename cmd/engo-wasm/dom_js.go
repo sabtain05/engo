@@ -110,3 +110,5 @@ func (d *browserDOM) Append(parent, child string) error {
 	if err != nil {
 		return err
 	}
+	c, err := d.resolve(child)
+	if err != nil {
