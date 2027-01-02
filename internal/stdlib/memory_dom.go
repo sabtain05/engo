@@ -138,3 +138,5 @@ func (d *MemoryDOM) SelectAll(selector string) ([]string, error) {
 	}
 	return ids, nil
 }
+
+func (d *MemoryDOM) Create(tag string) (string, error) {
