@@ -92,9 +92,9 @@ See runnable production examples in [`examples/embedding/`](examples/embedding/)
 
 `DefaultSandboxOptions()` enforces step, timeout, collection, text, I/O, and output capture limits (default `MaxOutputBytes`: 1 MiB) while supporting incremental streaming to a custom `Stdout` writer, optional in-memory `VirtualFS` / `Env` isolation, and programmatic runtime inspection via `engo.Version()`.
 
-## WebAssembly Runtime (`cmd/engo-wasm`)
+## WebAssembly Runtime & Browser DOM UI (`cmd/engo-wasm`)
 
-Compile the real Go VM to WebAssembly for browsers and Node.js (zero duplicate interpreter):
+Compile the real Go VM to WebAssembly for browsers and Node.js (zero duplicate interpreter) and build interactive browser UIs with `use "dom".`, `dom.render`, `dom.on`, and `EngoWasm.mount` (see [`examples/browser_dom/`](examples/browser_dom/)):
 
 ```bash
 GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o engo.wasm ./cmd/engo-wasm
