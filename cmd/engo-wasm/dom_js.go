@@ -232,3 +232,5 @@ func (d *browserDOM) SetStyle(el, prop, value string) error {
 	node.Get("style").Call("setProperty", prop, value)
 	return nil
 }
+
+func (d *browserDOM) AddClass(el, name string) error {
