@@ -60,3 +60,5 @@ func (d *MemoryDOM) allocNode(tag string) *memoryNode {
 func (d *MemoryDOM) appendNode(parent, child *memoryNode) {
 	d.detachNode(child)
 	child.parent = parent
+	parent.children = append(parent.children, child)
+}
