@@ -198,3 +198,5 @@ func (d *MemoryDOM) SetText(el, text string) error {
 	if err != nil {
 		return err
 	}
+	n.text = text
+	n.rawHTML = ""
