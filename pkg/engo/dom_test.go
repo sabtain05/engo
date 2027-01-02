@@ -66,3 +66,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 		define render_ui.
 			call dom.render with "#app" and {"tag": "div", "class": "counter", "children": [
 				{"tag": "h2", "id": "count", "text": "Count: " plus call to_text with count},
+				{"tag": "button", "id": "inc", "text": "+1", "on": {"click": "increment"}},
+				{"tag": "input", "id": "name", "on": {"input": "on_name"}}
