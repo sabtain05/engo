@@ -224,3 +224,4 @@ func collectNodeText(n *memoryNode) string {
 		b.WriteString(collectNodeText(c))
 	}
 	return b.String()
+}
