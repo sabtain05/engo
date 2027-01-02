@@ -158,3 +158,5 @@ func (d *MemoryDOM) Append(parent, child string) error {
 	}
 	c, err := d.resolve(child)
 	if err != nil {
+		return err
+	}
