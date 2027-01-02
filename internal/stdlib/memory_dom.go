@@ -18,3 +18,5 @@ type memoryNode struct {
 	attrs     map[string]string
 	styles    map[string]string
 	classes   []string
+	listeners map[string][]string
+	children  []*memoryNode
