@@ -88,3 +88,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 	if err != nil {
 		t.Fatalf("mount failed: %v", err)
 	}
+	defer app.Close()
+	if !strings.Contains(app.HTML(), "Count: 0") {
