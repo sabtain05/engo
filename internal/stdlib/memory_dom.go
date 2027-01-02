@@ -213,3 +213,6 @@ func (d *MemoryDOM) GetText(el string) (string, error) {
 	}
 	return collectNodeText(n), nil
 }
+
+func collectNodeText(n *memoryNode) string {
+	if len(n.children) == 0 {
