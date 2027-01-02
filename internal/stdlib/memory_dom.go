@@ -196,3 +196,5 @@ func (d *MemoryDOM) SetText(el, text string) error {
 	defer d.mu.Unlock()
 	n, err := d.resolve(el)
 	if err != nil {
+		return err
+	}
