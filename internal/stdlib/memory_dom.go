@@ -78,3 +78,5 @@ func (d *MemoryDOM) detachNode(n *memoryNode) {
 }
 
 func (d *MemoryDOM) resolve(ref string) (*memoryNode, error) {
+	if n, ok := d.byID[ref]; ok {
+		return n, nil
