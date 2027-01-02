@@ -18,3 +18,5 @@ type App struct {
 	dom     DOMBridge
 	closed  bool
 }
+
+func Mount(source string, opts Options) (*App, error) {
