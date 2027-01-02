@@ -168,3 +168,5 @@ func (a *App) Close() {
 	if a.closed {
 		return
 	}
+	a.closed = true
+	if a.dom != nil {
