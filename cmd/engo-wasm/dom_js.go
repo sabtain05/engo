@@ -198,3 +198,5 @@ func (d *browserDOM) SetValue(el, value string) error {
 }
 
 func (d *browserDOM) SetAttr(el, name, value string) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
