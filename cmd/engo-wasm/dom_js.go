@@ -142,3 +142,5 @@ func (d *browserDOM) Clear(el string) error {
 
 func (d *browserDOM) SetText(el, text string) error {
 	d.mu.Lock()
+	defer d.mu.Unlock()
+	node, err := d.resolve(el)
