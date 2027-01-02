@@ -432,3 +432,5 @@ func writeNodeHTML(b *strings.Builder, n *memoryNode) {
 		b.WriteString(html.EscapeString(strings.Join(parts, ";")))
 		b.WriteByte('"')
 	}
+	if len(n.attrs) > 0 {
+		keys := make([]string, 0, len(n.attrs))
