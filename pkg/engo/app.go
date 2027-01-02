@@ -141,3 +141,6 @@ func (a *App) Output() string {
 	defer a.mu.Unlock()
 	return a.buf.String()
 }
+
+func (a *App) Globals() map[string]any {
+	a.mu.Lock()
