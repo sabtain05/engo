@@ -180,3 +180,5 @@ func (d *MemoryDOM) Clear(el string) error {
 	defer d.mu.Unlock()
 	n, err := d.resolve(el)
 	if err != nil {
+		return err
+	}
