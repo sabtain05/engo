@@ -42,3 +42,5 @@ func IsDOMBuiltin(name string) bool {
 }
 
 func fnDOMPlaceholder(args ...object.Object) (object.Object, error) {
+	return nil, fmt.Errorf("DOM builtins require a browser WASM host or DOM bridge")
+}
