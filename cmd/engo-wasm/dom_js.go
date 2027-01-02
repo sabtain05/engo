@@ -254,3 +254,5 @@ func (d *browserDOM) RemoveClass(el, name string) error {
 	node.Get("classList").Call("remove", name)
 	return nil
 }
+
+func (d *browserDOM) ToggleClass(el, name string) (bool, error) {
