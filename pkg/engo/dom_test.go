@@ -60,3 +60,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 
 func TestDOMReactiveRenderAndEvents(t *testing.T) {
 	src := `
+		use "dom".
+		create variable named count set to 0.
