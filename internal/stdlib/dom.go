@@ -76,3 +76,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		for i, id := range ids {
 			elems[i] = &object.String{Value: id}
 		}
+		return &object.List{Elements: elems}, nil
+	case "dom.create":
