@@ -44,3 +44,5 @@ define add_task.
     check if item is not equal to "".
         call push with tasks and item.
         call render_app.
+    end check.
+end define.
