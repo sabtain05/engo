@@ -259,3 +259,6 @@ func (d *MemoryDOM) SetValue(el, value string) error {
 	n.value = value
 	return nil
 }
+
+func (d *MemoryDOM) SetAttr(el, name, value string) error {
+	d.mu.Lock()
