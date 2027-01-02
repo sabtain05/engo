@@ -27,3 +27,6 @@ define render_app.
         ]
     }.
 end define.
+
+define increment.
+    count is now count plus 1.
