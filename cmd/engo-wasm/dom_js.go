@@ -274,3 +274,5 @@ func (d *browserDOM) On(el, event, handler string) error {
 	}
 	cb := js.FuncOf(func(_ js.Value, args []js.Value) any {
 		payload := map[string]any{"type": event, "target": el}
+		if len(args) > 0 && !args[0].IsNull() && !args[0].IsUndefined() {
+			ev := args[0]
