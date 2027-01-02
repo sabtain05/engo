@@ -61,3 +61,6 @@ func (d *browserDOM) resolve(ref string) (js.Value, error) {
 	}
 	return el, nil
 }
+
+func (d *browserDOM) Select(selector string) (string, bool, error) {
+	d.mu.Lock()
