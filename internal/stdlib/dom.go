@@ -276,3 +276,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		}
 		if err := bridge.SetTitle(title); err != nil {
 			return nil, err
+		}
+		return object.Nothing, nil
