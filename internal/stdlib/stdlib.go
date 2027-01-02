@@ -75,6 +75,9 @@ var All = []*Builtin{
 
 	{Name: "json.parse", Params: []string{"s"}, Fn: fnJSONParse},
 	{Name: "json.stringify", Params: []string{"value"}, Fn: fnJSONStringify},
+
+	{Name: "dom.select", Params: []string{"selector"}, Fn: fnDOMPlaceholder},
+	{Name: "dom.select_all", Params: []string{"selector"}, Fn: fnDOMPlaceholder},
 }
 
 var byName = func() map[string]int {
