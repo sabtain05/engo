@@ -274,7 +274,7 @@ func (vm *VM) runFrom(initialSP int) (err error) {
 		}
 	}()
 
-	vm.sp = 0
+	vm.sp = initialSP
 	vm.handlers = vm.handlers[:0]
 	vm.outputBytes = 0
 	var steps int64
