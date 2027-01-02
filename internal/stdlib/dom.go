@@ -250,3 +250,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		active, err := bridge.ToggleClass(el, cls)
 		if err != nil {
 			return nil, err
+		}
+		return object.FromBool(active), nil
