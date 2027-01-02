@@ -78,3 +78,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 			last_event is now ev["type"] plus ":" plus ev["value"].
 		end define.
 		define add_delta with n.
+			count is now count plus n.
+			call render_ui.
