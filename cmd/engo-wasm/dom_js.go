@@ -74,3 +74,4 @@ func (d *browserDOM) Select(selector string) (string, bool, error) {
 		return "", false, nil
 	}
 	return d.register(el), true, nil
+}
