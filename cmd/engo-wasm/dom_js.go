@@ -60,3 +60,4 @@ func (d *browserDOM) resolve(ref string) (js.Value, error) {
 		return js.Undefined(), fmt.Errorf("DOM element %q not found", ref)
 	}
 	return el, nil
+}
