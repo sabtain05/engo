@@ -30,3 +30,5 @@ type DOMBridge interface {
 	SetStyle(el, prop, value string) error
 	AddClass(el, name string) error
 	RemoveClass(el, name string) error
+	ToggleClass(el, name string) (bool, error)
+	On(el, event, handler string) error
