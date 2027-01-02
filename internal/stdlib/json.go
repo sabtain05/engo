@@ -94,3 +94,5 @@ func fnJSONStringify(args ...object.Object) (object.Object, error) {
 
 func objectToJSON(o object.Object, depth int) (any, error) {
 	if depth > maxJSONDepth {
+		return nil, fmt.Errorf("'json.stringify' nesting depth exceeds %d", maxJSONDepth)
+	}
