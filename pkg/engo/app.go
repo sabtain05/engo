@@ -78,3 +78,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 		dom:     opts.DOM,
 	}
 	opts.DOM.SetEventDispatcher(app.dispatchEvent)
+	if err := machine.Run(); err != nil {
+		app.Close()
