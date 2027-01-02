@@ -68,3 +68,5 @@ func (d *MemoryDOM) detachNode(n *memoryNode) {
 		return
 	}
 	p := n.parent
+	for i, c := range p.children {
+		if c == n {
