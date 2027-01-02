@@ -276,3 +276,5 @@ func (d *browserDOM) On(el, event, handler string) error {
 		payload := map[string]any{"type": event, "target": el}
 		if len(args) > 0 && !args[0].IsNull() && !args[0].IsUndefined() {
 			ev := args[0]
+			if event == "submit" {
+				ev.Call("preventDefault")
