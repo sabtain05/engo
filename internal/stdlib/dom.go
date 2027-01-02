@@ -62,3 +62,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		if !ok {
 			return object.Nothing, nil
 		}
+		return &object.String{Value: id}, nil
+	case "dom.select_all":
