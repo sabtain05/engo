@@ -266,3 +266,5 @@ func (d *MemoryDOM) SetAttr(el, name, value string) error {
 	n, err := d.resolve(el)
 	if err != nil {
 		return err
+	}
+	n.attrs[name] = value
