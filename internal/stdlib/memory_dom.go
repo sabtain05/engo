@@ -10,3 +10,5 @@ import (
 )
 
 type memoryNode struct {
+	id        string
+	tag       string
