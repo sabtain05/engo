@@ -150,3 +150,5 @@ func (d *browserDOM) SetText(el, text string) error {
 	node.Set("textContent", text)
 	return nil
 }
+
+func (d *browserDOM) GetText(el string) (string, error) {
