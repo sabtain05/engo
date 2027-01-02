@@ -207,6 +207,7 @@ func (o Options) toLimits() vm.Limits {
 		MaxTextLen:        o.MaxTextLen,
 		MaxOutputBytes:    o.MaxOutputBytes,
 		IO:                o.toPolicy(),
+		DOM:               o.DOM,
 		Args:              append([]string(nil), o.Args...),
 	}
 }
