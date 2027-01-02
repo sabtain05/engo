@@ -48,3 +48,5 @@ func fnDOMPlaceholder(args ...object.Object) (object.Object, error) {
 func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Object, error) {
 	if bridge == nil {
 		return nil, fmt.Errorf("'%s' requires a browser WASM host or DOM bridge", name)
+	}
+	switch name {
