@@ -11,3 +11,6 @@ import (
 
 	"github.com/sabtain05/engo/internal/stdlib"
 )
+
+type boundListener struct {
+	el    js.Value
