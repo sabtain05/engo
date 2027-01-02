@@ -341,3 +341,4 @@ func TestJSONStdlibSandboxed(t *testing.T) {
 	if res.Output != want {
 		t.Fatalf("got %q, want %q", res.Output, want)
 	}
+}
