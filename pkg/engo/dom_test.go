@@ -42,3 +42,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 		t.Fatalf("mount failed: %v", err)
 	}
 	defer app.Close()
+	if dom.Title() != "Engo UI" {
+		t.Fatalf("got title %q, want Engo UI", dom.Title())
