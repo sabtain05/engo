@@ -183,6 +183,8 @@ func (vm *VM) CallFunction(name string, args ...object.Object) (object.Object, e
 		return nil, fmt.Errorf("function %q expects %d argument(s), got %d", name, len(fn.Params), len(args))
 	}
 	for i, arg := range args {
+		vm.stack[i] = arg
+	}
 
 func (vm *VM) ensureGlobal(slot int) {
 	if slot < len(vm.globals) {
