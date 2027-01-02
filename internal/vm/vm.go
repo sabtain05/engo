@@ -181,6 +181,8 @@ func (vm *VM) CallFunction(name string, args ...object.Object) (object.Object, e
 	fn := vm.functions[fnIdx]
 	if len(args) != len(fn.Params) {
 		return nil, fmt.Errorf("function %q expects %d argument(s), got %d", name, len(fn.Params), len(args))
+	}
+	for i, arg := range args {
 
 func (vm *VM) ensureGlobal(slot int) {
 	if slot < len(vm.globals) {
