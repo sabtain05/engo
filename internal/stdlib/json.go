@@ -20,3 +20,5 @@ func fnJSONParse(args ...object.Object) (object.Object, error) {
 	}
 	dec := json.NewDecoder(strings.NewReader(raw))
 	dec.UseNumber()
+	var parsed any
+	if err := dec.Decode(&parsed); err != nil {
