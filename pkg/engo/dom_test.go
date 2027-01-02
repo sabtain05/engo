@@ -68,3 +68,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 				{"tag": "h2", "id": "count", "text": "Count: " plus call to_text with count},
 				{"tag": "button", "id": "inc", "text": "+1", "on": {"click": "increment"}},
 				{"tag": "input", "id": "name", "on": {"input": "on_name"}}
+			]}.
+		end define.
