@@ -70,3 +70,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 			if err != nil {
 				return nil, err
 			}
+			pairs[mk] = object.MapPair{Key: ko, Value: vo}
+		}
