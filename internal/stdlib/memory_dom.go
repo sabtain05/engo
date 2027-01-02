@@ -84,3 +84,5 @@ func (d *MemoryDOM) resolve(ref string) (*memoryNode, error) {
 	matches := d.matchAll(d.root, strings.TrimSpace(ref))
 	if len(matches) == 0 {
 		return nil, fmt.Errorf("DOM element %q not found", ref)
+	}
+	return matches[0], nil
