@@ -90,7 +90,7 @@ See runnable production examples in [`examples/embedding/`](examples/embedding/)
 * `examples/embedding/feature_flags` — JSON user context targeting with `WithJSON`
 * `examples/embedding/validation_pipeline` — structured invoice validation rules
 
-`DefaultSandboxOptions()` enforces step, timeout, collection, text, I/O, and output capture limits (default `MaxOutputBytes`: 1 MiB) while supporting incremental streaming to a custom `Stdout` writer, optional in-memory `VirtualFS` / `Env` isolation, and programmatic runtime inspection via `engo.Version()`.
+`DefaultSandboxOptions()` enforces step, timeout, collection, text, I/O, and output capture limits (default `MaxOutputBytes`: 1 MiB) while supporting incremental streaming to a custom `Stdout` writer, optional in-memory `VirtualFS` / `Env` isolation, programmatic `engo.Version()`, and mounted DOM / SSR sessions via `engo.Mount` + `WithMemoryDOM()`.
 
 ## WebAssembly Runtime & Browser DOM UI (`cmd/engo-wasm`)
 
