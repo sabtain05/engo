@@ -177,6 +177,8 @@ func (vm *VM) CallFunction(name string, args ...object.Object) (object.Object, e
 	}
 	if fnIdx < 0 {
 		return nil, fmt.Errorf("unknown Engo function %q", name)
+	}
+	fn := vm.functions[fnIdx]
 
 func (vm *VM) ensureGlobal(slot int) {
 	if slot < len(vm.globals) {
