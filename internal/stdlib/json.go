@@ -52,3 +52,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 		}
 		return &object.Float{Value: f}, nil
 	case []any:
+		elems := make([]object.Object, len(val))
+		for i, item := range val {
