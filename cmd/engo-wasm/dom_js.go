@@ -80,3 +80,5 @@ func (d *browserDOM) SelectAll(selector string) ([]string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	doc, err := d.document()
+	if err != nil {
+		return nil, err
