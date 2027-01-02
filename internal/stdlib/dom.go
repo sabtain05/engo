@@ -246,3 +246,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		cls, err := expectString("dom.toggle_class", args[1])
 		if err != nil {
 			return nil, err
+		}
+		active, err := bridge.ToggleClass(el, cls)
