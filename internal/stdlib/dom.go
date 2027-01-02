@@ -78,3 +78,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		}
 		return &object.List{Elements: elems}, nil
 	case "dom.create":
+		tag, err := expectString("dom.create", args[0])
+		if err != nil {
