@@ -8,3 +8,5 @@ define render_app.
     create variable named list_items set to [].
     for each task in tasks.
         call push with list_items and {"tag": "li", "text": task}.
+    end each.
+    call dom.render with "#app" and {
