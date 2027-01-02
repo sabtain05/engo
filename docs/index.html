@@ -650,5 +650,7 @@ document.querySelectorAll("pre").forEach(function (pre) {
     var code = pre.querySelector("code");
     if (!code || !navigator.clipboard) return;
     navigator.clipboard.writeText(code.textContent).then(function () {
+      btn.textContent = "Copied!";
+      setTimeout(function () { btn.textContent = "Copy"; }, 1400);
 </body>
 </html>
