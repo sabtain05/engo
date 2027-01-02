@@ -324,3 +324,5 @@ func (d *browserDOM) Close() {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	for _, l := range d.listeners {
+		l.el.Call("removeEventListener", l.event, l.fn)
+		l.fn.Release()
