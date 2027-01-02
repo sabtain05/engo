@@ -90,3 +90,5 @@ func (a *App) dispatchEvent(handlerName string, event map[string]any) error {
 	defer a.mu.Unlock()
 	if a.closed {
 		return fmt.Errorf("engo: app is closed")
+	}
+	arity, ok := a.machine.FunctionArity(handlerName)
