@@ -54,3 +54,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 		t.Fatalf("unexpected SSR markup: %s", markup)
 	}
 	if !strings.Contains(markup, "Hi &lt;Engo&gt;") || !strings.Contains(markup, "<b>ok</b>") || strings.Contains(markup, "<input") {
+		t.Fatalf("unexpected content in SSR markup: %s", markup)
+	}
