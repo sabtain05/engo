@@ -36,3 +36,5 @@ func NewMemoryDOM() *MemoryDOM {
 	d := &MemoryDOM{
 		byID: make(map[string]*memoryNode),
 	}
+	d.root = d.allocNode("body")
+	app := d.allocNode("div")
