@@ -242,3 +242,4 @@ func (d *browserDOM) AddClass(el, name string) error {
 	}
 	node.Get("classList").Call("add", name)
 	return nil
+}
