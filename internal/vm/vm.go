@@ -161,6 +161,8 @@ func (vm *VM) StackDepth() int { return vm.sp }
 func (vm *VM) FunctionArity(name string) (int, bool) {
 	for _, fn := range vm.functions {
 		if fn.Name == name {
+			return len(fn.Params), true
+		}
 
 func (vm *VM) ensureGlobal(slot int) {
 	if slot < len(vm.globals) {
