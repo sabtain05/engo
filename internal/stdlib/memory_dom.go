@@ -406,3 +406,5 @@ func (d *MemoryDOM) HTML() string {
 	var b strings.Builder
 	for _, c := range d.root.children {
 		writeNodeHTML(&b, c)
+	}
+	return b.String()
