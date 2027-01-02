@@ -56,3 +56,5 @@ func (d *browserDOM) resolve(ref string) (js.Value, error) {
 		return js.Undefined(), err
 	}
 	el := doc.Call("querySelector", ref)
+	if el.IsNull() || el.IsUndefined() {
+		return js.Undefined(), fmt.Errorf("DOM element %q not found", ref)
