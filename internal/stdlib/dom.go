@@ -300,3 +300,5 @@ func mapLookup(m *object.Map, key string) (object.Object, bool) {
 	return pair.Value, true
 }
 
+func renderDOMTree(bridge DOMBridge, target string, spec object.Object) (object.Object, error) {
+	if err := bridge.Clear(target); err != nil {
