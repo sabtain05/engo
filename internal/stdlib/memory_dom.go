@@ -8,3 +8,5 @@ import (
 	"strings"
 	"sync"
 )
+
+type memoryNode struct {
