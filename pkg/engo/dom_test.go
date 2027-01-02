@@ -50,3 +50,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 		t.Fatalf("got output %q, want %q", app.Output(), wantOut)
 	}
 	markup := app.HTML()
+	if !strings.Contains(markup, `class="card highlight"`) || !strings.Contains(markup, `style="color:green"`) {
+		t.Fatalf("unexpected SSR markup: %s", markup)
