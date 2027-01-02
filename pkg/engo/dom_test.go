@@ -98,3 +98,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 	if !strings.Contains(app.HTML(), "Count: 1") {
 		t.Fatalf("expected Count: 1 after click, got %s", app.HTML())
 	}
+	if err := app.Dispatch("#name", "input", map[string]any{"value": "Ada"}); err != nil {
+		t.Fatalf("input dispatch failed: %v", err)
