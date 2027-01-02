@@ -171,6 +171,7 @@ func main() {
 	api.Set("run", js.FuncOf(jsRun))
 	api.Set("check", js.FuncOf(jsCheck))
 	api.Set("format", js.FuncOf(jsFormat))
+	api.Set("mount", js.FuncOf(jsMount))
 	js.Global().Set("EngoWasm", api)
 
 	// Notify any waiting browser/Node loader callback if registered.
