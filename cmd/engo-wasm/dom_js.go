@@ -52,3 +52,5 @@ func (d *browserDOM) resolve(ref string) (js.Value, error) {
 		return el, nil
 	}
 	doc, err := d.document()
+	if err != nil {
+		return js.Undefined(), err
