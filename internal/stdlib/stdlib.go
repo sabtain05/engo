@@ -80,6 +80,8 @@ var All = []*Builtin{
 	{Name: "dom.select_all", Params: []string{"selector"}, Fn: fnDOMPlaceholder},
 	{Name: "dom.create", Params: []string{"tag"}, Fn: fnDOMPlaceholder},
 	{Name: "dom.append", Params: []string{"parent", "child"}, Fn: fnDOMPlaceholder},
+	{Name: "dom.remove", Params: []string{"element"}, Fn: fnDOMPlaceholder},
+	{Name: "dom.clear", Params: []string{"element"}, Fn: fnDOMPlaceholder},
 }
 
 var byName = func() map[string]int {
