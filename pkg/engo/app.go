@@ -60,3 +60,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 			}
 			hostFuncs[name] = func(args ...object.Object) (object.Object, error) {
 				goArgs := make([]any, len(args))
+				for i, a := range args {
+					goArgs[i] = fromObject(a)
