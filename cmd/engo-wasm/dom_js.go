@@ -328,3 +328,5 @@ func (d *browserDOM) Close() {
 		l.fn.Release()
 	}
 	d.listeners = nil
+	d.handles = make(map[string]js.Value)
+	d.dispatcher = nil
