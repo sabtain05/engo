@@ -54,3 +54,5 @@ func TestJSONErrorsAndDepth(t *testing.T) {
 	cyclic := &object.List{}
 	cyclic.Elements = []object.Object{cyclic}
 	if _, err := stringifyFn.Fn(cyclic); err == nil {
+		t.Fatal("expected error for cyclic list stringify")
+	}
