@@ -168,3 +168,5 @@ func (d *browserDOM) SetHTML(el, markup string) error {
 	if err != nil {
 		return err
 	}
+	node.Set("innerHTML", markup)
+	return nil
