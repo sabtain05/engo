@@ -30,3 +30,5 @@ func TestJSONParseAndStringify(t *testing.T) {
 	}
 	out, err := stringifyFn.Fn(parsed)
 	if err != nil {
+		t.Fatalf("unexpected stringify error: %v", err)
+	}
