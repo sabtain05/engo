@@ -14,3 +14,5 @@ type memoryNode struct {
 	tag       string
 	text      string
 	rawHTML   string
+	value     string
+	attrs     map[string]string
