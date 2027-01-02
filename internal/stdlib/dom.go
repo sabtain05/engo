@@ -180,3 +180,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		}
 		if err := bridge.SetAttr(el, attr, object.Display(args[2])); err != nil {
 			return nil, err
+		}
+		return object.Nothing, nil
