@@ -206,3 +206,4 @@ func (d *browserDOM) SetAttr(el, name, value string) error {
 	}
 	node.Call("setAttribute", name, value)
 	return nil
+}
