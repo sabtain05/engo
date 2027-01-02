@@ -10,3 +10,5 @@ import (
 
 	"github.com/sabtain05/engo/internal/object"
 )
+
+const maxJSONDepth = 64
