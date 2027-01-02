@@ -56,3 +56,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 		for i, item := range val {
 			elem, err := jsonToObject(item, depth+1)
 			if err != nil {
+				return nil, err
+			}
