@@ -146,3 +146,5 @@ func (d *browserDOM) SetText(el, text string) error {
 	node, err := d.resolve(el)
 	if err != nil {
 		return err
+	}
+	node.Set("textContent", text)
