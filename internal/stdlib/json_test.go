@@ -14,3 +14,5 @@ func TestJSONParseAndStringify(t *testing.T) {
 	}
 	stringifyFn, _, ok := Lookup("json.stringify")
 	if !ok {
+		t.Fatal("json.stringify builtin not registered")
+	}
