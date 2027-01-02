@@ -308,3 +308,5 @@ func (d *MemoryDOM) AddClass(el, name string) error {
 			return nil
 		}
 	}
+	n.classes = append(n.classes, name)
+	return nil
