@@ -94,3 +94,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 	}
 	if err := app.Dispatch("#inc", "click", nil); err != nil {
 		t.Fatalf("click dispatch failed: %v", err)
+	}
+	if !strings.Contains(app.HTML(), "Count: 1") {
