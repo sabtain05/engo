@@ -1,1 +1,4 @@
 package stdlib
+
+import (
+	"fmt"
