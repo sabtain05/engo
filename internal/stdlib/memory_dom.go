@@ -236,3 +236,5 @@ func (d *MemoryDOM) SetHTML(el, markup string) error {
 	n.rawHTML = markup
 	n.text = ""
 	n.children = nil
+	return nil
+}
