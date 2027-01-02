@@ -36,6 +36,7 @@ type Limits struct {
 	MaxTextLen        int
 	MaxOutputBytes    int
 	IO                stdlib.IOPolicy
+	DOM               stdlib.DOMBridge
 	Args              []string
 }
 
