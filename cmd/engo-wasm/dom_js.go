@@ -46,3 +46,5 @@ func (d *browserDOM) register(el js.Value) string {
 	d.handles[id] = el
 	return id
 }
+
+func (d *browserDOM) resolve(ref string) (js.Value, error) {
