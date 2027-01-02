@@ -78,3 +78,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 	}
 }
 
+func fnJSONStringify(args ...object.Object) (object.Object, error) {
+	val, err := objectToJSON(args[0], 0)
