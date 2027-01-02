@@ -56,3 +56,5 @@ func (d *MemoryDOM) allocNode(tag string) *memoryNode {
 	d.byID[id] = n
 	return n
 }
+
+func (d *MemoryDOM) appendNode(parent, child *memoryNode) {
