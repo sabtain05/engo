@@ -24,3 +24,5 @@ func TestJSONParseAndStringify(t *testing.T) {
 	m, ok := parsed.(*object.Map)
 	if !ok {
 		t.Fatalf("expected *object.Map, got %T", parsed)
+	ageKey, _ := object.MakeMapKey(&object.String{Value: "age"})
+	if _, ok := m.Pairs[ageKey].Value.(*object.Integer); !ok {
