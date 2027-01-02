@@ -135,3 +135,6 @@ func (a *App) Dispatch(elOrSelector, event string, payload map[string]any) error
 	}
 	return mem.Dispatch(elOrSelector, event, payload)
 }
+
+func (a *App) Output() string {
+	a.mu.Lock()
