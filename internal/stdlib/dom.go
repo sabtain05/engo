@@ -82,3 +82,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		if err != nil {
 			return nil, err
 		}
+		id, err := bridge.Create(tag)
+		if err != nil {
