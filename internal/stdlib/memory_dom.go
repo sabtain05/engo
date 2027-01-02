@@ -311,3 +311,6 @@ func (d *MemoryDOM) AddClass(el, name string) error {
 	n.classes = append(n.classes, name)
 	return nil
 }
+
+func (d *MemoryDOM) RemoveClass(el, name string) error {
+	d.mu.Lock()
