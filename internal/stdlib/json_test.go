@@ -40,3 +40,5 @@ func TestJSONParseAndStringify(t *testing.T) {
 
 func TestJSONErrorsAndDepth(t *testing.T) {
 	parseFn, _, _ := Lookup("json.parse")
+	stringifyFn, _, _ := Lookup("json.stringify")
+	if _, err := parseFn.Fn(&object.String{Value: "{bad"}); err == nil {
