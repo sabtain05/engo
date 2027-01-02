@@ -75,3 +75,6 @@ func (d *browserDOM) Select(selector string) (string, bool, error) {
 	}
 	return d.register(el), true, nil
 }
+
+func (d *browserDOM) SelectAll(selector string) ([]string, error) {
+	d.mu.Lock()
