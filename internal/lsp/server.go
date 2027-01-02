@@ -165,6 +165,8 @@ var builtinDocs = map[string]string{
 	"dom.get_value":    "`call dom.get_value with el.` — Reads value of a form input or textarea.",
 	"dom.set_value":    "`call dom.set_value with el and value.` — Sets value on a form input or textarea.",
 	"dom.set_attr":     "`call dom.set_attr with el and name and value.` — Sets an HTML attribute on an element.",
+	"dom.get_attr":     "`call dom.get_attr with el and name.` — Gets an HTML attribute value or nothing.",
+	"dom.set_style":    "`call dom.set_style with el and prop and value.` — Sets an inline CSS style property.",
 }
 
 var keywordDocs = map[string]string{
