@@ -62,3 +62,5 @@ func (d *MemoryDOM) appendNode(parent, child *memoryNode) {
 	child.parent = parent
 	parent.children = append(parent.children, child)
 }
+
+func (d *MemoryDOM) detachNode(n *memoryNode) {
