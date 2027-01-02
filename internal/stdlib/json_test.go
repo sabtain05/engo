@@ -44,3 +44,5 @@ func TestJSONErrorsAndDepth(t *testing.T) {
 	if _, err := parseFn.Fn(&object.String{Value: "{bad"}); err == nil {
 		t.Fatal("expected error for invalid JSON")
 	}
+	if _, err := parseFn.Fn(&object.String{Value: "123 trailing"}); err == nil {
+		t.Fatal("expected error for trailing JSON data")
