@@ -110,3 +110,5 @@ func (a *App) dispatchEvent(handlerName string, event map[string]any) error {
 func (a *App) Call(name string, args ...any) (any, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	if a.closed {
+		return nil, fmt.Errorf("engo: app is closed")
