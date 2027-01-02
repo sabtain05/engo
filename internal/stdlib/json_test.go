@@ -28,3 +28,5 @@ func TestJSONParseAndStringify(t *testing.T) {
 	if _, ok := m.Pairs[ageKey].Value.(*object.Integer); !ok {
 		t.Fatalf("expected Integer for age, got %T", m.Pairs[ageKey].Value)
 	}
+	out, err := stringifyFn.Fn(parsed)
+	if err != nil {
