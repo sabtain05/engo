@@ -42,3 +42,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 	}
 	machine := vm.New(p.bytecode)
 	machine.In = in
+	machine.Out = out
+	machine.SetLimits(opts.toLimits())
