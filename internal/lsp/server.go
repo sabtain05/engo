@@ -159,6 +159,8 @@ var builtinDocs = map[string]string{
 	"dom.append":       "`call dom.append with parent and child.` — Appends child element to parent element or selector.",
 	"dom.remove":       "`call dom.remove with el.` — Removes a DOM element from its parent.",
 	"dom.clear":        "`call dom.clear with el.` — Clears all child nodes and text inside an element.",
+	"dom.set_text":     "`call dom.set_text with el and text.` — Sets textContent of an element safely.",
+	"dom.get_text":     "`call dom.get_text with el.` — Reads textContent of an element.",
 }
 
 var keywordDocs = map[string]string{
