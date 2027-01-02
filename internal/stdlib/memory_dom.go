@@ -273,3 +273,6 @@ func (d *MemoryDOM) SetAttr(el, name, value string) error {
 	}
 	return nil
 }
+
+func (d *MemoryDOM) GetAttr(el, name string) (string, bool, error) {
+	d.mu.Lock()
