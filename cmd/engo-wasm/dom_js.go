@@ -266,3 +266,5 @@ func (d *browserDOM) ToggleClass(el, name string) (bool, error) {
 }
 
 func (d *browserDOM) On(el, event, handler string) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
