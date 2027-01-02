@@ -175,6 +175,8 @@ func jsMount(_ js.Value, args []js.Value) any {
 	var callFn js.Func
 	var unmountFn js.Func
 	callFn = js.FuncOf(func(_ js.Value, cArgs []js.Value) any {
+		if len(cArgs) < 1 || cArgs[0].Type() != js.TypeString {
+			return toJSObject(map[string]any{"ok": false, "error": "expected function name"})
 
 func jsFormat(_ js.Value, args []js.Value) any {
 	if len(args) < 1 || args[0].Type() != js.TypeString {
