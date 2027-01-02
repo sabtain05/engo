@@ -24,3 +24,5 @@ define render_app.
                 {"tag": "button", "text": "Add Task", "on": {"click": "add_task"}}
             ]},
             {"tag": "ul", "children": list_items}
+        ]
+    }.
