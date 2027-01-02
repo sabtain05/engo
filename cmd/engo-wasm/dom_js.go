@@ -236,3 +236,5 @@ func (d *browserDOM) SetStyle(el, prop, value string) error {
 func (d *browserDOM) AddClass(el, name string) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	node, err := d.resolve(el)
+	if err != nil {
