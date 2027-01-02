@@ -264,3 +264,5 @@ func (d *MemoryDOM) SetAttr(el, name, value string) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	n, err := d.resolve(el)
+	if err != nil {
+		return err
