@@ -290,3 +290,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 }
 
 const maxDOMDepth = 64
+
+func mapLookup(m *object.Map, key string) (object.Object, bool) {
