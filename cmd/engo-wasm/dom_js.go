@@ -282,3 +282,5 @@ func (d *browserDOM) On(el, event, handler string) error {
 			if k := ev.Get("key"); k.Type() == js.TypeString {
 				payload["key"] = k.String()
 			}
+			if t := ev.Get("target"); !t.IsNull() && !t.IsUndefined() {
+				if v := t.Get("value"); v.Type() == js.TypeString {
