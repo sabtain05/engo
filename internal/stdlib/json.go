@@ -44,3 +44,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 		return &object.String{Value: val}, nil
 	case json.Number:
 		if i, err := val.Int64(); err == nil {
+			return &object.Integer{Value: i}, nil
+		}
