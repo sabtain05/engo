@@ -22,3 +22,5 @@ define render_app.
             {"tag": "div", "class": "row", "children": [
                 {"tag": "input", "id": "task-input", "attrs": {"placeholder": "Add a task..."}},
                 {"tag": "button", "text": "Add Task", "on": {"click": "add_task"}}
+            ]},
+            {"tag": "ul", "children": list_items}
