@@ -28,3 +28,5 @@ func Mount(source string, opts Options) (*App, error) {
 }
 
 func (p *Program) Mount(opts Options) (*App, error) {
+	if opts.DOM == nil {
+		opts.DOM = NewMemoryDOM()
