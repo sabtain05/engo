@@ -90,3 +90,5 @@ func (d *MemoryDOM) resolve(ref string) (*memoryNode, error) {
 
 func (d *MemoryDOM) matchAll(cur *memoryNode, sel string) []*memoryNode {
 	var out []*memoryNode
+	if matchesSelector(cur, sel) {
+		out = append(out, cur)
