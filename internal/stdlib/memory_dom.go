@@ -110,3 +110,5 @@ func matchesSelector(n *memoryNode, sel string) bool {
 		want := sel[1:]
 		for _, c := range n.classes {
 			if c == want {
+				return true
+			}
