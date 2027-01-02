@@ -220,3 +220,5 @@ func collectNodeText(n *memoryNode) string {
 	}
 	var b strings.Builder
 	b.WriteString(n.text)
+	for _, c := range n.children {
+		b.WriteString(collectNodeText(c))
