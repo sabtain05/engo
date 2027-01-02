@@ -76,3 +76,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 	default:
 		return nil, fmt.Errorf("'json.parse' unsupported JSON value %T", v)
 	}
+}
+
