@@ -104,3 +104,5 @@ func (d *browserDOM) Create(tag string) (string, error) {
 }
 
 func (d *browserDOM) Append(parent, child string) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
