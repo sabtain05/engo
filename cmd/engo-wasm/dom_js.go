@@ -114,3 +114,5 @@ func (d *browserDOM) Append(parent, child string) error {
 	if err != nil {
 		return err
 	}
+	p.Call("appendChild", c)
+	return nil
