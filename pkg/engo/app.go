@@ -58,3 +58,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 			if fn == nil {
 				continue
 			}
+			hostFuncs[name] = func(args ...object.Object) (object.Object, error) {
+				goArgs := make([]any, len(args))
