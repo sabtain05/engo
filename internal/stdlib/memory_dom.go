@@ -26,3 +26,5 @@ type memoryNode struct {
 type MemoryDOM struct {
 	mu         sync.Mutex
 	nextID     int
+	title      string
+	root       *memoryNode
