@@ -2,3 +2,4 @@ use "dom".
 use "text".
 
 create variable named count set to 0.
+create variable named tasks set to ["Try Engo WASM", "Build DOM UI"].
