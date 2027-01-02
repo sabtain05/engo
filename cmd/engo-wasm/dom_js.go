@@ -90,3 +90,4 @@ func (d *browserDOM) SelectAll(selector string) ([]string, error) {
 		ids[i] = d.register(nodes.Index(i))
 	}
 	return ids, nil
+}
