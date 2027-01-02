@@ -364,3 +364,5 @@ func (d *MemoryDOM) SetTitle(title string) error {
 }
 
 func (d *MemoryDOM) Title() string {
+	d.mu.Lock()
+	defer d.mu.Unlock()
