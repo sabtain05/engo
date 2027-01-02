@@ -36,3 +36,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 		call dom.remove with inp.
 		show call to_text with toggled plus "|" plus got_val plus "|" plus got_txt plus "|" plus attr_id plus "|" plus call to_text with call length with all_p.
 	`
+	dom := engo.NewMemoryDOM()
+	app, err := engo.Mount(src, engo.DefaultSandboxOptions().WithDOM(dom))
