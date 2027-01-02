@@ -154,3 +154,5 @@ func (d *MemoryDOM) Append(parent, child string) error {
 	defer d.mu.Unlock()
 	p, err := d.resolve(parent)
 	if err != nil {
+		return err
+	}
