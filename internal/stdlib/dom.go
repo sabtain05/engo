@@ -24,3 +24,5 @@ type DOMBridge interface {
 	GetText(el string) (string, error)
 	SetHTML(el, markup string) error
 	GetValue(el string) (string, error)
+	SetValue(el, value string) error
+	SetAttr(el, name, value string) error
