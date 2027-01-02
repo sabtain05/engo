@@ -104,9 +104,13 @@ Division or modulo by zero raises a runtime error.
 `json.parse(s)`, `json.stringify(v)`
 (Parses JSON text into native Engo values and serializes Engo values to compact JSON with nesting depth capped at 64; available under `--no-io`.)
 
+### `dom`
+`dom.select(sel)`, `dom.select_all(sel)`, `dom.create(tag)`, `dom.append(parent, child)`, `dom.remove(el)`, `dom.clear(el)`, `dom.set_text(el, text)`, `dom.get_text(el)`, `dom.set_html(el, html)`, `dom.get_value(el)`, `dom.set_value(el, val)`, `dom.set_attr(el, name, val)`, `dom.get_attr(el, name)`, `dom.set_style(el, prop, val)`, `dom.add_class(el, cls)`, `dom.remove_class(el, cls)`, `dom.toggle_class(el, cls)`, `dom.on(el, event, handler)`, `dom.set_title(title)`, `dom.render(target, spec)`
+(Available in browser WASM mounts via `EngoWasm.mount` / `EngoWasm.run(..., { dom: true })` and in Go SSR/testing via `engo.Mount` + `WithMemoryDOM()`.)
+
 ## 7. Modules
 
-- `use "math".`, `use "text".`, `use "time".`, `use "sys".`, and `use "json".` declare standard library modules.
+- `use "math".`, `use "text".`, `use "time".`, `use "sys".`, `use "json".`, and `use "dom".` declare standard library modules.
 - `use "helpers.eng".` loads a local file relative to the importing file into the current namespace (enforcing `--no-io` and `--allow-dir`).
 - `use "helpers.eng" as h.` prefixes imported functions as `h.<name>`.
 - Circular imports are rejected; duplicate imports of the same file are loaded once.
