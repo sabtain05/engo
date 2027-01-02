@@ -652,5 +652,7 @@ document.querySelectorAll("pre").forEach(function (pre) {
     navigator.clipboard.writeText(code.textContent).then(function () {
       btn.textContent = "Copied!";
       setTimeout(function () { btn.textContent = "Copy"; }, 1400);
+    });
+  });
 </body>
 </html>
