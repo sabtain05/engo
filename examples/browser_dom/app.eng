@@ -14,3 +14,5 @@ define render_app.
         "class": "card",
         "children": [
             {"tag": "h1", "text": "Engo Browser DOM App"},
+            {"tag": "p", "text": "Counter: " plus call to_text with count},
+            {"tag": "div", "class": "row", "children": [
