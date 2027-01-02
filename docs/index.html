@@ -399,7 +399,8 @@ err = res.Decode("quote", &amp;quote)</code></pre>
     <p>The live interactive playground at <a class="ext" href="https://www.sabtainali.me/engo-tutorial" target="_blank" rel="noopener">sabtainali.me/engo-tutorial</a> runs directly on <code>engo.wasm</code>, including live source formatting via <code>engo fmt</code>.</p>
     <h3 class="sub">Exported JavaScript API (<code>globalThis.EngoWasm</code>)</h3>
     <ul>
-      <li><code>EngoWasm.run(source, options?)</code> — runs sandboxed Engo source and returns <code>{ ok, output, error, exitCode, durationMs, globals }</code></li>
+      <li><code>EngoWasm.run(source, options?)</code> — runs sandboxed Engo source (pass <code>{ dom: true }</code> for one-shot DOM scripts) and returns <code>{ ok, output, error, exitCode, durationMs, globals }</code></li>
+      <li><code>EngoWasm.mount(source, options?)</code> — mounts a live interactive Engo DOM UI app with persistent state and returns <code>{ ok, output, globals, call(fn, ...args), unmount() }</code></li>
       <li><code>EngoWasm.check(source)</code> — validates syntax, imports, and bytecode compilation without running</li>
       <li><code>EngoWasm.format(source)</code> — formats Engo source using the native Go formatter</li>
       <li><code>EngoWasm.version</code> — active Engo runtime version string (<code>"1.5.0"</code>)</li>
