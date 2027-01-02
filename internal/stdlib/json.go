@@ -48,3 +48,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 		}
 		f, err := val.Float64()
 		if err != nil {
+			return nil, fmt.Errorf("'json.parse' invalid number %q", val)
+		}
