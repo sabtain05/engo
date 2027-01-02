@@ -8,3 +8,5 @@ import (
 )
 
 func TestJSONParseAndStringify(t *testing.T) {
+	parseFn, _, ok := Lookup("json.parse")
+	if !ok {
