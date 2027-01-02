@@ -204,3 +204,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		if err != nil {
 			return nil, err
 		}
+		prop, err := expectString("dom.set_style", args[1])
+		if err != nil {
