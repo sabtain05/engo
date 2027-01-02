@@ -398,3 +398,4 @@ func (d *MemoryDOM) Dispatch(elOrSelector, event string, payload map[string]any)
 		}
 	}
 	return nil
+}
