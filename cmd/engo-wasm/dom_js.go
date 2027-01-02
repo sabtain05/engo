@@ -91,3 +91,6 @@ func (d *browserDOM) SelectAll(selector string) ([]string, error) {
 	}
 	return ids, nil
 }
+
+func (d *browserDOM) Create(tag string) (string, error) {
+	d.mu.Lock()
