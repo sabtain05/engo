@@ -158,3 +158,5 @@ func (d *browserDOM) GetText(el string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	return node.Get("textContent").String(), nil
+}
