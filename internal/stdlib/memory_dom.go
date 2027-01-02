@@ -64,3 +64,5 @@ func (d *MemoryDOM) appendNode(parent, child *memoryNode) {
 }
 
 func (d *MemoryDOM) detachNode(n *memoryNode) {
+	if n.parent == nil {
+		return
