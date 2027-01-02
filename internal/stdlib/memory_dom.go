@@ -28,3 +28,5 @@ type MemoryDOM struct {
 	nextID     int
 	title      string
 	root       *memoryNode
+	byID       map[string]*memoryNode
+	dispatcher DOMEventHandler
