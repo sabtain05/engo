@@ -26,3 +26,5 @@ type DOMBridge interface {
 	GetValue(el string) (string, error)
 	SetValue(el, value string) error
 	SetAttr(el, name, value string) error
+	GetAttr(el, name string) (string, bool, error)
+	SetStyle(el, prop, value string) error
