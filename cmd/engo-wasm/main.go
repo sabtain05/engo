@@ -163,6 +163,8 @@ func jsMount(_ js.Value, args []js.Value) any {
 		return toJSObject(map[string]any{"ok": false, "error": err.Error()})
 	}
 	opts, _ := buildOptions(req)
+	opts.DOM = newBrowserDOM()
+	app, mountErr := engo.Mount(source, opts)
 
 func jsFormat(_ js.Value, args []js.Value) any {
 	if len(args) < 1 || args[0].Type() != js.TypeString {
