@@ -308,3 +308,5 @@ func (d *browserDOM) SetTitle(title string) error {
 	defer d.mu.Unlock()
 	doc, err := d.document()
 	if err != nil {
+		return err
+	}
