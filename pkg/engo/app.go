@@ -94,3 +94,5 @@ func (a *App) dispatchEvent(handlerName string, event map[string]any) error {
 	arity, ok := a.machine.FunctionArity(handlerName)
 	if !ok {
 		return fmt.Errorf("engo: event handler %q not found", handlerName)
+	}
+	if arity == 0 {
