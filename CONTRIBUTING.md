@@ -14,3 +14,5 @@ go build -o engo ./cmd/engo
 ```
 
 ## Repository Layout
+
+- `cmd/engo/` — CLI entrypoint (`run`, `repl`, `fmt`, `check`, `test`, `build`, `lsp`)
