@@ -337,3 +337,5 @@ func TestJSONStdlibSandboxed(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
+	want := "Ada\n{\"ok\":true,\"score\":99}\n"
+	if res.Output != want {
