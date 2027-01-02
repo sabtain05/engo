@@ -232,3 +232,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		}
 		cls, err := expectString("dom.remove_class", args[1])
 		if err != nil {
+			return nil, err
+		}
