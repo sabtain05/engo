@@ -207,3 +207,6 @@ func (d *browserDOM) SetAttr(el, name, value string) error {
 	node.Call("setAttribute", name, value)
 	return nil
 }
+
+func (d *browserDOM) GetAttr(el, name string) (string, bool, error) {
+	d.mu.Lock()
