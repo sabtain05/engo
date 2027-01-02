@@ -268,3 +268,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		if err := bridge.On(el, event, handler); err != nil {
 			return nil, err
 		}
+		return object.Nothing, nil
+	case "dom.set_title":
