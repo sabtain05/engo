@@ -20,3 +20,5 @@ go build -o engo ./cmd/engo
 - `pkg/engo/` — Public embeddable Go rules engine API
 - `internal/` — Lexer, parser, compiler, optimizer, bytecode VM, stdlib, and LSP server
 - `editors/vscode/` — Official zero-dependency VS Code extension
+- `docs/` — Language specification (`LANGUAGE.md`) and static documentation site
+- `examples/` — Standalone `.eng` programs and Go embedding examples
