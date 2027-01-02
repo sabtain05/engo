@@ -284,3 +284,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 			return nil, err
 		}
 		return renderDOMTree(bridge, target, args[1])
+	default:
+		return nil, fmt.Errorf("unknown DOM builtin '%s'", name)
