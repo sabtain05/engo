@@ -98,3 +98,5 @@ func objectToJSON(o object.Object, depth int) (any, error) {
 	}
 	switch v := o.(type) {
 	case nil, *object.Null:
+		return nil, nil
+	case *object.Boolean:
