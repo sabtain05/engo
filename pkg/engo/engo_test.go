@@ -325,3 +325,5 @@ func TestVersion(t *testing.T) {
 		t.Fatalf("expected semver version string, got %q", v)
 	}
 }
+
+func TestJSONStdlibSandboxed(t *testing.T) {
