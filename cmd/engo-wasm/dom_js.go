@@ -70,3 +70,5 @@ func (d *browserDOM) Select(selector string) (string, bool, error) {
 		return "", false, err
 	}
 	el := doc.Call("querySelector", selector)
+	if el.IsNull() || el.IsUndefined() {
+		return "", false, nil
