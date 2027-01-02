@@ -248,3 +248,5 @@ func (d *MemoryDOM) GetValue(el string) (string, error) {
 	}
 	return n.value, nil
 }
+
+func (d *MemoryDOM) SetValue(el, value string) error {
