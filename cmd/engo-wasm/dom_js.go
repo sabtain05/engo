@@ -220,3 +220,4 @@ func (d *browserDOM) GetAttr(el, name string) (string, bool, error) {
 		return "", false, nil
 	}
 	return v.String(), true, nil
+}
