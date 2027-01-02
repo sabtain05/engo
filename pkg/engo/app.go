@@ -56,3 +56,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 		for name, fn := range opts.Funcs {
 			fn := fn
 			if fn == nil {
+				continue
+			}
