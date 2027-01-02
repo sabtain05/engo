@@ -218,3 +218,5 @@ func collectNodeText(n *memoryNode) string {
 	if len(n.children) == 0 {
 		return n.text
 	}
+	var b strings.Builder
+	b.WriteString(n.text)
