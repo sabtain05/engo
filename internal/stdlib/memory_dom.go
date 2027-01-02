@@ -30,3 +30,4 @@ type MemoryDOM struct {
 	root       *memoryNode
 	byID       map[string]*memoryNode
 	dispatcher DOMEventHandler
+}
