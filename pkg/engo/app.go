@@ -100,3 +100,5 @@ func (a *App) dispatchEvent(handlerName string, event map[string]any) error {
 		return err
 	}
 	evObj, err := toObject(event)
+	if err != nil {
+		return err
