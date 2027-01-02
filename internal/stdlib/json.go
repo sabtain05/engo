@@ -122,3 +122,5 @@ func objectToJSON(o object.Object, depth int) (any, error) {
 		return out, nil
 	case *object.Map:
 		out := make(map[string]any, len(v.Pairs))
+		for _, pair := range v.Pairs {
+			conv, err := objectToJSON(pair.Value, depth+1)
