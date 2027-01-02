@@ -36,3 +36,5 @@ type DOMBridge interface {
 	SetEventDispatcher(fn DOMEventHandler)
 	Close()
 }
+
+func IsDOMBuiltin(name string) bool {
