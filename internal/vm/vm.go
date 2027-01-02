@@ -100,6 +100,7 @@ func (vm *VM) SetLimits(l Limits) {
 	vm.MaxTextLen = l.MaxTextLen
 	vm.MaxOutputBytes = l.MaxOutputBytes
 	vm.IO = l.IO
+	vm.DOM = l.DOM
 	vm.Args = l.Args
 }
 
