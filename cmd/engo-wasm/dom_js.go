@@ -256,3 +256,5 @@ func (d *browserDOM) RemoveClass(el, name string) error {
 }
 
 func (d *browserDOM) ToggleClass(el, name string) (bool, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
