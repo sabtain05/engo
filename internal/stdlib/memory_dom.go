@@ -20,3 +20,5 @@ type memoryNode struct {
 	classes   []string
 	listeners map[string][]string
 	children  []*memoryNode
+	parent    *memoryNode
+}
