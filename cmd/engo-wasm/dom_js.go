@@ -318,3 +318,4 @@ func (d *browserDOM) SetEventDispatcher(fn stdlib.DOMEventHandler) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	d.dispatcher = fn
+}
