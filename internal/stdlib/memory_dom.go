@@ -127,3 +127,6 @@ func (d *MemoryDOM) Select(selector string) (string, bool, error) {
 	}
 	return matches[0].id, true, nil
 }
+
+func (d *MemoryDOM) SelectAll(selector string) ([]string, error) {
+	d.mu.Lock()
