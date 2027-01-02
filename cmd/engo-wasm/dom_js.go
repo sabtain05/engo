@@ -25,3 +25,6 @@ type browserDOM struct {
 	listeners  []boundListener
 	dispatcher stdlib.DOMEventHandler
 }
+
+func newBrowserDOM() *browserDOM {
+	return &browserDOM{
