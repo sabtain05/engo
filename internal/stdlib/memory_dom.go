@@ -326,3 +326,4 @@ func (d *MemoryDOM) RemoveClass(el, name string) error {
 		}
 	}
 	return nil
+}
