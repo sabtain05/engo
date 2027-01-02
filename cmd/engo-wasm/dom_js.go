@@ -139,3 +139,6 @@ func (d *browserDOM) Clear(el string) error {
 	node.Set("innerHTML", "")
 	return nil
 }
+
+func (d *browserDOM) SetText(el, text string) error {
+	d.mu.Lock()
