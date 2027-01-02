@@ -379,6 +379,8 @@ err = res.Decode("quote", &amp;quote)</code></pre>
     <p>Compile the real Go bytecode VM, formatter, and standard library straight to WebAssembly for browsers and Node.js—zero duplicate JavaScript interpreter and 100% behavior parity with the native CLI:</p>
     <pre><code>GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o engo.wasm ./cmd/engo-wasm</code></pre>
     <p>The live interactive playground at <a class="ext" href="https://www.sabtainali.me/engo-tutorial" target="_blank" rel="noopener">sabtainali.me/engo-tutorial</a> runs directly on <code>engo.wasm</code>, including live source formatting via <code>engo fmt</code>.</p>
+    <h3 class="sub">Exported JavaScript API (<code>globalThis.EngoWasm</code>)</h3>
+    <ul>
   </section>
 
   <section id="use-cases">
