@@ -82,3 +82,5 @@ func fnJSONStringify(args ...object.Object) (object.Object, error) {
 	val, err := objectToJSON(args[0], 0)
 	if err != nil {
 		return nil, err
+	}
+	var buf bytes.Buffer
