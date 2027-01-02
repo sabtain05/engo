@@ -169,6 +169,8 @@ func (vm *VM) FunctionArity(name string) (int, bool) {
 
 func (vm *VM) CallFunction(name string, args ...object.Object) (object.Object, error) {
 	fnIdx := -1
+	for i, fn := range vm.functions {
+		if fn.Name == name {
 
 func (vm *VM) ensureGlobal(slot int) {
 	if slot < len(vm.globals) {
