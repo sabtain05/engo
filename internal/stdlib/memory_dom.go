@@ -192,3 +192,5 @@ func (d *MemoryDOM) Clear(el string) error {
 }
 
 func (d *MemoryDOM) SetText(el, text string) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
