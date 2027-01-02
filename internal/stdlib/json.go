@@ -24,3 +24,5 @@ func fnJSONParse(args ...object.Object) (object.Object, error) {
 	if err := dec.Decode(&parsed); err != nil {
 		return nil, fmt.Errorf("'json.parse' invalid JSON: %v", err)
 	}
+	var extra any
+	if err := dec.Decode(&extra); err != io.EOF {
