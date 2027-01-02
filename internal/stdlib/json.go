@@ -62,3 +62,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 		}
 		return &object.List{Elements: elems}, nil
 	case map[string]any:
+		pairs := make(map[object.MapKey]object.MapPair, len(val))
+		for k, item := range val {
