@@ -134,3 +134,5 @@ func (d *MemoryDOM) SelectAll(selector string) ([]string, error) {
 	matches := d.matchAll(d.root, strings.TrimSpace(selector))
 	ids := make([]string, len(matches))
 	for i, m := range matches {
+		ids[i] = m.id
+	}
