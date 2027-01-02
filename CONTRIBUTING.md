@@ -10,3 +10,5 @@ Requires **Go 1.24+** (zero external Go dependencies):
 git clone https://github.com/sabtain05/engo.git
 cd engo
 go test -race ./...
+go build -o engo ./cmd/engo
+```
