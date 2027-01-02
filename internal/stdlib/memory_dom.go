@@ -238,3 +238,5 @@ func (d *MemoryDOM) SetHTML(el, markup string) error {
 	n.children = nil
 	return nil
 }
+
+func (d *MemoryDOM) GetValue(el string) (string, error) {
