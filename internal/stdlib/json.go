@@ -58,3 +58,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 			if err != nil {
 				return nil, err
 			}
+			elems[i] = elem
+		}
