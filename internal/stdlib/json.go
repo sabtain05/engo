@@ -28,3 +28,5 @@ func fnJSONParse(args ...object.Object) (object.Object, error) {
 	if err := dec.Decode(&extra); err != io.EOF {
 		return nil, fmt.Errorf("'json.parse' unexpected trailing data")
 	}
+	return jsonToObject(parsed, 0)
+}
