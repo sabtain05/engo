@@ -29,3 +29,5 @@ go build -o engo ./cmd/engo
 2. Run `go test -race ./...` and add unit tests covering your change.
 3. If you touch runtime/stdlib behavior, also verify the WebAssembly build: `GOOS=js GOARCH=wasm go build ./cmd/engo-wasm`.
 4. Keep `docs/LANGUAGE.md`, `docs/index.html`, and `README.md` in sync for user-facing changes.
+
+## Finding Something to Work On
