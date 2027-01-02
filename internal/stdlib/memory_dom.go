@@ -22,3 +22,5 @@ type memoryNode struct {
 	children  []*memoryNode
 	parent    *memoryNode
 }
+
+type MemoryDOM struct {
