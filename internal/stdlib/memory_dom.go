@@ -96,3 +96,5 @@ func (d *MemoryDOM) matchAll(cur *memoryNode, sel string) []*memoryNode {
 	for _, c := range cur.children {
 		out = append(out, d.matchAll(c, sel)...)
 	}
+	return out
+}
