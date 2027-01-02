@@ -286,3 +286,5 @@ func (d *MemoryDOM) GetAttr(el, name string) (string, bool, error) {
 }
 
 func (d *MemoryDOM) SetStyle(el, prop, value string) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
