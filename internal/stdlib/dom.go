@@ -198,3 +198,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		if !ok {
 			return object.Nothing, nil
 		}
+		return &object.String{Value: val}, nil
+	case "dom.set_style":
