@@ -16,3 +16,5 @@ define render_app.
             {"tag": "h1", "text": "Engo Browser DOM App"},
             {"tag": "p", "text": "Counter: " plus call to_text with count},
             {"tag": "div", "class": "row", "children": [
+                {"tag": "button", "text": "+1", "on": {"click": "increment"}},
+                {"tag": "button", "text": "Reset", "on": {"click": "reset_count"}}
