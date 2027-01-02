@@ -66,3 +66,5 @@ func (d *browserDOM) Select(selector string) (string, bool, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	doc, err := d.document()
+	if err != nil {
+		return "", false, err
