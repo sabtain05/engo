@@ -104,3 +104,5 @@ func objectToJSON(o object.Object, depth int) (any, error) {
 	case *object.Integer:
 		return v.Value, nil
 	case *object.Float:
+		if math.IsNaN(v.Value) || math.IsInf(v.Value, 0) {
+			return nil, fmt.Errorf("'json.stringify' cannot encode non-finite number")
