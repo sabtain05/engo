@@ -90,3 +90,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 	}
 	defer app.Close()
 	if !strings.Contains(app.HTML(), "Count: 0") {
+		t.Fatalf("expected initial Count: 0, got %s", app.HTML())
+	}
