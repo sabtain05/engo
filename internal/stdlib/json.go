@@ -110,3 +110,5 @@ func objectToJSON(o object.Object, depth int) (any, error) {
 		return v.Value, nil
 	case *object.String:
 		return v.Value, nil
+	case *object.List:
+		out := make([]any, len(v.Elements))
