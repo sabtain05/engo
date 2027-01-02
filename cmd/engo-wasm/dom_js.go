@@ -17,3 +17,6 @@ type boundListener struct {
 	event string
 	fn    js.Func
 }
+
+type browserDOM struct {
+	mu         sync.Mutex
