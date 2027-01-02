@@ -96,3 +96,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		if err != nil {
 			return nil, err
 		}
+		if err := bridge.Append(parent, child); err != nil {
+			return nil, err
