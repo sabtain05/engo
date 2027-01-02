@@ -92,3 +92,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		if err != nil {
 			return nil, err
 		}
+		child, err := expectString("dom.append", args[1])
+		if err != nil {
