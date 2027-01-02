@@ -272,3 +272,4 @@ func (d *MemoryDOM) SetAttr(el, name, value string) error {
 		n.value = value
 	}
 	return nil
+}
