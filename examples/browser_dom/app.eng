@@ -26,3 +26,4 @@ define render_app.
             {"tag": "ul", "children": list_items}
         ]
     }.
+end define.
