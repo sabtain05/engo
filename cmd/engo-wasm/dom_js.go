@@ -102,3 +102,5 @@ func (d *browserDOM) Create(tag string) (string, error) {
 	el := doc.Call("createElement", strings.TrimSpace(tag))
 	return d.register(el), nil
 }
+
+func (d *browserDOM) Append(parent, child string) error {
