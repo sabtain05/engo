@@ -186,3 +186,5 @@ func (d *MemoryDOM) Clear(el string) error {
 		c.parent = nil
 	}
 	n.children = nil
+	n.text = ""
+	n.rawHTML = ""
