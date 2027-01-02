@@ -555,6 +555,9 @@ err = res.Decode("quote", &amp;quote)</code></pre>
 create variable named cfg set to call json.parse with "{\"env\":\"prod\",\"retries\":3}".
 show cfg["env"].
 show call json.stringify with {"ok": true, "retries": cfg["retries"]}.</code></pre>
+
+    <h3 class="sub">dom (Browser UI &amp; SSR)</h3>
+    <p><code>dom.select(sel)</code>, <code>dom.select_all(sel)</code>, <code>dom.create(tag)</code>, <code>dom.append(parent, child)</code>, <code>dom.remove(el)</code>, <code>dom.clear(el)</code>, <code>dom.set_text(el, text)</code>, <code>dom.get_text(el)</code>, <code>dom.set_html(el, html)</code>, <code>dom.get_value(el)</code>, <code>dom.set_value(el, val)</code>, <code>dom.set_attr(el, k, v)</code>, <code>dom.get_attr(el, k)</code>, <code>dom.set_style(el, prop, val)</code>, <code>dom.add_class(el, cls)</code>, <code>dom.remove_class(el, cls)</code>, <code>dom.toggle_class(el, cls)</code>, <code>dom.on(el, event, handler)</code>, <code>dom.set_title(title)</code>, <code>dom.render(target, spec)</code></p>
   </section>
 
   <section id="security">
