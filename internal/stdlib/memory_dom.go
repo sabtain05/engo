@@ -446,3 +446,5 @@ func writeNodeHTML(b *strings.Builder, n *memoryNode) {
 			b.WriteByte('"')
 		}
 	}
+	b.WriteByte('>')
+	if n.rawHTML != "" {
