@@ -216,3 +216,5 @@ func (d *browserDOM) GetAttr(el, name string) (string, bool, error) {
 		return "", false, err
 	}
 	v := node.Call("getAttribute", name)
+	if v.IsNull() || v.IsUndefined() {
+		return "", false, nil
