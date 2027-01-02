@@ -31,3 +31,5 @@ go build -o engo ./cmd/engo
 4. Keep `docs/LANGUAGE.md`, `docs/index.html`, and `README.md` in sync for user-facing changes.
 
 ## Finding Something to Work On
+
+Check open issues labeled `good first issue` on [GitHub Issues](https://github.com/sabtain05/engo/issues), or open a new issue to discuss larger language proposals before writing code.
