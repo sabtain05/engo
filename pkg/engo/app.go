@@ -112,3 +112,5 @@ func (a *App) Call(name string, args ...any) (any, error) {
 	defer a.mu.Unlock()
 	if a.closed {
 		return nil, fmt.Errorf("engo: app is closed")
+	}
+	objArgs := make([]object.Object, len(args))
