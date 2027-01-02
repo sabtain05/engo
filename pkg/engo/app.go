@@ -54,3 +54,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 	if len(opts.Funcs) > 0 {
 		hostFuncs := make(map[string]vm.HostFunc, len(opts.Funcs))
 		for name, fn := range opts.Funcs {
+			fn := fn
+			if fn == nil {
