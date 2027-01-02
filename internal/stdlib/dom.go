@@ -416,3 +416,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 					return "", err
 				}
 			}
+		}
+		if v, ok := mapLookup(node, "children"); ok {
