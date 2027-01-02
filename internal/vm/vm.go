@@ -76,6 +76,7 @@ type VM struct {
 	MaxOutputBytes    int
 	outputBytes       int
 	IO                stdlib.IOPolicy
+	DOM               stdlib.DOMBridge
 	Args              []string
 	HostFuncs         map[string]HostFunc
 }
