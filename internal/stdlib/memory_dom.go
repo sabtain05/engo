@@ -422,3 +422,5 @@ func writeNodeHTML(b *strings.Builder, n *memoryNode) {
 		keys := make([]string, 0, len(n.styles))
 		for k := range n.styles {
 			keys = append(keys, k)
+		}
+		sort.Strings(keys)
