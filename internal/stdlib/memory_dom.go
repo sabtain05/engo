@@ -327,3 +327,6 @@ func (d *MemoryDOM) RemoveClass(el, name string) error {
 	}
 	return nil
 }
+
+func (d *MemoryDOM) ToggleClass(el, name string) (bool, error) {
+	d.mu.Lock()
