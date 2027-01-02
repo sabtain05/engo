@@ -691,6 +691,8 @@ document.querySelectorAll("pre").forEach(function (pre) {
 });
 (function () {
   var y = new Date().getFullYear();
+  var el = document.getElementById("engo-year");
+  if (el) el.textContent = y > 2026 ? "2026\u2013" + y : String(y);
 </script>
 </body>
 </html>
