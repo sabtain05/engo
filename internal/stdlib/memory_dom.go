@@ -184,3 +184,5 @@ func (d *MemoryDOM) Clear(el string) error {
 	}
 	for _, c := range n.children {
 		c.parent = nil
+	}
+	n.children = nil
