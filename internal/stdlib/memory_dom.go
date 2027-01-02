@@ -350,3 +350,5 @@ func (d *MemoryDOM) On(el, event, handler string) error {
 	defer d.mu.Unlock()
 	n, err := d.resolve(el)
 	if err != nil {
+		return err
+	}
