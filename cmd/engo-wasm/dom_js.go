@@ -238,3 +238,5 @@ func (d *browserDOM) AddClass(el, name string) error {
 	defer d.mu.Unlock()
 	node, err := d.resolve(el)
 	if err != nil {
+		return err
+	}
