@@ -40,3 +40,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 	if in == nil {
 		in = strings.NewReader("")
 	}
+	machine := vm.New(p.bytecode)
+	machine.In = in
