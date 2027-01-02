@@ -408,3 +408,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 		}
 		if v, ok := mapLookup(node, "on"); ok {
 			events, err := expectMap("dom.render", v)
+			if err != nil {
+				return "", err
