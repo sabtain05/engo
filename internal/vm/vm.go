@@ -410,6 +410,8 @@ func (vm *VM) Run() (err error) {
 			switch {
 			case stdlib.IsFileIOBuiltin(b.Name):
 				res, err = stdlib.CallFileIO(b.Name, vm.IO, args...)
+			case stdlib.IsDOMBuiltin(b.Name):
+				res, err = stdlib.CallDOM(b.Name, vm.DOM, args...)
 			case b.Name == "time.sleep":
 				iv, ok := args[0].(*object.Integer)
 				if !ok {
