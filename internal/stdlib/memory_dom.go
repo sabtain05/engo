@@ -46,3 +46,5 @@ func NewMemoryDOM() *MemoryDOM {
 func (d *MemoryDOM) allocNode(tag string) *memoryNode {
 	d.nextID++
 	id := "el-" + strconv.Itoa(d.nextID)
+	n := &memoryNode{
+		id:        id,
