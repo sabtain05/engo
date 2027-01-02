@@ -106,3 +106,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 	}
 	ret, err := app.Call("add_delta", 4)
 	if err != nil {
+		t.Fatalf("App.Call failed: %v", err)
+	}
