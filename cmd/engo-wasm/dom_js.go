@@ -78,3 +78,5 @@ func (d *browserDOM) Select(selector string) (string, bool, error) {
 
 func (d *browserDOM) SelectAll(selector string) ([]string, error) {
 	d.mu.Lock()
+	defer d.mu.Unlock()
+	doc, err := d.document()
