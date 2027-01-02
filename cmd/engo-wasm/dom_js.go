@@ -42,3 +42,5 @@ func (d *browserDOM) document() (js.Value, error) {
 
 func (d *browserDOM) register(el js.Value) string {
 	d.nextID++
+	id := "el-" + strconv.Itoa(d.nextID)
+	d.handles[id] = el
