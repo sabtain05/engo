@@ -458,3 +458,4 @@ func writeNodeHTML(b *strings.Builder, n *memoryNode) {
 	b.WriteString("</")
 	b.WriteString(n.tag)
 	b.WriteByte('>')
+}
