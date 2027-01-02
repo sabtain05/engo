@@ -108,3 +108,5 @@ func objectToJSON(o object.Object, depth int) (any, error) {
 			return nil, fmt.Errorf("'json.stringify' cannot encode non-finite number")
 		}
 		return v.Value, nil
+	case *object.String:
+		return v.Value, nil
