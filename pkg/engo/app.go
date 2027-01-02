@@ -20,3 +20,5 @@ type App struct {
 }
 
 func Mount(source string, opts Options) (*App, error) {
+	prog, err := Compile(source, opts)
+	if err != nil {
