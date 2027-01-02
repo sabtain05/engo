@@ -46,3 +46,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 		if i, err := val.Int64(); err == nil {
 			return &object.Integer{Value: i}, nil
 		}
+		f, err := val.Float64()
+		if err != nil {
