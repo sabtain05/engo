@@ -7,6 +7,10 @@ All notable changes to Engo are documented in this file.
 ### Added
 - **Built-in `json` standard library module**: Added `use "json".` with `json.parse(s)` and `json.stringify(v)` (preserving 64-bit integers, enforcing max nesting depth, rejecting trailing data, and wired into `engo lsp` completions and hover docs).
 - **Contributor guide & 1-line install**: Added `CONTRIBUTING.md` and `go install github.com/sabtain05/engo/cmd/engo@latest` quickstart instructions.
+- **Native LSP document formatting (`textDocument/formatting`)**: Advertised `documentFormattingProvider` in `engo lsp` with full-document UTF-16/CRLF edits and invalid-syntax protection (#25 by @bashmohandes-ahmed).
+
+### Changed
+- Bumped CLI, LSP server, `pkg/engo`, language spec, and Tree-sitter versions to `1.5.0` and upgraded `docs/index.html` with hero quick-actions, `EngoWasm` JS API reference, JSON example, copy buttons, and community links.
 
 ## [1.4.0] - 2027-01-01
 
