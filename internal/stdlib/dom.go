@@ -148,3 +148,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		}
 		if err := bridge.SetHTML(el, markup); err != nil {
 			return nil, err
+		}
+		return object.Nothing, nil
