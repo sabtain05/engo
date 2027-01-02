@@ -272,3 +272,5 @@ func (d *browserDOM) On(el, event, handler string) error {
 	if err != nil {
 		return err
 	}
+	cb := js.FuncOf(func(_ js.Value, args []js.Value) any {
+		payload := map[string]any{"type": event, "target": el}
