@@ -32,3 +32,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 		create variable named attr_id set to call dom.get_attr with found and "id".
 		create variable named badge set to call dom.create with "span".
 		call dom.set_html with badge and "<b>ok</b>".
+		call dom.append with box and badge.
+		call dom.remove with inp.
