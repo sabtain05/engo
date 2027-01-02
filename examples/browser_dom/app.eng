@@ -1,2 +1,4 @@
 use "dom".
 use "text".
+
+create variable named count set to 0.
