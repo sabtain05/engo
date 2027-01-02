@@ -32,3 +32,5 @@ func TestJSONParseAndStringify(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected stringify error: %v", err)
 	}
+	want := `{"age":42,"empty":null,"html":"<a>&b","ok":true,"price":9.5,"tags":["a","b"]}`
+	if out.(*object.String).Value != want {
