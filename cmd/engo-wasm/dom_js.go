@@ -330,3 +330,4 @@ func (d *browserDOM) Close() {
 	d.listeners = nil
 	d.handles = make(map[string]js.Value)
 	d.dispatcher = nil
+}
