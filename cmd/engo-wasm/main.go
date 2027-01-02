@@ -169,6 +169,8 @@ func jsMount(_ js.Value, args []js.Value) any {
 		return toJSObject(map[string]any{"ok": false, "error": mountErr.Error()})
 	}
 	ctrl := js.Global().Get("Object").New()
+	ctrl.Set("ok", true)
+	ctrl.Set("output", app.Output())
 
 func jsFormat(_ js.Value, args []js.Value) any {
 	if len(args) < 1 || args[0].Type() != js.TypeString {
