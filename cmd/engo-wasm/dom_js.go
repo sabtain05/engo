@@ -164,3 +164,5 @@ func (d *browserDOM) GetText(el string) (string, error) {
 func (d *browserDOM) SetHTML(el, markup string) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	node, err := d.resolve(el)
+	if err != nil {
