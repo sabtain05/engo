@@ -8,3 +8,5 @@ import (
 )
 
 func TestDOMImperativeAPIs(t *testing.T) {
+	src := `
+		use "dom".
