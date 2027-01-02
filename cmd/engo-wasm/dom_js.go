@@ -84,3 +84,5 @@ func (d *browserDOM) SelectAll(selector string) ([]string, error) {
 		return nil, err
 	}
 	nodes := doc.Call("querySelectorAll", selector)
+	n := nodes.Length()
+	ids := make([]string, n)
