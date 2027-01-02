@@ -116,3 +116,5 @@ func (a *App) Call(name string, args ...any) (any, error) {
 	objArgs := make([]object.Object, len(args))
 	for i, arg := range args {
 		o, err := toObject(arg)
+		if err != nil {
+			return nil, err
