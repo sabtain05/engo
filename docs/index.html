@@ -562,6 +562,8 @@ show call json.stringify with {"ok": true, "retries": cfg["retries"]}.</code></p
 create variable named count set to 0.
 define render_ui.
     call dom.render with "#app" and {"tag": "button", "text": "Clicks: " plus call to_text with count, "on": {"click": "increment"}}.
+end define.
+define increment.
   </section>
 
   <section id="security">
