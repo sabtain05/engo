@@ -138,3 +138,5 @@ func (a *App) Dispatch(elOrSelector, event string, payload map[string]any) error
 
 func (a *App) Output() string {
 	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.buf.String()
