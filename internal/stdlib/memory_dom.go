@@ -390,3 +390,5 @@ func (d *MemoryDOM) Dispatch(elOrSelector, event string, payload map[string]any)
 	}
 	d.mu.Unlock()
 	if dispatcher == nil {
+		return nil
+	}
