@@ -24,3 +24,4 @@ type browserDOM struct {
 	handles    map[string]js.Value
 	listeners  []boundListener
 	dispatcher stdlib.DOMEventHandler
+}
