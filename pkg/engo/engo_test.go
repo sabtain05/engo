@@ -339,3 +339,5 @@ func TestJSONStdlibSandboxed(t *testing.T) {
 	}
 	want := "Ada\n{\"ok\":true,\"score\":99}\n"
 	if res.Output != want {
+		t.Fatalf("got %q, want %q", res.Output, want)
+	}
