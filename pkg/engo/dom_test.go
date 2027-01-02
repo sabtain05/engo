@@ -40,3 +40,5 @@ func TestDOMImperativeAPIs(t *testing.T) {
 	app, err := engo.Mount(src, engo.DefaultSandboxOptions().WithDOM(dom))
 	if err != nil {
 		t.Fatalf("mount failed: %v", err)
+	}
+	defer app.Close()
