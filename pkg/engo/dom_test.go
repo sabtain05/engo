@@ -84,3 +84,5 @@ func TestDOMReactiveRenderAndEvents(t *testing.T) {
 		end define.
 		call render_ui.
 	`
+	app, err := engo.Mount(src, engo.DefaultSandboxOptions().WithMemoryDOM())
+	if err != nil {
