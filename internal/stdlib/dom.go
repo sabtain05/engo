@@ -186,3 +186,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 		el, err := expectString("dom.get_attr", args[0])
 		if err != nil {
 			return nil, err
+		}
+		attr, err := expectString("dom.get_attr", args[1])
