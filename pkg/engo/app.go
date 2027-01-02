@@ -34,3 +34,5 @@ func (p *Program) Mount(opts Options) (*App, error) {
 	var buf bytes.Buffer
 	var out io.Writer = &buf
 	if opts.Stdout != nil {
+		out = io.MultiWriter(&buf, opts.Stdout)
+	}
