@@ -31,3 +31,6 @@ type MemoryDOM struct {
 	byID       map[string]*memoryNode
 	dispatcher DOMEventHandler
 }
+
+func NewMemoryDOM() *MemoryDOM {
+	d := &MemoryDOM{
