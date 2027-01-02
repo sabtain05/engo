@@ -145,6 +145,8 @@ var builtinDocs = map[string]string{
 	"sys.env":          "`call sys.env with key.` — Returns environment variable or nothing (blocked under --no-io).",
 	"sys.read_line":    "`call sys.read_line.` — Reads one line from stdin without prompt.",
 	"sys.exit":         "`call sys.exit with code.` — Exits process immediately with code 0–255.",
+	"json.parse":       "`call json.parse with s.` — Parses JSON text into Engo maps, lists, numbers, booleans, text, or nothing.",
+	"json.stringify":   "`call json.stringify with v.` — Serializes an Engo value into compact JSON text.",
 }
 
 var keywordDocs = map[string]string{
