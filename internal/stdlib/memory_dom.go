@@ -442,3 +442,5 @@ func writeNodeHTML(b *strings.Builder, n *memoryNode) {
 			b.WriteByte(' ')
 			b.WriteString(k)
 			b.WriteString(`="`)
+			b.WriteString(html.EscapeString(n.attrs[k]))
+			b.WriteByte('"')
