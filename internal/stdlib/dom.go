@@ -362,3 +362,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 				return "", err
 			}
 		}
+		if v, ok := mapLookup(node, "class"); ok {
+			for _, cls := range strings.Fields(object.Display(v)) {
