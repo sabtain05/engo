@@ -8,3 +8,5 @@ import (
 	"sync"
 
 	"github.com/sabtain05/engo/internal/object"
+	"github.com/sabtain05/engo/internal/vm"
+)
