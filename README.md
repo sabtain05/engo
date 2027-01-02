@@ -34,7 +34,13 @@ end each.
 
 ## Install & Build
 
-Requires Go 1.24+ (built and tested with Go 1.27):
+Install the latest CLI binary in one command (Go 1.24+):
+
+```bash
+go install github.com/sabtain05/engo/cmd/engo@latest
+```
+
+Or build from source:
 
 ```bash
 git clone https://github.com/sabtain05/engo.git
