@@ -156,3 +156,5 @@ func (d *browserDOM) GetText(el string) (string, error) {
 	defer d.mu.Unlock()
 	node, err := d.resolve(el)
 	if err != nil {
+		return "", err
+	}
