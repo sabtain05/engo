@@ -108,3 +108,5 @@ func matchesSelector(n *memoryNode, sel string) bool {
 	}
 	if strings.HasPrefix(sel, ".") {
 		want := sel[1:]
+		for _, c := range n.classes {
+			if c == want {
