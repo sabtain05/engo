@@ -102,3 +102,5 @@ func (a *App) dispatchEvent(handlerName string, event map[string]any) error {
 	evObj, err := toObject(event)
 	if err != nil {
 		return err
+	}
+	_, err = a.machine.CallFunction(handlerName, evObj)
