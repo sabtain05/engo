@@ -334,3 +334,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 	switch node := spec.(type) {
 	case *object.String:
 		span, err := bridge.Create("span")
+		if err != nil {
+			return "", err
