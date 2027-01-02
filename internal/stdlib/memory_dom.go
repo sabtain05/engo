@@ -348,3 +348,5 @@ func (d *MemoryDOM) ToggleClass(el, name string) (bool, error) {
 func (d *MemoryDOM) On(el, event, handler string) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	n, err := d.resolve(el)
+	if err != nil {
