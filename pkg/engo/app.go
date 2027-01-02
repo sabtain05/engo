@@ -134,3 +134,4 @@ func (a *App) Dispatch(elOrSelector, event string, payload map[string]any) error
 		return fmt.Errorf("engo: Dispatch requires MemoryDOM")
 	}
 	return mem.Dispatch(elOrSelector, event, payload)
+}
