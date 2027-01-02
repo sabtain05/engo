@@ -74,3 +74,5 @@ func jsonToObject(v any, depth int) (object.Object, error) {
 		}
 		return &object.Map{Pairs: pairs}, nil
 	default:
+		return nil, fmt.Errorf("'json.parse' unsupported JSON value %T", v)
+	}
