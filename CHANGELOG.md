@@ -2,6 +2,11 @@
 
 All notable changes to Engo are documented in this file.
 
+## [Unreleased]
+
+### Added
+- **Built-in `json` standard library module**: Added `use "json".` with `json.parse(s)` and `json.stringify(v)` (preserving 64-bit integers, enforcing max nesting depth, rejecting trailing data, and wired into `engo lsp` completions and hover docs).
+
 ## [1.4.0] - 2027-01-01
 
 ### Added
