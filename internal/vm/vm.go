@@ -173,6 +173,8 @@ func (vm *VM) CallFunction(name string, args ...object.Object) (object.Object, e
 		if fn.Name == name {
 			fnIdx = i
 			break
+		}
+	}
 
 func (vm *VM) ensureGlobal(slot int) {
 	if slot < len(vm.globals) {
