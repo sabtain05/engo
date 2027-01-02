@@ -42,3 +42,5 @@ func NewMemoryDOM() *MemoryDOM {
 	d.appendNode(d.root, app)
 	return d
 }
+
+func (d *MemoryDOM) allocNode(tag string) *memoryNode {
