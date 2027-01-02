@@ -22,3 +22,5 @@ type DOMBridge interface {
 	Clear(el string) error
 	SetText(el, text string) error
 	GetText(el string) (string, error)
+	SetHTML(el, markup string) error
+	GetValue(el string) (string, error)
