@@ -120,3 +120,5 @@ func objectToJSON(o object.Object, depth int) (any, error) {
 			out[i] = conv
 		}
 		return out, nil
+	case *object.Map:
+		out := make(map[string]any, len(v.Pairs))
