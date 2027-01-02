@@ -212,3 +212,5 @@ func (d *browserDOM) GetAttr(el, name string) (string, bool, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	node, err := d.resolve(el)
+	if err != nil {
+		return "", false, err
