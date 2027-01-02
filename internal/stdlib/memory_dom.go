@@ -225,3 +225,6 @@ func collectNodeText(n *memoryNode) string {
 	}
 	return b.String()
 }
+
+func (d *MemoryDOM) SetHTML(el, markup string) error {
+	d.mu.Lock()
