@@ -212,3 +212,5 @@ func CallDOM(name string, bridge DOMBridge, args ...object.Object) (object.Objec
 			return nil, err
 		}
 		return object.Nothing, nil
+	case "dom.add_class":
+		el, err := expectString("dom.add_class", args[0])
