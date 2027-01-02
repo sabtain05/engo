@@ -313,3 +313,6 @@ func (d *browserDOM) SetTitle(title string) error {
 	doc.Set("title", title)
 	return nil
 }
+
+func (d *browserDOM) SetEventDispatcher(fn stdlib.DOMEventHandler) {
+	d.mu.Lock()
