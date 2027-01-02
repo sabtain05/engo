@@ -386,3 +386,5 @@ func mountDOMNode(bridge DOMBridge, parent string, spec object.Object, depth int
 				return "", err
 			}
 			for _, pair := range styles.Pairs {
+				if err := bridge.SetStyle(id, object.Display(pair.Key), object.Display(pair.Value)); err != nil {
+					return "", err
