@@ -646,5 +646,7 @@ document.querySelectorAll("pre").forEach(function (pre) {
   btn.className = "copy-btn";
   btn.type = "button";
   btn.textContent = "Copy";
+  btn.addEventListener("click", function () {
+    var code = pre.querySelector("code");
 </body>
 </html>
