@@ -428,3 +428,5 @@ func writeNodeHTML(b *strings.Builder, n *memoryNode) {
 		for i, k := range keys {
 			parts[i] = k + ":" + n.styles[k]
 		}
+		b.WriteString(` style="`)
+		b.WriteString(html.EscapeString(strings.Join(parts, ";")))
