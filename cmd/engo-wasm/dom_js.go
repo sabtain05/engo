@@ -22,3 +22,5 @@ type browserDOM struct {
 	mu         sync.Mutex
 	nextID     int
 	handles    map[string]js.Value
+	listeners  []boundListener
+	dispatcher stdlib.DOMEventHandler
